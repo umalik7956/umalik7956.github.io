@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Industrial Heat Pump – COP &amp; Payback Estimator</title>
+<style>
+  :root {
+    --page: #f3f5f9; --surface: #ffffff; --surface-2: #f6f7fa; --ink: #191919; --ink-2: #666666;
+    --grid: #e6e6e6; --border: #e2e5eb;
+    --accent: #257de0; --accent-soft: color-mix(in srgb, #257de0 12%, transparent);
+    --cool-1: #2f7fd6; --cool-2: #5aa8f0; --warm-1: #e8622a; --warm-2: #f79a4f; --power: #f2a600;
+    --hp: #257de0; --boiler: #f47230;
+    --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600;
+    --good: #0aac23; --warn: #fbb315; --critical: #dc3c3d;
+    --shadow: 0 1px 2px rgba(16,24,40,.04), 0 6px 20px rgba(16,24,40,.06);
+    --hero: linear-gradient(115deg, #0b1830 0%, #12305a 48%, #3a2a3a 78%, #6b2e14 100%);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --page: #0b0d12; --surface: #151922; --surface-2: #1b202a; --ink: #efefef; --ink-2: #9c9c9c;
+      --grid: #2a2f3a; --border: #272c37;
+      --accent: #338ced; --accent-soft: color-mix(in srgb, #338ced 16%, transparent);
+      --hp: #338ced; --boiler: #e76624;
+      --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05;
+      --shadow: 0 1px 2px rgba(0,0,0,.3);
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif; background: var(--page); color: var(--ink); -webkit-font-smoothing: antialiased; }
+
+  /* ---------- Hero ---------- */
+  /* Glows are part of the background (no overflow clipping), so the Export menu can drop below the header */
+  .hero { color: #fff; padding: 30px 32px 84px; position: relative;
+    background:
+      radial-gradient(circle 300px at calc(100% + 20px) -40px, rgba(247,154,79,.35), rgba(247,154,79,0)),
+      radial-gradient(circle 320px at -40px calc(100% + 60px), rgba(90,168,240,.25), rgba(90,168,240,0)),
+      var(--hero); }
+  .hero-inner { max-width: 1400px; margin: 0 auto; display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; position: relative; z-index: 10; }
+  .eyebrow { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: #ffb88f; font-weight: 700; }
+  .hero h1 { font-size: 1.95rem; margin: 6px 0 6px; font-weight: 700; letter-spacing: -.015em; }
+  .hero p { margin: 0; color: rgba(255,255,255,.72); max-width: 640px; line-height: 1.45; }
+  .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .seg { display: flex; gap: 4px; border-radius: 10px; padding: 4px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); }
+  .seg button { border: 0; background: transparent; color: rgba(255,255,255,.75); padding: 7px 14px; border-radius: 7px; font: inherit; font-weight: 600; cursor: pointer; }
+  .seg button:hover { color: #fff; }
+  .seg button.active { background: #fff; color: #0b1830; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+  .btn-ghost { display: inline-block; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.22); color: #fff; border-radius: 10px; padding: 9px 14px; font: inherit; font-weight: 600; cursor: pointer; }
+  .btn-ghost:hover { background: rgba(255,255,255,.16); }
+  .menu { position: relative; }
+  .menu summary { list-style: none; }
+  .menu summary::-webkit-details-marker { display: none; }
+  .menu-panel { position: absolute; right: 0; top: calc(100% + 8px); background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(0,0,0,.22); padding: 6px; min-width: 230px; z-index: 30; display: flex; flex-direction: column; }
+  @media (max-width: 960px) { .menu-panel { right: auto; left: 0; } }
+  .menu-panel button { text-align: left; background: none; border: 0; padding: 9px 12px; border-radius: 8px; font: inherit; font-size: .9rem; color: inherit; cursor: pointer; }
+  .menu-panel button:hover { background: var(--surface-2); }
+  .menu-panel hr { border: 0; border-top: 1px solid var(--border); margin: 4px 6px; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #191919; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: .88rem; box-shadow: 0 8px 24px rgba(0,0,0,.25); z-index: 50; max-width: 90vw; }
+  .toast:empty { display: none; }
+
+  /* ---------- Layout ---------- */
+  main { max-width: 1400px; margin: -56px auto 0; padding: 0 32px 40px; position: relative; z-index: 2;
+    display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 20px; align-items: start; }
+  @media (max-width: 960px) { main { grid-template-columns: minmax(0, 1fr); padding: 0 14px 28px; } .hero { padding: 22px 16px 76px; } .hero h1 { font-size: 1.5rem; } }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px; margin-bottom: 16px; box-shadow: var(--shadow); }
+  h2 { font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-2); margin: 0 0 10px; font-weight: 700; }
+  .subtitle { font-size: .82rem; color: var(--ink-2); margin: -4px 0 10px; line-height: 1.45; }
+
+  /* ---------- Inputs sidebar ---------- */
+  #inputs { padding: 0; position: sticky; top: 14px; max-height: calc(100vh - 28px); overflow-y: auto; }
+  @media (max-width: 960px) { #inputs { position: static; max-height: none; } }
+  .side-head { display: flex; justify-content: space-between; align-items: center; padding: 16px 18px 12px; border-bottom: 1px solid var(--border); font-weight: 700; }
+  .scen-badge { font-size: .75rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--ink); }
+  .group { border-bottom: 1px solid var(--border); }
+  .group:last-child { border-bottom: 0; }
+  .group summary { list-style: none; display: flex; align-items: center; gap: 10px; padding: 13px 18px; cursor: pointer; font-weight: 650; font-size: .92rem; user-select: none; }
+  .group summary::-webkit-details-marker { display: none; }
+  .group summary small { color: var(--ink-2); font-weight: 500; margin-left: auto; font-size: .75rem; }
+  .group summary::after { content: "▸"; color: var(--ink-2); font-size: .8rem; transition: transform .15s; }
+  .group[open] summary::after { transform: rotate(90deg); }
+  .group summary:not(:has(small))::after { margin-left: auto; }
+  .gicon { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); flex: 0 0 auto; }
+  .gicon svg, .icon svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .group-body { padding: 2px 18px 14px; }
+  label { display: grid; grid-template-columns: 1fr 146px; align-items: center; gap: 4px 8px; font-size: .88rem; margin-bottom: 10px; }
+  label > span { display: flex; align-items: center; gap: 6px; }
+  label > span input { flex: 1; min-width: 0; }
+  label > span .unit { flex: 0 0 60px; white-space: nowrap; }
+  input, select { width: 100%; padding: 6px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); color: var(--ink); font: inherit; font-variant-numeric: tabular-nums; }
+  input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  input.slider { grid-column: 1 / -1; padding: 0; border: 0; background: none; box-shadow: none; accent-color: var(--accent); height: 18px; margin: -2px 0 0; cursor: pointer; }
+  .unit { color: var(--ink-2); font-size: .78rem; }
+  .hint { font-size: .75rem; color: var(--ink-2); margin: -4px 0 12px; line-height: 1.4; }
+  /* Invalid inputs grey out results, but the Monthly and Method tabs stay usable (some errors are fixed there) */
+  body.invalid .tiles .value, body.invalid #flowChart, body.invalid #monthChart,
+  body.invalid .tab-panel:not([data-panel="monthly"]):not([data-panel="method"]) { opacity: .3; filter: grayscale(1); pointer-events: none; transition: opacity .2s; }
+  /* Printing always uses the light palette, also when the screen is in dark mode */
+  :root.printing {
+    --page: #ffffff; --surface: #ffffff; --surface-2: #f6f7fa; --ink: #191919; --ink-2: #555555; --grid: #e6e6e6; --border: #cccccc;
+    --accent: #257de0; --accent-soft: color-mix(in srgb, #257de0 12%, transparent);
+    --hp: #257de0; --boiler: #f47230; --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600;
+  }
+
+  /* ---------- Overview ---------- */
+  .overview { padding: 20px 22px 12px; }
+  .verdict { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 1.05rem; line-height: 1.5; }
+  .chip { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px; border-radius: 999px; font-weight: 700; font-size: .8rem;
+    background: color-mix(in srgb, var(--c) 14%, transparent); border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); color: var(--ink); white-space: nowrap; }
+  .chip::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+  #refNote { margin: 6px 0 0; }
+  #flowChart { margin-top: 6px; }
+
+  .msg { font-size: .85rem; padding: 9px 12px; border-radius: 10px; margin-bottom: 12px; border: 1px solid color-mix(in srgb, var(--warn) 50%, transparent); background: color-mix(in srgb, var(--warn) 10%, var(--surface)); }
+  .msg.err { border-color: color-mix(in srgb, var(--critical) 50%, transparent); background: color-mix(in srgb, var(--critical) 8%, var(--surface)); }
+
+  /* ---------- Tiles ---------- */
+  .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 8px; }
+  @media (max-width: 1200px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .tiles .card { margin-bottom: 0; }
+  .tile { padding: 16px 18px; transition: transform .15s, box-shadow .15s; }
+  .tile:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(16,24,40,.10); }
+  .tile.wide { grid-column: span 2; }
+  .tile .head { display: flex; align-items: center; gap: 10px; }
+  .icon { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); flex: 0 0 auto; }
+  .tile .label { font-size: .8rem; color: var(--ink-2); font-weight: 600; }
+  .tile .value { font-size: 1.75rem; font-weight: 700; margin-top: 10px; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+  .tile .sub { font-size: .78rem; color: var(--ink-2); margin-top: 3px; line-height: 1.4; }
+
+  /* ---------- Tabs ---------- */
+  .tabs { display: flex; gap: 2px; margin: 18px 0 16px; border-bottom: 1px solid var(--border); overflow-x: auto; }
+  .tabs button { background: none; border: 0; padding: 11px 16px; font: inherit; font-weight: 650; font-size: .92rem; color: var(--ink-2); border-bottom: 2px solid transparent; margin-bottom: -1px; cursor: pointer; white-space: nowrap; }
+  .tabs button:hover { color: var(--ink); }
+  .tabs button.active { color: var(--ink); border-bottom-color: var(--accent); }
+  .tab-panel { display: none; animation: fade .2s ease; }
+  .tab-panel.active { display: block; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  /* ---------- Buttons, charts, tables ---------- */
+  .btn { border: 1px solid var(--border); background: var(--surface-2); color: var(--ink); border-radius: 8px; padding: 6px 12px; font: inherit; font-size: .85rem; cursor: pointer; }
+  .btn:hover { border-color: var(--accent); }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .status { font-size: .8rem; color: var(--ink-2); }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .85rem; color: var(--ink-2); margin: 4px 0 8px; }
+  .legend span { display: inline-flex; align-items: center; }
+  .legend i { display: inline-block; width: 16px; height: 0; border-top: 2px solid var(--c); margin-right: 6px; }
+  .legend i.dash { border-top-style: dashed; }
+  .legend i.box { width: 12px; height: 12px; border: 0; border-radius: 3px; background: var(--c); }
+  .chart-wrap { position: relative; }
+  svg { width: 100%; height: auto; display: block; }
+  .tooltip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 8px 11px; font-size: .8rem; box-shadow: 0 8px 24px rgba(0,0,0,.16); display: none; white-space: nowrap; z-index: 2; }
+  .tooltip .row { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+  .tooltip .sw { width: 12px; height: 0; border-top: 2px solid; }
+  table { border-collapse: collapse; width: 100%; font-size: .86rem; font-variant-numeric: tabular-nums; margin-top: 8px; }
+  th, td { text-align: right; padding: 7px 10px; border-bottom: 1px solid var(--grid); }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--ink-2); font-weight: 650; font-size: .8rem; }
+  tbody tr:hover td, #compTable tr:hover td { background: var(--surface-2); }
+  th.active { color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent); }
+  td.better { font-weight: 700; }
+  tfoot td { font-weight: 700; border-top: 2px solid var(--border); }
+  #monthTable input { width: 72px; padding: 4px 6px; text-align: right; }
+  .table-scroll { overflow-x: auto; }
+  details.more summary { cursor: pointer; color: var(--ink-2); font-size: .85rem; margin-top: 12px; }
+  .notes { font-size: .86rem; color: var(--ink-2); line-height: 1.65; }
+  .notes strong { color: var(--ink); }
+  .print-only { display: none; }
+
+  @media print {
+    @page { margin: 12mm; }
+    body { background: #fff; color: #000; }
+    .hero { background: none; color: #000; padding: 0 8px 12px; }
+    .hero::before, .hero::after { display: none; }
+    .hero p { color: #444; }
+    .eyebrow { color: #a14a1a; }
+    .no-print, details.more, .tooltip, .toast, input.slider { display: none !important; }
+    .print-only { display: block; }
+    main { display: block; margin: 0; padding: 0 8px; }
+    #inputs { position: static; max-height: none; overflow: visible; }
+    .group summary::after { display: none; }
+    .tab-panel { display: block !important; animation: none; }
+    .card { break-inside: avoid; border-color: #ccc; box-shadow: none; }
+    input, select { border: 0; background: transparent; padding: 0; appearance: none; -webkit-appearance: none; }
+    #monthTable input { width: auto; }
+  }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="eyebrow">Industrial heat pump screening</div>
+      <h1>Industrial Heat Pump – COP &amp; Payback Estimator</h1>
+      <p>Heat pump vs. gas boiler: COP, payback, NPV and CO₂ at a glance. A first-pass business case, not a replacement for detailed design.</p>
+      <p class="print-only" id="printInfo"></p>
+    </div>
+    <div class="toolbar no-print">
+      <div class="seg">
+        <button data-scen="A" class="active">Scenario A</button>
+        <button data-scen="B">Scenario B</button>
+      </div>
+      <button class="btn-ghost" id="copyBtn">Copy A → B</button>
+      <details class="menu" id="exportMenu">
+        <summary class="btn-ghost">Export &amp; share ▾</summary>
+        <div class="menu-panel">
+          <button id="btnLink">Copy share link</button>
+          <button id="btnCSV">Download CSV</button>
+          <button id="btnPrint">Print / Save as PDF</button>
+          <hr>
+          <button id="btnSave">Save scenario file</button>
+          <button id="btnLoad">Load scenario file</button>
+          <hr>
+          <button id="btnReset">Reset to defaults</button>
+        </div>
+      </details>
+      <input type="file" id="fileInput" accept=".json,application/json" hidden>
+    </div>
+  </div>
+</header>
+<div id="exportStatus" class="toast" role="status" aria-live="polite"></div>
+
+<main>
+  <!-- ======================= INPUTS ======================= -->
+  <aside class="card" id="inputs">
+    <div class="side-head"><span>Inputs</span><span class="scen-badge" id="scenBadge">Scenario A</span></div>
+
+    <details class="group" open>
+      <summary><span class="gicon"><svg viewBox="0 0 24 24"><path d="M14 14.8V5a2 2 0 1 0-4 0v9.8a4 4 0 1 0 4 0z"/></svg></span>Temperatures<small>design point</small></summary>
+      <div class="group-body">
+        <label>Heat source inlet <span><input id="srcIn" type="number" step="1"> <span class="unit">°C</span></span></label>
+        <label>Heat source outlet <span><input id="srcOut" type="number" step="1"> <span class="unit">°C</span></span></label>
+        <label>Heat sink return (in) <span><input id="sinkIn" type="number" step="1"> <span class="unit">°C</span></span></label>
+        <label>Heat sink supply (out) <span><input id="sinkOut" type="number" step="1"> <span class="unit">°C</span></span></label>
+        <label>Approach ΔT per HX <span><input id="approach" type="number" step="0.5" min="0"> <span class="unit">K</span></span></label>
+        <label>Source heat available <span><input id="srcAvail" type="number" step="50" min="0"> <span class="unit">kW</span></span></label>
+        <div class="hint">Heat the source can give up at design. For water: kW ≈ 1.16 × flow (m³/h) × ΔT (K). Enter 0 to skip this check.</div>
+      </div>
+    </details>
+
+    <details class="group" open>
+      <summary><span class="gicon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v4M12 16v4M4 12h4M16 12h4"/></svg></span>Heat pump</summary>
+      <div class="group-body">
+        <label>Refrigerant
+          <select id="refrigerant">
+            <option value="R717">R717 (ammonia)</option>
+            <option value="R1234ze">R1234ze(E)</option>
+            <option value="R1233zd">R1233zd(E)</option>
+            <option value="R744">R744 (CO₂)</option>
+          </select>
+        </label>
+        <label>Cycle efficiency η <span><input id="eta" type="number" step="0.01" min="0.1" max="0.8"> <span class="unit"></span></span></label>
+        <label>Heating capacity <span><input id="capacity" type="number" step="50"> <span class="unit">kW<sub>th</sub></span></span></label>
+        <label>Specific CAPEX <span><input id="capexSpec" type="number" step="25"> <span class="unit">€/kW</span></span></label>
+        <label>Subsidy <span><input id="subsidy" type="number" step="5" min="0" max="100"> <span class="unit">% CAPEX</span></span></label>
+        <label>Annual O&amp;M <span><input id="om" type="number" step="0.5"> <span class="unit">% CAPEX</span></span></label>
+      </div>
+    </details>
+
+    <details class="group" open>
+      <summary><span class="gicon"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span>Prices &amp; emissions<small>year 1</small></summary>
+      <div class="group-body">
+        <label>Electricity price <span><input id="pElec" type="number" step="5"> <span class="unit">€/MWh</span></span></label>
+        <label>Gas price <span><input id="pGas" type="number" step="1"> <span class="unit">€/MWh</span></span></label>
+        <label>CO₂ cost on boiler gas
+          <select id="co2Applies" title="Yes if the site pays for CO2 on gas, e.g. EU ETS or a national CO2 levy">
+            <option value="1">Yes</option>
+            <option value="0">No</option>
+          </select>
+        </label>
+        <div class="hint">Yes if the site pays for CO₂ on gas, e.g. under EU ETS or a national CO₂ levy.</div>
+        <label>CO₂ price <span><input id="pCO2" type="number" step="5"> <span class="unit">€/t</span></span></label>
+        <label>Gas basis
+          <select id="gasBasis">
+            <option value="LHV">LHV (net, Hᵢ)</option>
+            <option value="HHV">HHV (gross, Hₛ)</option>
+          </select>
+        </label>
+        <label>Gas boiler efficiency <span><input id="etaBoiler" type="number" step="0.01" min="0.5" max="1.05"> <span class="unit"></span></span></label>
+        <div class="hint">Gas price and boiler efficiency must be on the same basis. A condensing boiler at 0.98 on LHV is ≈ 0.88 on HHV.</div>
+        <label>Boiler O&amp;M avoided <span><input id="omBoiler" type="number" step="0.5" min="0"> <span class="unit">€/MWh</span></span></label>
+        <div class="hint">Per MWh of heat. Enter 0 if the boiler stays in service as backup.</div>
+        <label>Grid emission factor <span><input id="efGrid" type="number" step="0.01"> <span class="unit">t/MWh<sub>el</sub></span></span></label>
+        <label>Grid CO₂ decline <span><input id="efDecline" type="number" step="0.5"> <span class="unit">%/yr</span></span></label>
+      </div>
+    </details>
+
+    <details class="group" open>
+      <summary><span class="gicon"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></span>Financials</summary>
+      <div class="group-body">
+        <label>Project lifetime <span><input id="lifetime" type="number" step="1" min="1" max="40"> <span class="unit">years</span></span></label>
+        <label>Discount rate <span><input id="discount" type="number" step="0.5"> <span class="unit">%/yr</span></span></label>
+        <label>Electricity price escalation <span><input id="escElec" type="number" step="0.5"> <span class="unit">%/yr</span></span></label>
+        <label>Gas price escalation <span><input id="escGas" type="number" step="0.5"> <span class="unit">%/yr</span></span></label>
+        <label>CO₂ price escalation <span><input id="escCO2" type="number" step="0.5"> <span class="unit">%/yr</span></span></label>
+        <label>Target IRR (hurdle) <span><input id="hurdle" type="number" step="0.5"> <span class="unit">%</span></span></label>
+        <label>Max acceptable payback <span><input id="maxPayback" type="number" step="0.5" min="0"> <span class="unit">years</span></span></label>
+        <div class="hint">Your company's investment criteria. The verdict at the top checks the project against these.</div>
+      </div>
+    </details>
+  </aside>
+
+  <!-- ======================= RESULTS ======================= -->
+  <section>
+    <div class="card overview">
+      <div class="verdict" id="verdict"></div>
+      <div class="subtitle" id="refNote"></div>
+      <svg id="flowChart" viewBox="0 0 760 200" role="img" aria-label="Annual energy flow through the heat pump"></svg>
+    </div>
+
+    <div id="message"></div>
+
+    <div class="tiles">
+      <div class="card tile"><div class="head"><span class="icon"><svg viewBox="0 0 24 24"><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/></svg></span><span class="label" id="lblCOP">Seasonal COP</span></div><div class="value" id="outCOP">–</div><div class="sub" id="outCOPSub"></div></div>
+      <div class="card tile"><div class="head"><span class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="label">Payback</span></div><div class="value" id="outPayback">–</div><div class="sub" id="outPaybackSub"></div></div>
+      <div class="card tile"><div class="head"><span class="icon"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></span><span class="label">NPV</span></div><div class="value" id="outNPV">–</div><div class="sub" id="outNPVSub"></div></div>
+      <div class="card tile"><div class="head"><span class="icon"><svg viewBox="0 0 24 24"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg></span><span class="label">IRR</span></div><div class="value" id="outIRR">–</div><div class="sub" id="outIRRSub"></div></div>
+      <div class="card tile"><div class="head"><span class="icon"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg></span><span class="label">Savings, year 1</span></div><div class="value" id="outSavings">–</div><div class="sub" id="outSavingsSub"></div></div>
+      <div class="card tile"><div class="head"><span class="icon"><svg viewBox="0 0 24 24"><path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-6 1 1 2 2 3 2 0-2-1-4 0-6z"/></svg></span><span class="label">Levelized cost of heat</span></div><div class="value" id="outLCOH">–</div><div class="sub" id="outLCOHSub"></div></div>
+      <div class="card tile wide"><div class="head"><span class="icon"><svg viewBox="0 0 24 24"><path d="M5 19c0-9 6-14 15-14 0 9-5 15-14 15"/><path d="M5 19l7-7"/></svg></span><span class="label">CO₂ avoided</span></div><div class="value" id="outCO2">–</div><div class="sub" id="outCO2Sub"></div></div>
+    </div>
+
+    <nav class="tabs no-print" role="tablist">
+      <button class="active" data-tab="overview">Overview</button>
+      <button data-tab="monthly">Monthly profile</button>
+      <button data-tab="refrigerants">Refrigerants</button>
+      <button data-tab="sensitivity">Sensitivity</button>
+      <button data-tab="method">Method</button>
+    </nav>
+
+    <!-- Overview -->
+    <div class="tab-panel active" data-panel="overview">
+      <div class="card">
+        <h2 id="cumTitle">Cumulative cost</h2>
+        <div class="subtitle">Nominal costs including price escalation. The heat pump line starts at CAPEX net of subsidy.</div>
+        <div class="legend">
+          <span><i style="--c: var(--hp)"></i>Heat pump (CAPEX + electricity + O&amp;M)</span>
+          <span><i style="--c: var(--boiler)"></i>Gas boiler (gas + CO₂)</span>
+        </div>
+        <div class="chart-wrap">
+          <svg id="cumChart" viewBox="0 0 760 300" role="img" aria-label="Cumulative cost of heat pump versus gas boiler"></svg>
+          <div class="tooltip"></div>
+        </div>
+        <details class="more">
+          <summary>Show yearly cash flows</summary>
+          <div class="table-scroll"><table id="cumTable"></table></div>
+        </details>
+      </div>
+      <div class="card">
+        <h2>Scenario comparison</h2>
+        <div class="subtitle" id="compNote">Bold marks the better scenario for each metric.</div>
+        <div class="table-scroll"><table id="compTable"></table></div>
+      </div>
+    </div>
+
+    <!-- Monthly -->
+    <div class="tab-panel" data-panel="monthly">
+      <div class="card">
+        <h2 id="monthTitle">Monthly operating profile</h2>
+        <div class="subtitle">Edit hours, load and source-temperature shift per month. COP is calculated for each month from the shifted source temperatures; sink temperatures stay at the design point.</div>
+        <div class="btn-row no-print" style="margin-bottom:8px">
+          <span class="status">Presets:</span>
+          <button class="btn" data-preset="flat">Flat (constant process)</button>
+          <button class="btn" data-preset="seasonalDemand">Seasonal demand</button>
+          <button class="btn" data-preset="seasonalSource">Seasonal source temp</button>
+        </div>
+        <div class="legend"><span><i class="box" style="--c: var(--hp)"></i>Heat delivered (MWh)</span></div>
+        <div class="chart-wrap">
+          <svg id="monthChart" viewBox="0 0 760 220" role="img" aria-label="Heat delivered per month"></svg>
+          <div class="tooltip"></div>
+        </div>
+        <div class="table-scroll"><table id="monthTable"></table></div>
+      </div>
+    </div>
+
+    <!-- Refrigerants -->
+    <div class="tab-panel" data-panel="refrigerants">
+      <div class="card">
+        <h2>COP vs. sink supply temperature by refrigerant</h2>
+        <div class="subtitle" id="copSubtitle"></div>
+        <div class="legend" id="copLegend"></div>
+        <div class="chart-wrap">
+          <svg id="copChart" viewBox="0 0 760 300" role="img" aria-label="Estimated COP versus sink supply temperature for each refrigerant"></svg>
+          <div class="tooltip"></div>
+        </div>
+        <details class="more">
+          <summary>Show as table</summary>
+          <table id="copTable"></table>
+        </details>
+      </div>
+    </div>
+
+    <!-- Sensitivity -->
+    <div class="tab-panel" data-panel="sensitivity">
+      <div class="card">
+        <h2>Payback sensitivity to gas price</h2>
+        <div class="subtitle">Year-1 gas price varied; all other inputs held at each scenario's values, including escalation. Paybacks over 25 years are not shown.</div>
+        <div class="legend">
+          <span><i style="--c: var(--ink)"></i>Scenario A</span>
+          <span><i class="dash" style="--c: var(--ink-2)"></i>Scenario B</span>
+        </div>
+        <div class="chart-wrap">
+          <svg id="sensChart" viewBox="0 0 760 300" role="img" aria-label="Payback versus gas price for scenarios A and B"></svg>
+          <div class="tooltip"></div>
+        </div>
+        <details class="more">
+          <summary>Show as table</summary>
+          <table id="sensTable"></table>
+        </details>
+      </div>
+    </div>
+
+    <!-- Method -->
+    <div class="tab-panel" data-panel="method">
+      <div class="card notes">
+        <h2>How it's calculated</h2>
+        <strong>COP.</strong> Subcritical refrigerants (R717, R1234ze(E), R1233zd(E)) condense and evaporate at a fixed temperature, so they use a Carnot basis at the outlet temperatures:
+        T<sub>H</sub> = T<sub>sink,out</sub> + ΔT<sub>approach</sub>, T<sub>L</sub> = T<sub>source,out</sub> − ΔT<sub>approach</sub>.
+        Transcritical R744 rejects heat in a gas cooler that follows the water's temperature glide, so its heat-rejection side uses a Lorenz (log-mean) temperature, while it still evaporates at one fixed temperature:
+        T<sub>H</sub> = T<sub>lm</sub>(sink in, out) + ΔT, T<sub>L</sub> = T<sub>source,out</sub> − ΔT, where T<sub>lm</sub> = (T<sub>1</sub> − T<sub>2</sub>) / ln(T<sub>1</sub>/T<sub>2</sub>) in K.
+        COP = η × T<sub>H</sub> / (T<sub>H</sub> − T<sub>L</sub>), capped at 15. For R744 η is also reduced as the sink return rises above 40 °C (× max(0.6, 1 − 0.013 × (T<sub>return</sub> − 40))), a rough allowance for a warm gas-cooler outlet. The subcritical Carnot basis ignores the extra benefit of subcooling and desuperheating at large sink glides, so it is slightly conservative there.<br><br>
+        <strong>Annual energy.</strong> Monthly heat = capacity × hours × load. COP is evaluated per month with the source temperatures shifted by that month's value. Seasonal COP = annual heat / annual electricity. Boiler gas = heat / η<sub>boiler</sub>, with gas price and boiler efficiency on the selected basis (LHV or HHV). Gas emissions are 0.202 t CO₂/MWh on LHV, or 0.202 / 1.109 ≈ 0.182 t/MWh on HHV. Grid emissions fall by the "grid CO₂ decline" rate each year; lifetime CO₂ avoided sums the yearly savings.<br><br>
+        <strong>Financials.</strong> Electricity, gas and CO₂ prices each grow at their own escalation rate. CO₂ cost is applied to boiler gas only when "CO₂ cost on boiler gas" is Yes (e.g. EU ETS or a national levy); the heat pump's CO₂ is assumed to be inside the electricity price. Heat pump O&amp;M is a fixed % of gross CAPEX; the boiler O&amp;M avoided (€/MWh of heat) is added to the boiler side; both are flat in nominal terms. Payback is when cumulative nominal savings recover the net CAPEX; discounted payback uses discounted savings.
+        NPV = −CAPEX<sub>net</sub> + Σ savings<sub>t</sub> / (1+r)<sup>t</sup>. IRR is the rate where NPV = 0.
+        LCOH = (CAPEX<sub>net</sub> + Σ annual cost<sub>t</sub>/(1+r)<sup>t</sup>) / Σ heat<sub>t</sub>/(1+r)<sup>t</sup>; the existing boiler is assumed already installed (no boiler CAPEX).<br><br>
+        <strong>Design checks.</strong> Electrical input at design = capacity / design COP. Source heat needed = capacity − electrical input; if it exceeds the available source heat, achievable output ≈ available / (1 − 1/COP). Results are hidden while any input is empty, out of range or physically impossible.<br><br>
+        <strong>Verdict.</strong> Checks the project against your own targets in the Financials inputs. "Meets targets": NPV &gt; 0, IRR ≥ target IRR and payback ≤ max payback. "Marginal": NPV &gt; 0 but at least one target missed. "Not viable": NPV ≤ 0. It is a screening flag, not an investment decision.<br><br>
+        Refrigerant efficiencies, limits and the R744 return-temperature allowance are rough rules of thumb; part-load, defrost, auxiliaries, grid connection and taxes are not modelled.
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+// ===================================================================
+//  Data
+// ===================================================================
+// cycle: "carnot" = isothermal condensing/evaporating, "lorenz" = gliding (transcritical)
+const REFRIGERANTS = {
+  R717:    { label: "R717",       maxSink: 90,  eta: 0.55, cycle: "carnot", color: "--s1", note: "ammonia: high efficiency, toxic, needs a machine-room safety design" },
+  R1234ze: { label: "R1234ze(E)", maxSink: 95,  eta: 0.50, cycle: "carnot", color: "--s2", note: "HFO: low GWP, common for 70–95 °C supply" },
+  R1233zd: { label: "R1233zd(E)", maxSink: 150, eta: 0.45, cycle: "carnot", color: "--s3", note: "HFO: suits high-temperature (up to ~150 °C) applications" },
+  R744:    { label: "R744",       maxSink: 120, eta: 0.50, cycle: "lorenz", color: "--s4", note: "CO₂ transcritical: needs a large sink glide and a cold return (ideally below ~40 °C)" },
+};
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const DAYS = [31,28,31,30,31,30,31,31,30,31,30,31];
+const EF_GAS = 0.202;   // t CO2 per MWh of gas burned (LHV basis)
+const HHV_LHV = 1.109;  // natural gas: gross / net calorific value
+const K = 273.15;
+
+const PRESETS = {
+  flat:           () => MONTHS.map(() => ({ h: 500, load: 100, shift: 0 })),
+  seasonalDemand: () => [600,560,560,500,450,400,350,350,450,520,560,600].map((h, i) =>
+                         ({ h, load: [100,100,90,80,70,60,55,55,70,85,95,100][i], shift: 0 })),
+  seasonalSource: () => [-8,-7,-4,0,3,6,8,8,5,1,-4,-7].map(shift => ({ h: 500, load: 100, shift })),
+};
+
+const FIELDS = ["srcIn","srcOut","sinkIn","sinkOut","approach","srcAvail","refrigerant","eta","capacity","capexSpec","subsidy","om",
+                "pElec","pGas","co2Applies","pCO2","gasBasis","etaBoiler","omBoiler","efGrid","efDecline",
+                "lifetime","discount","escElec","escGas","escCO2","hurdle","maxPayback"];
+const TEXT_FIELDS = ["refrigerant", "gasBasis"];
+
+// Human-readable names with units (used in messages and the CSV export)
+const LABELS = {
+  srcIn: "Heat source inlet (°C)", srcOut: "Heat source outlet (°C)", sinkIn: "Heat sink return (°C)", sinkOut: "Heat sink supply (°C)",
+  approach: "Approach ΔT per HX (K)", srcAvail: "Source heat available (kW)", refrigerant: "Refrigerant", eta: "Cycle efficiency η (-)",
+  capacity: "Heating capacity (kW th)", capexSpec: "Specific CAPEX (EUR/kW)", subsidy: "Subsidy (% of CAPEX)", om: "Annual O&M (% of CAPEX)",
+  pElec: "Electricity price, year 1 (EUR/MWh)", pGas: "Gas price, year 1 (EUR/MWh)", co2Applies: "CO2 cost on boiler gas (1 = yes, 0 = no)",
+  pCO2: "CO2 price, year 1 (EUR/t)", gasBasis: "Gas basis (LHV/HHV)", etaBoiler: "Gas boiler efficiency (-)",
+  omBoiler: "Boiler O&M avoided (EUR/MWh heat)", efGrid: "Grid emission factor (t CO2/MWh el)", efDecline: "Grid CO2 decline (%/yr)",
+  lifetime: "Project lifetime (years)", discount: "Discount rate (%/yr)", escElec: "Electricity price escalation (%/yr)",
+  escGas: "Gas price escalation (%/yr)", escCO2: "CO2 price escalation (%/yr)",
+  hurdle: "Target IRR (%)", maxPayback: "Max acceptable payback (years)",
+};
+const shortLabel = f => LABELS[f].replace(/ \([^)]*\)$/, "");
+// Allowed ranges: [min, max]; values outside are input errors
+const RULES = { srcIn: [-30, 250], srcOut: [-30, 250], sinkIn: [0, 250], sinkOut: [0, 250], approach: [0, 30], srcAvail: [0, Infinity],
+  eta: [0.05, 0.9], capacity: [1, Infinity], capexSpec: [0, Infinity], subsidy: [0, 100], om: [0, 100],
+  pElec: [0, Infinity], pGas: [0, Infinity], pCO2: [0, Infinity], etaBoiler: [0.3, 1.1], efGrid: [0, 2],
+  lifetime: [1, 40], discount: [-50, 100], escElec: [-50, 100], escGas: [-50, 100], escCO2: [-50, 100],
+  omBoiler: [0, Infinity], efDecline: [-20, 50], hurdle: [-50, 100], maxPayback: [0, 40] };
+
+const DEFAULTS = { srcIn: 30, srcOut: 25, sinkIn: 60, sinkOut: 80, approach: 5, srcAvail: 800, refrigerant: "R1234ze", eta: 0.50,
+  capacity: 1000, capexSpec: 600, subsidy: 0, om: 2, pElec: 120, pGas: 45, co2Applies: 1, pCO2: 80, gasBasis: "LHV", etaBoiler: 0.90, omBoiler: 1.5, efGrid: 0.25, efDecline: 3,
+  lifetime: 15, discount: 8, escElec: 2, escGas: 2, escCO2: 3, hurdle: 12, maxPayback: 5 };
+
+// Scenario B: transcritical CO2 hot water with a large glide, to show the Lorenz model
+const freshScenarios = () => ({
+  A: { ...DEFAULTS, profile: PRESETS.flat() },
+  B: { ...DEFAULTS, srcIn: 30, srcOut: 20, sinkIn: 30, sinkOut: 90, refrigerant: "R744", eta: 0.50, capexSpec: 700, profile: PRESETS.flat() },
+});
+let scenarios = freshScenarios();
+let active = "A";
+
+// ===================================================================
+//  Model
+// ===================================================================
+const logMean = (a, b) => Math.abs(a - b) < 1e-9 ? a : (a - b) / Math.log(a / b);
+
+function copOf(refKey, eta, srcIn, srcOut, sinkIn, sinkOut, approach) {
+  const ref = REFRIGERANTS[refKey];
+  let tH, tL;
+  if (ref.cycle === "lorenz") {
+    // Transcritical CO2: the gas cooler follows the sink's glide (Lorenz), but the evaporator
+    // still evaporates at one fixed temperature, so the source side uses the outlet temperature
+    tH = logMean(sinkIn + K, sinkOut + K) + approach;
+    tL = srcOut + K - approach;
+  } else {
+    tH = sinkOut + K + approach;
+    tL = srcOut + K - approach;
+  }
+  const lift = tH - tL;
+  const copIdeal = lift > 0 ? tH / lift : Infinity;
+  let etaEff = eta;
+  if (refKey === "R744") etaEff *= Math.max(0.6, 1 - 0.013 * Math.max(0, sinkIn - 40));
+  const raw = etaEff * copIdeal;
+  return { tH, tL, lift, copIdeal, etaEff, cop: Math.min(raw, 15), capped: !(raw <= 15) };
+}
+
+// Year in which cumulative savings first recover the investment (interpolated), or Infinity
+function crossing(invest, savingsByYear) {
+  let cum = -invest;
+  for (let t = 0; t < savingsByYear.length; t++) {
+    const next = cum + savingsByYear[t];
+    if (next >= 0 && savingsByYear[t] > 0) return t + (-cum) / savingsByYear[t];
+    cum = next;
+  }
+  return Infinity;
+}
+
+// Returns the IRR as a fraction, Infinity when there is (almost) nothing to recover, or NaN when undefined
+function irr(invest, flows) {
+  if (invest <= 0) return flows.some(f => f > 0) ? Infinity : NaN;
+  const npv = r => -invest + flows.reduce((s, f, t) => s + f / Math.pow(1 + r, t + 1), 0);
+  let lo = -0.99, hi = 1000;
+  const fLo = npv(lo), fHi = npv(hi);
+  if (fHi > 0) return Infinity;            // above 100,000 %: effectively immediate
+  if (fLo * fHi > 0) return NaN;
+  for (let i = 0; i < 300; i++) { const mid = (lo + hi) / 2; (npv(lo) * npv(mid) <= 0) ? hi = mid : lo = mid; }
+  return (lo + hi) / 2;
+}
+
+function calculate(p, horizon) {
+  // Guard: an empty or absurd lifetime must never break or freeze the page (validate() reports it)
+  const N = horizon || (Number.isFinite(p.lifetime) ? Math.min(40, Math.max(1, Math.round(p.lifetime))) : 1);
+  const design = copOf(p.refrigerant, p.eta, p.srcIn, p.srcOut, p.sinkIn, p.sinkOut, p.approach);
+
+  // --- Monthly energy balance ---
+  const months = p.profile.map((m, i) => {
+    const c = copOf(p.refrigerant, p.eta, p.srcIn + m.shift, p.srcOut + m.shift, p.sinkIn, p.sinkOut, p.approach);
+    const heat = p.capacity * m.h * m.load / 100 / 1000;     // MWh
+    const elec = heat / c.cop;   // invalid COPs are caught by validate(), never silently treated as free heat
+    return { month: MONTHS[i], ...m, cop: c.cop, lift: c.lift, capped: c.capped, heat, elec, srcIn: p.srcIn + m.shift, srcOut: p.srcOut + m.shift };
+  });
+  const heatMWh = months.reduce((s, m) => s + m.heat, 0);
+  const elecMWh = months.reduce((s, m) => s + m.elec, 0);
+  const hours = months.reduce((s, m) => s + m.h, 0);
+  const scop = elecMWh > 0 ? heatMWh / elecMWh : Infinity;
+  const gasMWh = heatMWh / p.etaBoiler;
+  // 0.202 t/MWh is on LHV; on HHV the same gas has ~10.9 % more energy per tonne of CO2
+  const efGas = p.gasBasis === "HHV" ? EF_GAS / HHV_LHV : EF_GAS;
+  const co2Boiler = gasMWh * efGas, co2HP = elecMWh * p.efGrid;
+  // Design-point electrical input and the heat the evaporator must take from the source
+  const kWe = p.capacity / design.cop;
+  const srcNeed = p.capacity - kWe;
+
+  // --- Cash flows ---
+  const capexGross = p.capacity * p.capexSpec;
+  const capexNet = capexGross * (1 - p.subsidy / 100);
+  const r = p.discount / 100, eEl = p.escElec / 100, eG = p.escGas / 100, eC = p.escCO2 / 100;
+  const co2Cost = p.co2Applies ? p.pCO2 : 0;
+  const years = [];
+  for (let t = 1; t <= Math.max(N, 40); t++) {
+    const fEl = Math.pow(1 + eEl, t - 1), fG = Math.pow(1 + eG, t - 1), fC = Math.pow(1 + eC, t - 1), d = Math.pow(1 + r, -t);
+    const hp = elecMWh * p.pElec * fEl + capexGross * p.om / 100;
+    const boiler = gasMWh * p.pGas * fG + co2Boiler * co2Cost * fC + heatMWh * p.omBoiler;
+    const co2Saved = co2Boiler - co2HP * Math.pow(1 - p.efDecline / 100, t - 1);   // grid gets cleaner each year
+    years.push({ t, hp, boiler, savings: boiler - hp, d, co2Saved });
+  }
+  const life = years.slice(0, N);
+  const payback = crossing(capexNet, years.map(y => y.savings));
+  const paybackDisc = crossing(capexNet, years.map(y => y.savings * y.d));
+  const npv = -capexNet + life.reduce((s, y) => s + y.savings * y.d, 0);
+  const irrV = irr(capexNet, life.map(y => y.savings));
+  const discHeat = life.reduce((s, y) => s + heatMWh * y.d, 0);
+  const lcohHP = (capexNet + life.reduce((s, y) => s + y.hp * y.d, 0)) / discHeat;
+  const lcohB = life.reduce((s, y) => s + y.boiler * y.d, 0) / discHeat;
+  const co2Life = life.reduce((s, y) => s + y.co2Saved, 0);
+
+  return { N, design, months, heatMWh, elecMWh, gasMWh, hours, scop, co2Avoided: co2Boiler - co2HP, co2Life, kWe, srcNeed,
+           capexGross, capexNet, years, life, payback, paybackDisc, npv, irr: irrV, lcohHP, lcohB };
+}
+
+function validate(p, r) {
+  const ref = REFRIGERANTS[p.refrigerant], w = [], e = [];
+  // Empty or out-of-range numbers: stop here, every result would be meaningless
+  FIELDS.forEach(f => {
+    if (TEXT_FIELDS.includes(f) || f === "co2Applies") return;
+    const v = p[f], [lo, hi] = RULES[f];
+    if (!Number.isFinite(v)) e.push(`${shortLabel(f)} is empty or not a number.`);
+    else if (v < lo || v > hi) e.push(`${shortLabel(f)} must be between ${lo} and ${hi === Infinity ? "∞" : hi} (now ${v}).`);
+  });
+  if (Number.isFinite(p.lifetime) && !Number.isInteger(p.lifetime)) e.push("Project lifetime must be a whole number of years.");
+  p.profile.forEach((m, i) => {
+    const mo = MONTHS[i];
+    if (![m.h, m.load, m.shift].every(Number.isFinite)) e.push(`${mo}: a monthly value is empty or not a number.`);
+    else {
+      if (m.h < 0 || m.load < 0) e.push(`${mo}: hours and load can't be negative.`);
+      if (m.h > DAYS[i] * 24) e.push(`${mo}: ${m.h} h is more than the ${DAYS[i] * 24} h in the month.`);
+      if (Math.abs(m.shift) > 60) e.push(`${mo}: source shift must be between −60 and +60 K (now ${m.shift}).`);
+    }
+  });
+  if (e.length) return { w, e };
+  if (!(r.heatMWh > 0)) e.push("The monthly profile delivers no heat. Set some operating hours and load.");
+
+  if (p.srcOut >= p.srcIn) e.push("Source outlet must be colder than the source inlet (heat is taken from the source).");
+  if (p.sinkOut <= p.sinkIn) e.push("Sink supply must be hotter than the sink return (heat is added to the sink).");
+  if (r.design.lift <= 0) e.push("Source is hotter than the sink: no heat pump needed, use direct heat exchange.");
+  const badMonths = r.months.filter(m => m.h > 0 && m.load > 0 && !(m.lift > 0)).map(m => m.month);
+  if (badMonths.length && r.design.lift > 0) e.push(`In ${badMonths.join(", ")} the shifted source is hotter than the sink, so a heat pump isn't needed then. Reduce the source shift or set those months' hours to 0.`);
+  r.months.forEach((m, i) => { if (m.load > 100) w.push(`${m.month}: load ${m.load} % is above 100 % of the heating capacity.`); });
+  const cappedMonths = r.months.filter(m => m.capped && m.lift > 0 && m.h > 0).map(m => m.month);
+  if (r.design.capped || cappedMonths.length) w.push(`COP hit the 15 cap${cappedMonths.length ? " in " + cappedMonths.join(", ") : " at the design point"}. The lift is very small; check the temperatures.`);
+  else if (r.design.cop > 8) w.push(`Design COP ${r.design.cop.toFixed(1)} is unusually high for an industrial heat pump. Check the temperatures and η against vendor data.`);
+  if (p.srcAvail > 0 && r.srcNeed > p.srcAvail) w.push(`The heat pump needs ${n0(r.srcNeed)} kW from the source at design, but only ${n0(p.srcAvail)} kW is available. Output would be limited to about ${n0(p.srcAvail / (1 - 1 / r.design.cop))} kW of heat.`);
+  if (p.sinkOut > ref.maxSink) w.push(`Sink supply ${p.sinkOut} °C is above the rough limit for ${ref.label} (~${ref.maxSink} °C). Consider R1233zd(E) or a cascade.`);
+  if (ref.cycle === "carnot" && r.design.lift > 70) w.push(`Temperature lift is ${r.design.lift.toFixed(0)} K. Above ~60–70 K a two-stage or cascade cycle is usually needed.`);
+  if (p.refrigerant === "R744" && p.sinkIn > 40) w.push(`Sink return ${p.sinkIn} °C is warm for transcritical CO₂; efficiency is reduced. R744 works best with returns below ~40 °C.`);
+  if (p.refrigerant === "R744" && p.sinkOut - p.sinkIn < 30) w.push("Small sink glide: transcritical CO₂ benefits from a large glide (e.g. 30 → 90 °C). A subcritical refrigerant may suit better.");
+  // Warnings computed from an impossible design point are noise; show them once the errors are fixed
+  return { w: e.length ? [] : w, e };
+}
+
+// ===================================================================
+//  Formatting
+// ===================================================================
+const $ = id => document.getElementById(id);
+const eur = v => (v < 0 ? "−€" : "€") + Math.abs(Math.round(v)).toLocaleString("en-US");
+const eurK = v => {
+  if (!Number.isFinite(v)) return "—";
+  const s = v < 0 ? "−€" : "€", a = Math.abs(v);
+  if (a < 1000) return s + Math.round(a);
+  return a >= 999500 ? s + (a / 1e6).toFixed(2) + "M" : s + Math.round(a / 1e3) + "k";
+};
+const yrs = v => isFinite(v) ? v.toFixed(1) + " yrs" : "Never";
+const pct = v => v === Infinity ? "Very high" : Number.isFinite(v) ? (v < 0 ? "−" : "") + Math.abs(v * 100).toFixed(1) + " %" : "n/a";
+const n0 = v => Number.isFinite(v) ? Math.round(v).toLocaleString("en-US").replace(/^-/, "−") : "—";
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+// ===================================================================
+//  Charts
+// ===================================================================
+const W = 760, M = { top: 18, right: 104, bottom: 38, left: 64 };
+
+function niceMax(v) {
+  if (!(v > 0)) return 1;
+  const p = Math.pow(10, Math.floor(Math.log10(v)));
+  return [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].map(m => m * p).find(n => n >= v - 1e-9);
+}
+
+function placeTip(svg, tip, cx) {
+  const wrapW = svg.getBoundingClientRect().width, px = cx / W * wrapW;
+  tip.style.display = "block";
+  tip.style.left = (px > wrapW * 0.6 ? px - tip.offsetWidth - 12 : px + 12) + "px";
+  tip.style.top = "16px";
+}
+function svgX(svg, e) {
+  const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+  return pt.matrixTransform(svg.getScreenCTM().inverse()).x;
+}
+
+// cfg: { xs, series:[{name,color,dash,ys}], yMax, xTicks, xFmt, yFmt, xTitle, tipTitle, markers:[{x,label}] }
+function lineChart(svg, cfg) {
+  const H = 300, PW = W - M.left - M.right, PH = H - M.top - M.bottom;
+  const { xs, series } = cfg;
+  const xMin = xs[0], xMax = xs[xs.length - 1];
+  const allY = series.flatMap(s => s.ys).filter(v => v != null && isFinite(v));
+  const yMax = cfg.yMax ?? niceMax(Math.max(...allY, 0));
+  const x = v => M.left + (v - xMin) / (xMax - xMin) * PW;
+  const y = v => M.top + PH - (v / yMax) * PH;
+
+  let s = "";
+  for (let i = 0; i <= 5; i++) {
+    const v = yMax * i / 5, yy = y(v);
+    s += `<line x1="${M.left}" x2="${M.left + PW}" y1="${yy}" y2="${yy}" stroke="${css("--grid")}"/>`;
+    s += `<text x="${M.left - 8}" y="${yy + 4}" text-anchor="end" font-size="11" fill="${css("--ink-2")}">${cfg.yFmt(v)}</text>`;
+  }
+  cfg.xTicks.forEach(t => s += `<text x="${x(t)}" y="${H - M.bottom + 18}" text-anchor="middle" font-size="11" fill="${css("--ink-2")}">${cfg.xFmt(t)}</text>`);
+  s += `<text x="${M.left + PW / 2}" y="${H - 4}" text-anchor="middle" font-size="11" fill="${css("--ink-2")}">${cfg.xTitle}</text>`;
+
+  (cfg.markers || []).forEach(m => {
+    if (!(m.x >= xMin && m.x <= xMax)) return;
+    const px = x(m.x), right = px > M.left + PW * 0.75;
+    s += `<line x1="${px}" x2="${px}" y1="${M.top}" y2="${M.top + PH}" stroke="${css("--ink-2")}" stroke-dasharray="4 4"/>`;
+    s += `<text x="${right ? px - 6 : px + 6}" y="${M.top + 12}" text-anchor="${right ? "end" : "start"}" font-size="12" font-weight="600" fill="${css("--ink")}">${m.label}</text>`;
+  });
+
+  const ends = [];
+  series.forEach(se => {
+    let d = "", pen = false, last = null;
+    se.ys.forEach((v, i) => {
+      if (v == null || !isFinite(v) || v > yMax) { pen = false; return; }
+      d += `${pen ? "L" : "M"}${x(xs[i])},${y(v)}`; pen = true; last = i;
+    });
+    s += `<path d="${d}" fill="none" stroke="${css(se.color)}" stroke-width="2" stroke-linejoin="round" ${se.dash ? 'stroke-dasharray="6 4"' : ""}/>`;
+    if (last != null) ends.push({ name: se.name, px: x(xs[last]), py: y(se.ys[last]) });
+  });
+  ends.sort((a, b) => a.py - b.py);
+  for (let i = 1; i < ends.length; i++) if (ends[i].py - ends[i - 1].py < 14) ends[i].py = ends[i - 1].py + 14;
+  ends.forEach(e => s += `<text x="${e.px + 8}" y="${e.py + 4}" font-size="12" fill="${css("--ink")}">${e.name}</text>`);
+  (cfg.points || []).forEach(pt => {
+    if (!(pt.x >= xMin && pt.x <= xMax && pt.y >= 0 && pt.y <= yMax)) return;
+    s += `<circle cx="${x(pt.x)}" cy="${y(pt.y)}" r="6" fill="${css(pt.color)}" stroke="${css("--surface")}" stroke-width="2.5"/>`;
+  });
+
+  s += `<line class="cross" y1="${M.top}" y2="${M.top + PH}" stroke="${css("--ink-2")}" visibility="hidden"/>`;
+  series.forEach(se => s += `<circle class="dot" r="4.5" fill="${css(se.color)}" stroke="${css("--surface")}" stroke-width="2" visibility="hidden"/>`);
+  s += `<rect class="hit" x="${M.left}" y="${M.top}" width="${PW}" height="${PH}" fill="transparent"/>`;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.innerHTML = s;
+
+  const tip = svg.parentElement.querySelector(".tooltip");
+  const cross = svg.querySelector(".cross"), dots = svg.querySelectorAll(".dot"), hit = svg.querySelector(".hit");
+  hit.addEventListener("mousemove", e => {
+    const xv = xMin + (svgX(svg, e) - M.left) / PW * (xMax - xMin);
+    let idx = 0; xs.forEach((v, i) => { if (Math.abs(v - xv) < Math.abs(xs[idx] - xv)) idx = i; });
+    const cx = x(xs[idx]);
+    cross.setAttribute("x1", cx); cross.setAttribute("x2", cx); cross.setAttribute("visibility", "visible");
+    let rows = "";
+    series.forEach((se, i) => {
+      const v = se.ys[idx], ok = v != null && isFinite(v) && v <= yMax;
+      dots[i].setAttribute("visibility", ok ? "visible" : "hidden");
+      if (ok) { dots[i].setAttribute("cx", cx); dots[i].setAttribute("cy", y(v)); }
+      rows += `<div class="row"><span class="sw" style="border-color:var(${se.color});${se.dash ? "border-top-style:dashed" : ""}"></span>${se.name}: ${v != null && isFinite(v) ? cfg.yFmt(v, true) : "—"}</div>`;
+    });
+    tip.innerHTML = `<strong>${cfg.tipTitle(xs[idx])}</strong>${rows}`;
+    placeTip(svg, tip, cx);
+  });
+  hit.addEventListener("mouseleave", () => {
+    tip.style.display = "none"; cross.setAttribute("visibility", "hidden");
+    dots.forEach(d => d.setAttribute("visibility", "hidden"));
+  });
+}
+
+// cfg: { labels, values, color, yFmt, tip(i) }
+function barChart(svg, cfg) {
+  const H = 220, ML = { ...M, right: 16 }, PW = W - ML.left - ML.right, PH = H - ML.top - ML.bottom;
+  const n = cfg.values.length, yMax = niceMax(Math.max(...cfg.values, 0));
+  const band = PW / n, bw = Math.min(40, band * 0.7);
+  const y = v => ML.top + PH - (v / yMax) * PH;
+  let s = "";
+  for (let i = 0; i <= 4; i++) {
+    const v = yMax * i / 4, yy = y(v);
+    s += `<line x1="${ML.left}" x2="${ML.left + PW}" y1="${yy}" y2="${yy}" stroke="${css("--grid")}"/>`;
+    s += `<text x="${ML.left - 8}" y="${yy + 4}" text-anchor="end" font-size="11" fill="${css("--ink-2")}">${cfg.yFmt(v)}</text>`;
+  }
+  cfg.values.forEach((v, i) => {
+    const cx = ML.left + band * (i + 0.5), top = y(v), h = ML.top + PH - top;
+    if (h > 0) {
+      const r = Math.min(4, h);
+      s += `<path d="M${cx - bw / 2},${ML.top + PH} V${top + r} Q${cx - bw / 2},${top} ${cx - bw / 2 + r},${top} H${cx + bw / 2 - r} Q${cx + bw / 2},${top} ${cx + bw / 2},${top + r} V${ML.top + PH} Z" fill="${css(cfg.color)}" class="bar"/>`;
+    }
+    s += `<text x="${cx}" y="${H - ML.bottom + 18}" text-anchor="middle" font-size="11" fill="${css("--ink-2")}">${cfg.labels[i]}</text>`;
+  });
+  cfg.values.forEach((v, i) => s += `<rect class="hitbar" data-i="${i}" x="${ML.left + band * i}" y="${ML.top}" width="${band}" height="${PH}" fill="transparent"/>`);
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.innerHTML = s;
+
+  const tip = svg.parentElement.querySelector(".tooltip"), bars = svg.querySelectorAll(".bar");
+  svg.querySelectorAll(".hitbar").forEach(hb => {
+    const i = +hb.dataset.i;
+    hb.addEventListener("mouseenter", () => {
+      bars.forEach((b, j) => b.style.opacity = j === i ? 1 : 0.45);
+      tip.innerHTML = cfg.tip(i);
+      placeTip(svg, tip, ML.left + band * (i + 0.5));
+    });
+    hb.addEventListener("mouseleave", () => { bars.forEach(b => b.style.opacity = 1); tip.style.display = "none"; });
+  });
+}
+
+function table(el, head, rows) {
+  el.innerHTML = `<tr>${head.map(h => `<th>${h}</th>`).join("")}</tr>` +
+    rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("");
+}
+
+// ===================================================================
+//  Inputs <-> state
+// ===================================================================
+function writeInputs() {
+  FIELDS.forEach(f => $(f).value = scenarios[active][f]);
+  syncSliders();
+}
+
+// Sliders under the most-used inputs: [min, max, step]
+const SLIDERS = { srcIn: [0, 120, 1], srcOut: [-10, 115, 1], sinkIn: [10, 150, 1], sinkOut: [30, 180, 1],
+  capacity: [100, 10000, 100], pElec: [20, 400, 5], pGas: [10, 200, 1], pCO2: [0, 300, 5], discount: [0, 20, 0.5], lifetime: [5, 30, 1] };
+function initSliders() {
+  Object.entries(SLIDERS).forEach(([id, [min, max, step]]) => {
+    const s = document.createElement("input");
+    Object.assign(s, { type: "range", min, max, step, className: "slider" });
+    s.dataset.for = id;
+    s.setAttribute("aria-label", $(id).closest("label").firstChild.textContent.trim());
+    $(id).closest("label").appendChild(s);
+    s.addEventListener("input", () => { $(id).value = s.value; readInputs(); render(); });
+  });
+}
+function syncSliders() {
+  document.querySelectorAll("input.slider").forEach(s => s.value = $(s.dataset.for).value);
+}
+function readInputs() {
+  // Empty fields stay NaN so validate() can flag them (never silently 0)
+  FIELDS.forEach(f => scenarios[active][f] = TEXT_FIELDS.includes(f) ? $(f).value : parseFloat($(f).value));
+}
+function setActive(s) {
+  active = s;
+  document.querySelectorAll(".seg button").forEach(b => b.classList.toggle("active", b.dataset.scen === s));
+  $("copyBtn").textContent = `Copy ${s} → ${s === "A" ? "B" : "A"}`;
+  $("scenBadge").textContent = `Scenario ${s}`;
+  writeInputs();
+  render();
+}
+
+// URL hash holds the full state so links and reloads keep the scenarios
+function encodeState() {
+  return btoa(unescape(encodeURIComponent(JSON.stringify({ v: 2, active, A: scenarios.A, B: scenarios.B }))));
+}
+function applyState(obj) {
+  const isObj = x => x && typeof x === "object" && !Array.isArray(x);
+  if (!isObj(obj) || !(isObj(obj.A) || isObj(obj.B))) throw new Error("not a scenario file");
+  const fresh = freshScenarios();
+  ["A", "B"].forEach(k => {
+    const src = isObj(obj[k]) ? { ...obj[k] } : {};
+    const sc = { ...fresh[k] };
+    // Older files had one "escEnergy" rate for both electricity and gas
+    if (src.escEnergy !== undefined) { src.escElec ??= src.escEnergy; src.escGas ??= src.escEnergy; }
+    FIELDS.forEach(f => {
+      if (src[f] === undefined) return;
+      if (f === "refrigerant") { if (REFRIGERANTS[src[f]]) sc[f] = src[f]; }
+      else if (f === "gasBasis") { if (src[f] === "LHV" || src[f] === "HHV") sc[f] = src[f]; }
+      else if (f === "co2Applies") sc[f] = Number(src[f]) === 0 ? 0 : 1;
+      else sc[f] = src[f] === null || src[f] === "" ? NaN : Number(src[f]);   // bad values are flagged by validate()
+    });
+    const num = x => x === null || x === "" || x === undefined ? NaN : Number(x);
+    if (Array.isArray(src.profile) && src.profile.length === 12)
+      sc.profile = src.profile.map(m => ({ h: num(m && m.h), load: num(m && m.load), shift: num(m && m.shift) }));
+    scenarios[k] = sc;
+  });
+  active = obj.active === "B" ? "B" : "A";
+}
+function loadFromHash() {
+  const m = location.hash.match(/^#s=(.+)$/);
+  if (!m) return true;
+  try {
+    let raw = m[1];
+    try { raw = decodeURIComponent(raw); } catch (e) { /* already plain */ }
+    applyState(JSON.parse(decodeURIComponent(escape(atob(raw)))));
+    return true;
+  } catch (e) { return false; }
+}
+function saveToHash() {
+  try { history.replaceState(null, "", "#s=" + encodeState()); } catch (e) { /* not allowed in some previews */ }
+}
+
+// ===================================================================
+//  Render
+// ===================================================================
+function render() {
+  const p = scenarios[active], r = calculate(p), ref = REFRIGERANTS[p.refrigerant];
+  const rA = calculate(scenarios.A), rB = calculate(scenarios.B);
+  const ok = { A: validate(scenarios.A, rA).e.length === 0, B: validate(scenarios.B, rB).e.length === 0 };
+
+  // --- Messages ---
+  const { w, e } = validate(p, r);
+  $("message").innerHTML =
+    e.map(m => `<div class="msg err">✕ Scenario ${active}: ${m}</div>`).join("") +
+    w.map(m => `<div class="msg">⚠ Scenario ${active}: ${m}</div>`).join("");
+  renderVerdict(p, r, e.length > 0);
+  $("refNote").textContent = `${ref.label}: ${ref.note}.`;
+
+  // Invalid inputs: blank every result instead of showing numbers that look right but aren't
+  const invalid = e.length > 0;
+  document.body.classList.toggle("invalid", invalid);
+  // Titles and the monthly table always follow the active scenario (the table is where some errors get fixed)
+  $("lblCOP").textContent = `Seasonal COP · Scenario ${active}`;
+  $("monthTitle").textContent = `Monthly operating profile · Scenario ${active}`;
+  $("cumTitle").textContent = `Cumulative cost · Scenario ${active}`;
+  renderMonthTable(r);
+  if (invalid) {
+    ["outCOP","outSavings","outPayback","outNPV","outIRR","outLCOH","outCO2"].forEach(id => $(id).textContent = "—");
+    ["outCOPSub","outSavingsSub","outPaybackSub","outNPVSub","outIRRSub","outLCOHSub","outCO2Sub"].forEach(id => $(id).textContent = "Fix the inputs above");
+    return;
+  }
+  renderFlow(p, r);
+
+  // --- Tiles ---
+  $("outCOP").textContent = isFinite(r.scop) ? r.scop.toFixed(2) : "–";
+  $("outCOPSub").textContent = `Design COP ${r.design.cop.toFixed(2)} (${ref.cycle === "lorenz" ? "Lorenz" : "Carnot"}, lift ${r.design.lift.toFixed(0)} K) · ${n0(r.kWe)} kWₑ electrical`;
+  const y1 = r.years[0];
+  $("outSavings").textContent = eurK(y1.savings) + "/yr";
+  $("outSavingsSub").textContent = `${eurK(y1.boiler)} boiler vs ${eurK(y1.hp)} HP`;
+  $("outPayback").textContent = yrs(r.payback);
+  $("outPaybackSub").textContent = `${r.payback > r.N && isFinite(r.payback) ? `Beyond the ${r.N}-year lifetime · ` : ""}Discounted ${yrs(r.paybackDisc)} · CAPEX ${eurK(r.capexNet)}${p.subsidy ? " net" : ""}`;
+  $("outNPV").textContent = eurK(r.npv);
+  $("outNPVSub").textContent = `${r.N} years at ${p.discount} %`;
+  $("outIRR").textContent = pct(r.irr);
+  $("outIRRSub").textContent = r.irr === Infinity ? "Little or no net investment to recover"
+    : isFinite(r.irr) ? (r.irr >= p.discount / 100 ? "Above" : "Below") + ` the ${p.discount} % discount rate` : "No break-even within lifetime";
+  $("outLCOH").textContent = isFinite(r.lcohHP) ? `€${r.lcohHP.toFixed(0)}/MWh` : "–";
+  $("outLCOHSub").textContent = `Heat pump · boiler €${isFinite(r.lcohB) ? r.lcohB.toFixed(0) : "–"}/MWh`;
+  $("outCO2").textContent = n0(r.co2Avoided) + " t/yr";
+  $("outCO2Sub").textContent = `Year 1 · ${n0(r.co2Life)} t over ${r.N} years (grid CO₂ ${p.efDecline >= 0 ? "−" : "+"}${Math.abs(p.efDecline)} %/yr) · ${n0(r.heatMWh)} MWh heat, ${n0(r.hours)} h/yr`;
+
+  // --- Monthly profile ---
+  barChart($("monthChart"), {
+    labels: MONTHS, values: r.months.map(m => m.heat), color: "--hp", yFmt: v => n0(v),
+    tip: i => { const m = r.months[i]; return `<strong>${m.month}</strong>
+      <div class="row">Heat: ${n0(m.heat)} MWh</div><div class="row">COP: ${isFinite(m.cop) ? m.cop.toFixed(2) : "–"}</div>
+      <div class="row">Electricity: ${n0(m.elec)} MWh</div><div class="row">Source: ${m.srcIn} → ${m.srcOut} °C</div>`; },
+  });
+  // --- Cumulative cost ---
+  const yearsX = [...Array(r.N + 1).keys()];
+  const hpCum = [r.capexNet], bCum = [0];
+  r.life.forEach(y => { hpCum.push(hpCum.at(-1) + y.hp); bCum.push(bCum.at(-1) + y.boiler); });
+  const step = Math.max(1, Math.ceil(r.N / 6));
+  $("cumTitle").textContent = `Cumulative cost over ${r.N} years · Scenario ${active}`;
+  lineChart($("cumChart"), {
+    xs: yearsX, xTicks: yearsX.filter(t => t % step === 0), xFmt: v => v, xTitle: "Year", yFmt: v => eurK(v),
+    tipTitle: v => `Year ${v}`,
+    series: [{ name: "Gas boiler", color: "--boiler", ys: bCum }, { name: "Heat pump", color: "--hp", ys: hpCum }],
+    markers: isFinite(r.payback) && r.payback <= r.N ? [{ x: r.payback, label: `Payback ${r.payback.toFixed(1)} yrs` }] : [],
+  });
+  table($("cumTable"), ["Year", "Heat pump cost", "Boiler cost", "Savings", "Discounted savings", "Cumulative savings (boiler − HP)"],
+    [[0, eur(r.capexNet), eur(0), eur(-r.capexNet), eur(-r.capexNet), eur(-r.capexNet)]].concat(
+      r.life.map(y => [y.t, eur(y.hp), eur(y.boiler), eur(y.savings), eur(y.savings * y.d), eur(bCum[y.t] - hpCum[y.t])])));
+
+  // --- Scenario comparison ---
+  const S = { A: rA, B: rB };
+  const rowsDef = [
+    ["Refrigerant", s => REFRIGERANTS[scenarios[s].refrigerant].label],
+    ["Source in → out", s => `${scenarios[s].srcIn} → ${scenarios[s].srcOut} °C`],
+    ["Sink return → supply", s => `${scenarios[s].sinkIn} → ${scenarios[s].sinkOut} °C`],
+    ["Seasonal COP", s => S[s].scop, "high", v => v.toFixed(2)],
+    ["Electrical input (design)", s => S[s].kWe, "low", v => n0(v) + " kWₑ"],
+    ["Source heat needed (design)", s => S[s].srcNeed, null, v => n0(v) + " kW"],
+    ["Heat delivered", s => S[s].heatMWh, null, v => n0(v) + " MWh"],
+    ["Net CAPEX", s => S[s].capexNet, "low", eur],
+    ["Savings, year 1", s => S[s].years[0].savings, "high", eur],
+    ["Payback", s => S[s].payback, "low", (v, s) => v.toFixed(1) + " yrs" + (s && v > S[s].N ? " (beyond lifetime)" : "")],
+    ["Discounted payback", s => S[s].paybackDisc, "low", (v, s) => v.toFixed(1) + " yrs" + (s && v > S[s].N ? " (beyond lifetime)" : "")],
+    ["NPV", s => S[s].npv, "high", eur],
+    ["IRR", s => S[s].irr, "high", v => (v * 100).toFixed(1) + " %", true],
+    ["LCOH heat pump", s => S[s].lcohHP, "low", v => "€" + v.toFixed(1) + "/MWh"],
+    ["CO₂ avoided, year 1", s => S[s].co2Avoided, "high", v => n0(v) + " t/yr"],
+    ["CO₂ avoided, lifetime", s => S[s].co2Life, "high", v => n0(v) + " t"],
+    ["Verdict", s => verdictOf(scenarios[s], S[s]).label],
+  ];
+  const fmtVal = (fmt, v, name, s) => {
+    if (typeof v === "string") return v;
+    if (v === Infinity) return name.includes("ayback") ? "Never" : name === "IRR" ? "Very high" : "n/a";
+    if (!Number.isFinite(v)) return "n/a";
+    return fmt(v, s);
+  };
+  // A scenario with input errors shows "Check inputs" instead of numbers that look right but aren't
+  const cellOf = (s, name, val) => ok[s] ? val(s) : (name === "Verdict" ? "Check inputs" : "—");
+  const bad = ["A", "B"].filter(s => !ok[s]);
+  $("compNote").textContent = "Bold marks the better scenario for each metric." +
+    (bad.length ? ` Scenario ${bad.join(" and ")} has input errors; switch to it to fix them.` : "");
+  $("compTable").innerHTML =
+    `<thead><tr><th>Metric</th><th class="${active === "A" ? "active" : ""}">Scenario A</th><th class="${active === "B" ? "active" : ""}">Scenario B</th><th>B − A</th></tr></thead><tbody>` +
+    rowsDef.map(([name, val, better, fmt, isPct]) => {
+      const a = cellOf("A", name, val), b = cellOf("B", name, val);
+      let clsA = "", clsB = "", diff = "";
+      // NaN = undefined (never "better"); Infinity is best for IRR and worst for payback, which > / < handle
+      if (better && typeof a === "number" && typeof b === "number" && !Number.isNaN(a) && !Number.isNaN(b) && a !== b) {
+        const bWins = better === "high" ? b > a : b < a;
+        clsA = bWins ? "" : "better"; clsB = bWins ? "better" : "";
+        if (Number.isFinite(a) && Number.isFinite(b)) {
+          const d = b - a, sign = d > 0 ? "+" : "−";
+          diff = isPct ? sign + (Math.abs(d) * 100).toFixed(1) + " pts" : sign + fmt(Math.abs(d)).replace(/^−/, "");
+        } else diff = "—";
+      } else if (better) diff = "—";
+      return `<tr><td>${name}</td><td class="${clsA}">${fmtVal(fmt, a, name, "A")}</td><td class="${clsB}">${fmtVal(fmt, b, name, "B")}</td><td>${diff}</td></tr>`;
+    }).join("") + "</tbody>";
+
+  // --- COP vs sink supply temperature ---
+  const glide = p.sinkOut - p.sinkIn;
+  const temps = []; for (let t = 40; t <= 160; t += 2) temps.push(t);
+  const keys = Object.keys(REFRIGERANTS);
+  const copSeries = keys.map(k => {
+    const rf = REFRIGERANTS[k];
+    const etaK = k === p.refrigerant ? p.eta : rf.eta;   // your own η for the scenario's refrigerant
+    return { name: rf.label, color: rf.color, ys: temps.map(t => {
+      if (t > rf.maxSink || t - glide <= p.srcOut) return null;
+      const c = copOf(k, etaK, p.srcIn, p.srcOut, t - glide, t, p.approach);
+      return c.lift > 0 ? c.cop : null;
+    }) };
+  });
+  $("copSubtitle").textContent = `Source ${p.srcIn} → ${p.srcOut} °C, sink glide ${glide} K, approach ${p.approach} K (Scenario ${active}). ${REFRIGERANTS[p.refrigerant].label} uses your η; the others use typical values. R744 uses the Lorenz basis. Lines stop at each refrigerant's rough supply-temperature limit. The dot is your design point.`;
+  $("copLegend").innerHTML = keys.map(k => { const own = k === p.refrigerant; return `<span><i style="--c: var(${REFRIGERANTS[k].color})"></i>${REFRIGERANTS[k].label} (${own ? "your " : ""}η ${(own ? p.eta : REFRIGERANTS[k].eta).toFixed(2)}, ≤${REFRIGERANTS[k].maxSink} °C)</span>`; }).join("");
+  const copVals = copSeries.flatMap(s => s.ys).filter(v => v != null);
+  const copMax = copVals.length ? Math.max(...copVals) : 1;
+  lineChart($("copChart"), {
+    xs: temps, xTicks: [40, 60, 80, 100, 120, 140, 160], xFmt: v => v + " °C", xTitle: "Heat sink supply temperature",
+    yFmt: (v, tip) => tip ? v.toFixed(2) : (niceMax(copMax) < 10 ? v.toFixed(1) : v.toFixed(0)),
+    yMax: niceMax(Math.min(copMax, 15)), tipTitle: v => `Supply ${v} °C (return ${v - glide} °C)`,
+    series: copSeries, markers: [{ x: p.sinkOut, label: `Scenario ${active}: ${p.sinkOut} °C` }],
+    points: [{ x: p.sinkOut, y: r.design.cop, color: REFRIGERANTS[p.refrigerant].color }],
+  });
+  table($("copTable"), ["Supply temp", ...keys.map(k => REFRIGERANTS[k].label)],
+    temps.filter(t => t % 10 === 0).map(t => [t + " °C", ...copSeries.map(se => { const v = se.ys[temps.indexOf(t)]; return v != null ? v.toFixed(2) : "—"; })]));
+
+  // --- Payback vs gas price ---
+  const gas = []; for (let g = 10; g <= 120; g += 2) gas.push(g);
+  const pb = s => gas.map(g => { if (!ok[s]) return null; const v = calculate({ ...scenarios[s], pGas: g }).payback; return v <= 25 ? v : null; });
+  const pbA = pb("A"), pbB = pb("B");
+  lineChart($("sensChart"), {
+    xs: gas, xTicks: [10, 30, 50, 70, 90, 110], xFmt: v => "€" + v, xTitle: "Gas price, year 1 (€/MWh)",
+    yFmt: (v, tip) => tip ? v.toFixed(1) + " yrs" : v.toFixed(0) + " yrs", yMax: 25, tipTitle: v => `Gas €${v}/MWh`,
+    series: [{ name: "Scenario A", color: "--ink", ys: pbA }, { name: "Scenario B", color: "--ink-2", dash: true, ys: pbB }],
+    markers: [{ x: p.pGas, label: `Scenario ${active} now: €${p.pGas}` }],
+  });
+  table($("sensTable"), ["Gas price", "Payback A", "Payback B"],
+    gas.filter(g => g % 10 === 0).map(g => { const i = gas.indexOf(g); return [`€${g}/MWh`, pbA[i] != null ? pbA[i].toFixed(1) + " yrs" : "> 25 yrs", pbB[i] != null ? pbB[i].toFixed(1) + " yrs" : "> 25 yrs"]; }));
+
+  $("printInfo").textContent = `Report generated ${new Date().toLocaleString()} · showing Scenario ${active} (comparison table covers both).`;
+  saveToHash();
+}
+
+// Monthly table: rebuilt unless the user is typing in it (keeps the cursor in place)
+function renderMonthTable(r) {
+  const cell = (v, d) => Number.isFinite(v) ? (d === undefined ? n0(v) : v.toFixed(d)) : "—";
+  const editing = document.activeElement && document.activeElement.closest && document.activeElement.closest("#monthTable");
+  if (!editing) {
+    $("monthTable").innerHTML =
+      `<thead><tr><th>Month</th><th>Hours</th><th>Load %</th><th>Source shift (K)</th><th>Source in → out</th><th>COP</th><th>Heat (MWh)</th></tr></thead><tbody>` +
+      r.months.map((m, i) => `<tr><td>${m.month}</td>
+        <td><input type="number" data-m="${i}" data-k="h" value="${Number.isFinite(m.h) ? m.h : ""}" step="10" min="0"></td>
+        <td><input type="number" data-m="${i}" data-k="load" value="${Number.isFinite(m.load) ? m.load : ""}" step="5" min="0" max="100"></td>
+        <td><input type="number" data-m="${i}" data-k="shift" value="${Number.isFinite(m.shift) ? m.shift : ""}" step="1"></td>
+        <td class="c-src">${cell(m.srcIn, 0)} → ${cell(m.srcOut, 0)} °C</td><td class="c-cop">${cell(m.cop, 2)}</td><td class="c-heat">${cell(m.heat)}</td></tr>`).join("") +
+      `</tbody><tfoot><tr><td>Year</td><td class="f-h">${cell(r.hours)}</td><td></td><td></td><td></td><td class="f-cop">${cell(r.scop, 2)}</td><td class="f-heat">${cell(r.heatMWh)}</td></tr></tfoot>`;
+  } else {
+    // Update computed cells in place
+    const rows = $("monthTable").querySelectorAll("tbody tr");
+    r.months.forEach((m, i) => {
+      rows[i].querySelector(".c-src").textContent = `${cell(m.srcIn, 0)} → ${cell(m.srcOut, 0)} °C`;
+      rows[i].querySelector(".c-cop").textContent = cell(m.cop, 2);
+      rows[i].querySelector(".c-heat").textContent = cell(m.heat);
+    });
+    $("monthTable").querySelector(".f-h").textContent = cell(r.hours);
+    $("monthTable").querySelector(".f-cop").textContent = cell(r.scop, 2);
+    $("monthTable").querySelector(".f-heat").textContent = cell(r.heatMWh);
+  }
+
+}
+
+// ===================================================================
+//  Verdict & energy-flow diagram
+// ===================================================================
+// Verdict against the user's own investment criteria (hurdle IRR and max payback)
+function verdictOf(p, r) {
+  const irrOk = r.irr === Infinity || (Number.isFinite(r.irr) && r.irr * 100 >= p.hurdle);
+  const payOk = r.payback <= p.maxPayback;
+  if (!(r.npv > 0)) return { label: "Not viable", color: "--critical", missed: [] };
+  const missed = [];
+  if (!irrOk) missed.push(`IRR below your ${p.hurdle} % target`);
+  if (!payOk) missed.push(`payback over your ${p.maxPayback}-year limit`);
+  return missed.length ? { label: "Marginal", color: "--warn", missed } : { label: "Meets targets", color: "--good", missed };
+}
+
+function renderVerdict(p, r, hasErrors) {
+  if (hasErrors) {
+    $("verdict").innerHTML = `<span class="chip" style="--c: var(--critical)">Check inputs</span>
+      <span>Results for Scenario ${active} are hidden until the inputs listed below are fixed.</span>`;
+    return;
+  }
+  const v = verdictOf(p, r);
+  const pay = !isFinite(r.payback) ? "<strong>does not pay back</strong>"
+            : r.payback > r.N ? `<strong>does not pay back within its ${r.N}-year lifetime</strong> (${r.payback.toFixed(1)} years)`
+            : `pays back in <strong>${r.payback.toFixed(1)} years</strong>`;
+  const irrTxt = r.irr === Infinity ? " (IRR <strong>very high</strong>: little or no net investment)"
+               : isFinite(r.irr) ? ` (IRR <strong>${pct(r.irr)}</strong>)` : "";
+  const why = v.label === "Not viable" ? " NPV is negative at your discount rate."
+            : v.missed.length ? ` Positive NPV, but ${v.missed.join(" and ")}.` : ` Meets your ${p.hurdle} % IRR and ${p.maxPayback}-year payback targets.`;
+  $("verdict").innerHTML = `<span class="chip" style="--c: var(${v.color})">${v.label}</span>
+    <span>Scenario ${active} ${pay}, with an NPV of <strong>${eurK(r.npv)}</strong> over ${r.N} years${irrTxt}, ${r.co2Life >= 0 ? "avoiding" : "adding"} <strong>${n0(Math.abs(r.co2Life))} t</strong> CO₂ over its lifetime.${why}</span>`;
+}
+
+function renderFlow(p, r) {
+  const svg = $("flowChart"), ref = REFRIGERANTS[p.refrigerant];
+  const heat = r.heatMWh, elec = r.elecMWh, qL = Math.max(heat - elec, 0);
+  const maxW = 26, w = v => heat > 0 ? Math.max(3, maxW * v / heat) : 3;
+  const cy = 128, hpX = 380, R = 50;
+  const ink = css("--ink"), ink2 = css("--ink-2"), surf = css("--surface");
+  const arrow = (x1, x2, y, width, col) =>
+    `<path d="M${x1},${y - width / 2} H${x2 - 10} L${x2},${y} L${x2 - 10},${y + width / 2} H${x1} Z" fill="${col}" opacity=".9"/>`;
+  const box = (x, grad, title, temps, line) => `
+    <rect x="${x}" y="${cy - 46}" width="200" height="92" rx="16" fill="url(#${grad})"/>
+    <text x="${x + 18}" y="${cy - 20}" font-size="11" font-weight="700" letter-spacing="1.2" fill="#fff" opacity=".85">${title}</text>
+    <text x="${x + 18}" y="${cy + 8}" font-size="22" font-weight="700" fill="#fff">${temps}</text>
+    <text x="${x + 18}" y="${cy + 30}" font-size="12" fill="#fff" opacity=".9">${line}</text>`;
+  svg.innerHTML = `
+    <defs>
+      <linearGradient id="gCool" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${css("--cool-1")}"/><stop offset="1" stop-color="${css("--cool-2")}"/></linearGradient>
+      <linearGradient id="gWarm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${css("--warm-1")}"/><stop offset="1" stop-color="${css("--warm-2")}"/></linearGradient>
+      <linearGradient id="gFlowL" x1="0" x2="1"><stop offset="0" stop-color="${css("--cool-2")}"/><stop offset="1" stop-color="${css("--cool-1")}"/></linearGradient>
+      <linearGradient id="gFlowH" x1="0" x2="1"><stop offset="0" stop-color="${css("--warm-2")}"/><stop offset="1" stop-color="${css("--warm-1")}"/></linearGradient>
+    </defs>
+    ${arrow(220, hpX - R + 4, cy, w(qL), "url(#gFlowL)")}
+    ${arrow(hpX + R - 4, 540, cy, w(heat), "url(#gFlowH)")}
+    <path d="M${hpX - w(elec) / 2},22 V${cy - R - 8} L${hpX},${cy - R + 2} L${hpX + w(elec) / 2},${cy - R - 8} V22 Z" fill="${css("--power")}" opacity=".9"/>
+    <text x="${hpX + 22}" y="32" font-size="11" font-weight="700" letter-spacing="1.2" fill="${ink2}">ELECTRICITY</text>
+    <text x="${hpX + 22}" y="50" font-size="14" font-weight="700" fill="${ink}">${n0(elec)} MWh/yr · ${n0(r.kWe)} kWₑ at design</text>
+    <text x="${(220 + hpX - R) / 2}" y="${cy - w(qL) / 2 - 8}" text-anchor="middle" font-size="12" fill="${ink2}">${n0(qL)} MWh</text>
+    <text x="${(540 + hpX + R) / 2}" y="${cy - w(heat) / 2 - 8}" text-anchor="middle" font-size="12" fill="${ink2}">${n0(heat)} MWh</text>
+    ${box(20, "gCool", "HEAT SOURCE", `${p.srcIn} → ${p.srcOut} °C`,
+      p.srcAvail > 0 ? `${r.srcNeed > p.srcAvail ? "⚠ " : ""}Needs ${n0(r.srcNeed)} of ${n0(p.srcAvail)} kW` : `Needs ${n0(r.srcNeed)} kW at design`)}
+    ${box(540, "gWarm", "HEAT SINK", `${p.sinkIn} → ${p.sinkOut} °C`, "Process heat delivered")}
+    <circle cx="${hpX}" cy="${cy}" r="${R}" fill="${surf}" stroke="${css("--accent")}" stroke-width="3"/>
+    <circle cx="${hpX}" cy="${cy}" r="${R - 7}" fill="none" stroke="${css("--accent")}" stroke-width="1" opacity=".35"/>
+    <text x="${hpX}" y="${cy - 14}" text-anchor="middle" font-size="10" font-weight="700" letter-spacing="1.2" fill="${ink2}">SCOP</text>
+    <text x="${hpX}" y="${cy + 10}" text-anchor="middle" font-size="24" font-weight="800" fill="${ink}">${isFinite(r.scop) ? r.scop.toFixed(2) : "–"}</text>
+    <text x="${hpX}" y="${cy + 27}" text-anchor="middle" font-size="11" fill="${ink2}">${ref.label}</text>`;
+}
+
+// ===================================================================
+//  Export & share
+// ===================================================================
+function flash(msg) { $("exportStatus").textContent = msg; clearTimeout(flash.t); flash.t = setTimeout(() => $("exportStatus").textContent = "", 4000); }
+
+function download(name, text, type) {
+  const blob = new Blob([text], { type });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function buildCSV() {
+  const q = v => { const s = String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  const rows = [];
+  const add = (...cells) => rows.push(cells.map(q).join(","));
+  const R = { A: calculate(scenarios.A), B: calculate(scenarios.B) };
+  const okS = { A: validate(scenarios.A, R.A).e.length === 0, B: validate(scenarios.B, R.B).e.length === 0 };
+  add("Industrial heat pump estimate", new Date().toISOString().slice(0, 10));
+  add();
+  add("INPUTS", "Scenario A", "Scenario B");
+  const csvVal = (f, s) => f === "refrigerant" ? REFRIGERANTS[scenarios[s][f]].label : f === "co2Applies" ? (scenarios[s][f] ? "Yes" : "No") : scenarios[s][f];
+  FIELDS.forEach(f => add(LABELS[f].replace("CO2 cost on boiler gas (1 = yes, 0 = no)", "CO2 cost on boiler gas"), csvVal(f, "A"), csvVal(f, "B")));
+  add();
+  add("RESULTS", "Scenario A", "Scenario B");
+  const res = [
+    ["Seasonal COP", r => r.scop.toFixed(3)], ["Design COP", r => r.design.cop.toFixed(3)],
+    ["Electrical input at design (kW e)", r => r.kWe.toFixed(0)], ["Source heat needed at design (kW)", r => r.srcNeed.toFixed(0)],
+    ["Heat delivered (MWh/yr)", r => r.heatMWh.toFixed(1)], ["Electricity (MWh/yr)", r => r.elecMWh.toFixed(1)],
+    ["Gas avoided (MWh/yr)", r => r.gasMWh.toFixed(1)], ["Net CAPEX (EUR)", r => r.capexNet.toFixed(0)],
+    ["Savings year 1 (EUR)", r => r.years[0].savings.toFixed(0)],
+    ["Payback (yrs)", r => isFinite(r.payback) ? r.payback.toFixed(2) : "never"],
+    ["Discounted payback (yrs)", r => isFinite(r.paybackDisc) ? r.paybackDisc.toFixed(2) : "never"],
+    ["NPV (EUR)", r => r.npv.toFixed(0)], ["IRR (%)", r => r.irr === Infinity ? "very high (little or no net investment)" : isFinite(r.irr) ? (r.irr * 100).toFixed(2) : "n/a"],
+    ["LCOH heat pump (EUR/MWh)", r => r.lcohHP.toFixed(2)], ["LCOH boiler (EUR/MWh)", r => r.lcohB.toFixed(2)],
+    ["CO2 avoided, year 1 (t)", r => r.co2Avoided.toFixed(1)], ["CO2 avoided, lifetime (t)", r => r.co2Life.toFixed(0)],
+  ];
+  const val = (s, f) => okS[s] ? f(R[s]) : "input error";
+  res.forEach(([n, f]) => add(n, val("A", f), val("B", f)));
+  add("Verdict vs targets", okS.A ? verdictOf(scenarios.A, R.A).label : "Check inputs", okS.B ? verdictOf(scenarios.B, R.B).label : "Check inputs");
+  ["A", "B"].forEach(s => {
+    if (!okS[s]) { add(); add(`SCENARIO ${s} HAS INPUT ERRORS - monthly and cash-flow tables omitted`); return; }
+    add(); add(`MONTHLY PROFILE - SCENARIO ${s}`, "Hours", "Load %", "Source shift K", "Source in C", "Source out C", "COP", "Heat MWh", "Electricity MWh");
+    R[s].months.forEach(m => add(m.month, m.h, m.load, m.shift, m.srcIn, m.srcOut, m.cop.toFixed(3), m.heat.toFixed(1), m.elec.toFixed(1)));
+  });
+  ["A", "B"].forEach(s => {
+    if (!okS[s]) return;
+    add(); add(`CASH FLOWS - SCENARIO ${s}`, "Heat pump cost EUR", "Boiler cost EUR", "Savings EUR", "Discount factor");
+    add(0, R[s].capexNet.toFixed(0), 0, (-R[s].capexNet).toFixed(0), 1);
+    R[s].life.forEach(y => add(y.t, y.hp.toFixed(0), y.boiler.toFixed(0), y.savings.toFixed(0), y.d.toFixed(4)));
+  });
+  return "﻿" + rows.join("\r\n");   // BOM so Excel reads UTF-8
+}
+
+$("btnCSV").addEventListener("click", () => { download("heat-pump-estimate.csv", buildCSV(), "text/csv;charset=utf-8"); flash("CSV downloaded."); });
+$("btnPrint").addEventListener("click", () => window.print());
+$("btnSave").addEventListener("click", () => {
+  download("heat-pump-scenarios.json", JSON.stringify({ v: 2, active, A: scenarios.A, B: scenarios.B }, null, 2), "application/json");
+  flash("Scenario file saved.");
+});
+$("btnLoad").addEventListener("click", () => $("fileInput").click());
+$("btnReset").addEventListener("click", () => {
+  if (!confirm("Reset both scenarios to the default values?")) return;
+  scenarios = freshScenarios(); setActive("A"); flash("Reset to defaults.");
+});
+$("fileInput").addEventListener("change", async ev => {
+  const file = ev.target.files[0]; if (!file) return;
+  try { const obj = JSON.parse(await file.text()); applyState(obj); setActive(active); flash(`Loaded ${file.name}.`); }
+  catch (e) { flash("That file could not be read as a scenario file."); }
+  ev.target.value = "";
+});
+$("btnLink").addEventListener("click", async () => {
+  saveToHash();
+  const url = location.href.split("#")[0] + "#s=" + encodeState();
+  try { await navigator.clipboard.writeText(url); flash(location.protocol === "file:" ? "Link copied. It opens this file on your PC only; host the page (e.g. GitHub Pages) to share it." : "Link copied. Anyone opening it sees these scenarios."); }
+  catch (e) { prompt("Copy this link:", url); }
+});
+
+// ===================================================================
+//  Events
+// ===================================================================
+initSliders();
+document.querySelectorAll("#inputs input:not(.slider)").forEach(el => el.addEventListener("input", () => { readInputs(); syncSliders(); render(); }));
+
+// Tabs
+document.querySelectorAll(".tabs button").forEach(b => { b.setAttribute("role", "tab"); b.setAttribute("aria-selected", b.classList.contains("active")); });
+document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".tabs button").forEach(x => { x.classList.toggle("active", x === b); x.setAttribute("aria-selected", x === b); });
+  document.querySelectorAll(".tab-panel").forEach(pn => pn.classList.toggle("active", pn.dataset.panel === b.dataset.tab));
+}));
+
+// Export menu: close after choosing an item or clicking elsewhere
+document.querySelectorAll(".menu-panel button").forEach(b => b.addEventListener("click", () => $("exportMenu").open = false));
+document.addEventListener("click", ev => { if (!ev.target.closest("#exportMenu")) $("exportMenu").open = false; });
+$("refrigerant").addEventListener("change", () => {
+  // Only replace η if it was still the old refrigerant's typical value; keep vendor/custom values
+  const prev = REFRIGERANTS[scenarios[active].refrigerant], next = REFRIGERANTS[$("refrigerant").value];
+  const cur = parseFloat($("eta").value);
+  if (!Number.isFinite(cur) || Math.abs(cur - prev.eta) < 1e-9) $("eta").value = next.eta.toFixed(2);
+  else flash(`Kept your η ${cur.toFixed(2)} (typical for ${next.label} is ${next.eta.toFixed(2)}).`);
+  readInputs(); syncSliders(); render();
+});
+["co2Applies", "gasBasis"].forEach(id => $(id).addEventListener("change", () => { readInputs(); render(); }));
+$("monthTable").addEventListener("input", ev => {
+  const t = ev.target; if (!t.dataset.m) return;
+  scenarios[active].profile[+t.dataset.m][t.dataset.k] = parseFloat(t.value);   // empty stays NaN -> flagged
+  render();
+});
+$("monthTable").addEventListener("focusout", () => setTimeout(() => { if (!document.activeElement.closest("#monthTable")) render(); }, 0));
+document.querySelectorAll("[data-preset]").forEach(b => b.addEventListener("click", () => {
+  scenarios[active].profile = PRESETS[b.dataset.preset]();
+  render();
+}));
+document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => setActive(b.dataset.scen)));
+$("copyBtn").addEventListener("click", () => {
+  const other = active === "A" ? "B" : "A";
+  if (!confirm(`Overwrite all of Scenario ${other}'s inputs with a copy of Scenario ${active}? This can't be undone.`)) return;
+  scenarios[other] = JSON.parse(JSON.stringify(scenarios[active]));
+  render();
+  flash(`Scenario ${active} copied to Scenario ${other}.`);
+});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
+
+// Print / PDF: light colors, every input group open, charts redrawn; restore afterwards
+let closedGroups = [];
+window.addEventListener("beforeprint", () => {
+  document.documentElement.classList.add("printing");
+  closedGroups = [...document.querySelectorAll("#inputs details.group:not([open])")];
+  closedGroups.forEach(g => g.open = true);
+  render();
+});
+window.addEventListener("afterprint", () => {
+  document.documentElement.classList.remove("printing");
+  closedGroups.forEach(g => g.open = false);
+  render();
+});
+
+// A share link pasted into a tab that already shows the page
+window.addEventListener("hashchange", () => {
+  if (location.hash === "#s=" + encodeState()) return;
+  if (loadFromHash()) { setActive(active); flash("Loaded the scenarios from the link."); }
+  else flash("That link could not be read. Your current scenarios are unchanged.");
+});
+
+// Keyboard: Escape closes the export menu
+document.addEventListener("keydown", ev => { if (ev.key === "Escape" && $("exportMenu").open) { $("exportMenu").open = false; $("exportMenu").querySelector("summary").focus(); } });
+
+if (!loadFromHash()) setTimeout(() => flash("The link could not be read, so the default scenarios are shown."), 300);
+setActive(active);
+</script>
+</body>
+</html>

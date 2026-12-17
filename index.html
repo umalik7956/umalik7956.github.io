@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Umar Malik – Materials Engineer</title>
+<meta name="description" content="Umar Malik: M.Sc. Material Engineering student and Product Management & Process Technology intern at Wieland-Werke AG. Lab characterisation, simulation and data.">
+<style>
+  :root {
+    --bg: #fafafa;
+    --card: #ffffff;
+    --fg: #09090b;
+    --muted: #52525b;
+    --subtle: #f1f1f3;
+    --border: #e4e4e7;
+    --accent: #a4481f;        /* copper, 5.9:1 on white */
+    --accent-soft: #fbeee7;
+    --on-accent: #ffffff;
+    --ring: #a4481f;
+    --sans: Inter, "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    --mono: "Cascadia Code", "SF Mono", ui-monospace, Consolas, monospace;
+    --ease: cubic-bezier(.2,.7,.2,1);
+  }
+  :root[data-theme="dark"] {
+    --bg: #0b0b0d; --card: #141417; --fg: #f4f4f5; --muted: #a1a1aa;
+    --subtle: #1b1b1f; --border: #27272a;
+    --accent: #e8956a; --accent-soft: #2a1a12; --on-accent: #1a0e08; --ring: #e8956a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0b0b0d; --card: #141417; --fg: #f4f4f5; --muted: #a1a1aa;
+      --subtle: #1b1b1f; --border: #27272a;
+      --accent: #e8956a; --accent-soft: #2a1a12; --on-accent: #1a0e08; --ring: #e8956a;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+  body {
+    margin: 0; font-family: var(--sans); font-size: 16px; line-height: 1.6;
+    background: var(--bg); color: var(--fg); -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; border-radius: 4px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  .skip { position: absolute; left: -9999px; }
+  .skip:focus { left: 16px; top: 12px; z-index: 99; background: var(--card); padding: 8px 12px; }
+  svg.i { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ---------- Nav ---------- */
+  nav {
+    position: sticky; top: 0; z-index: 20;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: saturate(1.4) blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .brand { font-weight: 700; letter-spacing: -.01em; text-decoration: none; display: flex; align-items: center; gap: 10px; }
+  .mark {
+    width: 30px; height: 30px; display: grid; place-items: center;
+    background: var(--fg); color: var(--bg); font-size: .8rem; font-weight: 700; letter-spacing: .02em;
+  }
+  .nav-links { display: flex; gap: 4px; align-items: center; }
+  .nav-links a {
+    text-decoration: none; color: var(--muted); font-size: .92rem; font-weight: 500;
+    padding: 8px 12px; border-radius: 6px; transition: color .2s var(--ease), background .2s var(--ease);
+  }
+  .nav-links a:hover { color: var(--fg); background: var(--subtle); }
+  .icon-btn {
+    width: 40px; height: 40px; display: grid; place-items: center; cursor: pointer;
+    background: transparent; color: var(--fg); border: 1px solid var(--border); border-radius: 8px;
+    transition: background .2s var(--ease); margin-left: 8px;
+  }
+  .icon-btn:hover { background: var(--subtle); }
+  .moon { display: none; }
+  :root[data-theme="dark"] .sun { display: none; }
+  :root[data-theme="dark"] .moon { display: block; }
+
+  /* ---------- Hero ---------- */
+  .hero { padding: 88px 0 64px; }
+  .status {
+    display: inline-flex; align-items: center; gap: 8px; font-size: .85rem; font-weight: 500;
+    padding: 6px 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--card); color: var(--muted);
+  }
+  .status .dot { width: 8px; height: 8px; border-radius: 50%; background: #16a34a; box-shadow: 0 0 0 3px color-mix(in srgb, #16a34a 20%, transparent); }
+  h1 {
+    font-size: clamp(2.6rem, 7vw, 4.75rem); line-height: 1.02; letter-spacing: -.04em;
+    margin: 24px 0 16px; font-weight: 700;
+  }
+  .role { font-size: clamp(1.15rem, 2.4vw, 1.5rem); font-weight: 500; letter-spacing: -.01em; margin: 0 0 24px; color: var(--muted); }
+  .role b { color: var(--accent); font-weight: 600; }
+  .lead { font-size: 1.08rem; color: var(--muted); max-width: 680px; margin: 0 0 32px; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
+    padding: 10px 18px; font-weight: 600; font-size: .95rem; text-decoration: none; cursor: pointer;
+    border: 1px solid var(--border); background: var(--card); color: var(--fg); border-radius: 8px;
+    transition: border-color .2s var(--ease), background .2s var(--ease), transform .2s var(--ease);
+  }
+  .btn:hover { border-color: var(--fg); }
+  .btn.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+  .btn.primary:hover { filter: brightness(1.08); }
+
+  .facts {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); margin-top: 64px;
+  }
+  .fact { padding: 22px 20px 22px 0; }
+  .fact + .fact { padding-left: 20px; border-left: 1px solid var(--border); }
+  .fact b { display: block; font-size: 2rem; font-weight: 700; letter-spacing: -.03em; line-height: 1.1; }
+  .fact span { color: var(--muted); font-size: .9rem; }
+
+  /* ---------- Sections ---------- */
+  section { padding: 88px 0; border-top: 1px solid var(--border); }
+  .sec-head { display: grid; grid-template-columns: 240px 1fr; gap: 32px; margin-bottom: 40px; align-items: end; }
+  .kicker { font-family: var(--mono); font-size: .78rem; color: var(--accent); letter-spacing: .06em; text-transform: uppercase; }
+  h2 { font-size: clamp(1.8rem, 3.5vw, 2.4rem); letter-spacing: -.03em; line-height: 1.1; margin: 6px 0 0; }
+  .sec-head p { margin: 0; color: var(--muted); max-width: 560px; }
+
+  /* ---------- Now / current role ---------- */
+  .now {
+    display: grid; grid-template-columns: 1fr 1.3fr; gap: 0;
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+  }
+  .now .left { padding: 36px; background: var(--fg); color: var(--bg); display: flex; flex-direction: column; gap: 10px; }
+  .now .left .kicker { color: var(--accent); }
+  :root[data-theme="dark"] .now .left { background: #1f1f23; color: var(--fg); }
+  .now h3 { font-size: 1.5rem; letter-spacing: -.02em; margin: 0; line-height: 1.2; }
+  .now .meta { opacity: .75; font-size: .95rem; }
+  .now .right { padding: 36px; }
+  .now ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; }
+  .now li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; color: var(--muted); }
+  .now li svg { color: var(--accent); margin-top: 3px; }
+
+  /* ---------- Timeline ---------- */
+  .timeline { list-style: none; margin: 0; padding: 0; }
+  .job { display: grid; grid-template-columns: 240px 1fr; gap: 32px; padding: 28px 0; border-top: 1px solid var(--border); }
+  .job:first-child { border-top: 0; padding-top: 0; }
+  .when { font-family: var(--mono); font-size: .85rem; color: var(--muted); padding-top: 3px; }
+  .where { display: block; margin-top: 4px; font-family: var(--sans); font-size: .85rem; }
+  .job h3 { margin: 0; font-size: 1.12rem; letter-spacing: -.01em; }
+  .job .org { color: var(--accent); font-weight: 600; font-size: .95rem; }
+  .job ul { margin: 12px 0 0; padding-left: 18px; color: var(--muted); }
+  .job li { margin-bottom: 6px; }
+  .metric {
+    display: inline-block; font-family: var(--mono); font-size: .78rem; font-weight: 600;
+    background: var(--accent-soft); color: var(--accent); padding: 2px 8px; border-radius: 4px; margin-left: 4px; white-space: nowrap;
+  }
+
+  /* ---------- Projects ---------- */
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+  .filter {
+    min-height: 40px; padding: 8px 16px; border-radius: 999px; cursor: pointer; font: inherit; font-size: .9rem; font-weight: 500;
+    background: var(--card); color: var(--muted); border: 1px solid var(--border);
+    transition: all .2s var(--ease);
+  }
+  .filter:hover { color: var(--fg); border-color: var(--fg); }
+  .filter[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 20px; }
+  .proj {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 26px;
+    display: flex; flex-direction: column; gap: 12px;
+    transition: border-color .2s var(--ease), transform .2s var(--ease);
+  }
+  .proj:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--border)); transform: translateY(-2px); }
+  .proj[hidden] { display: none; }
+  .proj .top { display: flex; justify-content: space-between; gap: 12px; font-size: .8rem; color: var(--muted); }
+  .proj .cat { font-family: var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--accent); }
+  .proj h3 { margin: 0; font-size: 1.08rem; line-height: 1.35; letter-spacing: -.01em; }
+  .proj p { margin: 0; color: var(--muted); font-size: .94rem; }
+  .highlight {
+    border-left: 3px solid var(--accent); padding: 8px 12px; background: var(--subtle);
+    font-size: .9rem; color: var(--fg); border-radius: 0 6px 6px 0;
+  }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 6px; }
+  .tag { font-size: .75rem; font-weight: 500; padding: 3px 9px; border-radius: 4px; background: var(--subtle); color: var(--muted); }
+  .proj .links { display: flex; gap: 10px; flex-wrap: wrap; }
+  .proj .links a { font-size: .9rem; font-weight: 600; color: var(--accent); text-decoration: none; display: inline-flex; gap: 6px; align-items: center; min-height: 32px; }
+  .proj .links a:hover { text-decoration: underline; }
+
+  .feature { grid-column: 1 / -1; display: grid; grid-template-columns: 1.2fr 1fr; padding: 0; overflow: hidden; gap: 0; }
+  .feature .body { padding: 28px; display: flex; flex-direction: column; gap: 12px; }
+  .preview { position: relative; overflow: hidden; background: var(--subtle); min-height: 320px; border-right: 1px solid var(--border); display: block; }
+  .preview iframe { position: absolute; top: 0; left: 0; width: 1280px; height: 800px; border: 0; transform-origin: 0 0; pointer-events: none; background: #fff; }
+
+  /* ---------- Skills ---------- */
+  .skills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .skill { background: var(--card); padding: 26px; }
+  .skill h3 { margin: 0 0 14px; font-size: 1rem; display: flex; align-items: center; gap: 10px; }
+  .skill h3 svg { color: var(--accent); }
+  .skill .tags { margin: 0; padding: 0; }
+  .skill details { margin-top: 12px; }
+  .skill summary { cursor: pointer; font-size: .88rem; font-weight: 600; color: var(--accent); min-height: 32px; display: flex; align-items: center; }
+  .skill details p { color: var(--muted); font-size: .88rem; margin: 6px 0 0; }
+
+  /* ---------- Education / extras ---------- */
+  .edu { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .edu-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 28px; }
+  .edu-card .when { padding: 0; }
+  .edu-card h3 { margin: 8px 0 4px; font-size: 1.15rem; letter-spacing: -.01em; }
+  .edu-card .org { color: var(--accent); font-weight: 600; font-size: .95rem; }
+  .edu-card p { color: var(--muted); font-size: .94rem; margin: 14px 0 0; }
+  .grade { display: inline-block; margin-top: 14px; font-weight: 700; font-size: .95rem; }
+  .extras { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 20px; }
+  .extra { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 26px; }
+  .extra h3 { margin: 0 0 14px; font-size: .78rem; font-family: var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 500; }
+  .extra ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .extra li { font-size: .95rem; }
+  .extra li small { display: block; color: var(--muted); font-size: .85rem; }
+  .bar { height: 6px; background: var(--subtle); border-radius: 3px; margin-top: 6px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+
+  /* ---------- Contact ---------- */
+  .contact { display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px; align-items: center; }
+  .contact h2 { font-size: clamp(2rem, 5vw, 3.2rem); }
+  .contact p { color: var(--muted); font-size: 1.05rem; }
+  .clist { display: grid; gap: 12px; }
+  .clink {
+    display: flex; align-items: center; gap: 14px; padding: 18px 20px; min-height: 64px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px; text-decoration: none;
+    transition: border-color .2s var(--ease);
+  }
+  .clink:hover { border-color: var(--accent); }
+  .clink svg { color: var(--accent); }
+  .clink b { display: block; font-size: .95rem; }
+  .clink span { color: var(--muted); font-size: .88rem; word-break: break-all; }
+  .clink .arrow { margin-left: auto; color: var(--muted); }
+
+  footer { border-top: 1px solid var(--border); padding: 32px 0 48px; color: var(--muted); font-size: .88rem; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+  /* ---------- Reveal (subtle) ---------- */
+  .reveal { opacity: 0; transform: translateY(12px); transition: opacity .4s var(--ease), transform .4s var(--ease); }
+  .reveal.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .reveal { opacity: 1; transform: none; transition: none; }
+    * { transition: none !important; }
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 960px) {
+    .sec-head, .job { grid-template-columns: 1fr; gap: 8px; }
+    .now, .feature, .contact { grid-template-columns: 1fr; }
+    .preview { border-right: 0; border-bottom: 1px solid var(--border); min-height: 0; aspect-ratio: 16 / 10; }
+    .skills { grid-template-columns: 1fr 1fr; }
+    .extras { grid-template-columns: 1fr; }
+    .nav-links a.hide-sm { display: none; }
+  }
+  @media (max-width: 640px) {
+    .hero { padding: 56px 0 40px; }
+    section { padding: 64px 0; }
+    .facts { grid-template-columns: 1fr 1fr; }
+    .fact:nth-child(3) { padding-left: 0; border-left: 0; }
+    .fact:nth-child(n+3) { border-top: 1px solid var(--border); }
+    .skills, .edu { grid-template-columns: 1fr; }
+    .grid { grid-template-columns: 1fr; }
+    .now .left, .now .right { padding: 26px; }
+    .nav-links a:not(.keep) { display: none; }
+  }
+  @media print {
+    nav, .icon-btn, .filters, .preview, .cta { display: none !important; }
+    .reveal { opacity: 1; transform: none; }
+    section { padding: 32px 0; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- SVG icon sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+  <symbol id="i-in" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7"/></symbol>
+  <symbol id="i-gh" viewBox="0 0 24 24"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></symbol>
+  <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7 15h10"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+  <symbol id="i-cube" viewBox="0 0 24 24"><path d="M21 16V8l-9-5-9 5v8l9 5z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+  <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 4 13c0-6 6-9 16-10-1 10-4 16-10 16"/><path d="M4 21c4-6 7-8 11-10"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11h6M9 15h4"/></symbol>
+</svg>
+
+<nav aria-label="Main">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Umar Malik, back to top"><span class="mark">UM</span>Umar Malik</a>
+    <div class="nav-links">
+      <a href="#experience" class="hide-sm">Experience</a>
+      <a href="#projects" class="hide-sm">Projects</a>
+      <a href="#skills" class="hide-sm">Skills</a>
+      <a href="#education" class="hide-sm">Education</a>
+      <a href="#contact" class="keep">Contact</a>
+      <button class="icon-btn" id="theme" type="button" aria-label="Switch between light and dark mode">
+        <svg class="i sun"><use href="#i-sun"/></svg><svg class="i moon"><use href="#i-moon"/></svg>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<main id="main">
+<!-- ============ HERO ============ -->
+<header class="hero" id="top">
+  <div class="wrap">
+    <span class="status"><span class="dot"></span>Intern at Wieland-Werke AG · Ulm, Germany</span>
+    <h1>Umar Malik</h1>
+    <p class="role">Materials engineer in training. <b>Lab, simulation &amp; data.</b></p>
+    <p class="lead">
+      M.Sc. Material Engineering student with a civil engineering foundation. I combine laboratory
+      characterisation of coatings, polymers and metals with simulation, data analysis and applied AI,
+      and I check every result against its source.
+    </p>
+    <div class="cta">
+      <a class="btn primary" href="#projects">View projects</a>
+      <a class="btn" href="#contact"><svg class="i"><use href="#i-mail"/></svg>Get in touch</a>
+    </div>
+
+    <div class="facts">
+      <div class="fact"><b>1.3</b><span>B.Sc. final grade (GPA 3.7/4.0)</span></div>
+      <div class="fact"><b>12</b><span>technical projects</span></div>
+      <div class="fact"><b>6</b><span>roles in Germany &amp; Pakistan</span></div>
+      <div class="fact"><b>3</b><span>languages: EN · DE · UR</span></div>
+    </div>
+  </div>
+</header>
+
+<!-- ============ NOW ============ -->
+<section id="now" aria-labelledby="now-h">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div><span class="kicker">01 · Now</span><h2 id="now-h">Current role</h2></div>
+      <p>Product Management and Process Technology in the Thermal Solutions business unit.</p>
+    </div>
+    <div class="now reveal">
+      <div class="left">
+        <span class="kicker">Since Nov 2026</span>
+        <h3>Wieland-Werke AG</h3>
+        <span class="meta">Product Management &amp; Process Technology Intern<br>Business Unit Thermal Solutions · Ulm</span>
+      </div>
+      <div class="right">
+        <ul>
+          <li><svg class="i"><use href="#i-check"/></svg>Validating corrosion-safe operating limits of tube materials (copper, copper-nickel alloys, stainless steel, titanium) in different media, and structuring conflicting material data from several sources.</li>
+          <li><svg class="i"><use href="#i-check"/></svg>Evaluating Wieland's own design software ThermalX and working with HTRI on heat transfer in tubes and heat exchangers.</li>
+          <li><svg class="i"><use href="#i-check"/></svg>Following the production workflow of special finned tubes and supporting technical questions on material compatibility and thermal design.</li>
+          <li><svg class="i"><use href="#i-check"/></svg>Planned rotation into R&amp;D on metal-oxide surface coatings for heat exchangers.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EXPERIENCE ============ -->
+<section id="experience" aria-labelledby="exp-h">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div><span class="kicker">02 · Experience</span><h2 id="exp-h">Where I've worked</h2></div>
+      <p>From construction sites in Karachi to series production and thermal engineering in Germany.</p>
+    </div>
+    <ol class="timeline">
+      <li class="job reveal">
+        <div class="when">Jul 2025 – Dec 2025<span class="where">Lünen, Germany</span></div>
+        <div>
+          <h3>Production Assistant</h3><span class="org">TAROX AG</span>
+          <ul>
+            <li>Assembled and configured mainboards, CPUs, RAM and SSDs into systems to defined work instructions across rotating shifts in international teams.</li>
+            <li>Ran functional tests and quality inspections in series production and documented defective units for rework, repair or return.</li>
+            <li>Standardised the test documentation so every result stayed traceable to its unit <span class="metric">−15% documentation errors</span></li>
+          </ul>
+        </div>
+      </li>
+      <li class="job reveal">
+        <div class="when">Jun 2024 – Feb 2025<span class="where">Witten, Germany</span></div>
+        <div>
+          <h3>Warehouse Assistant</h3><span class="org">GI Group at the Amazon site</span>
+          <ul>
+            <li>Handled inbound and outbound goods, scanning and recording every item to keep stock records accurate.</li>
+            <li>Picked, packed and prepared shipments to defined process standards across changing daily volumes.</li>
+          </ul>
+        </div>
+      </li>
+      <li class="job reveal">
+        <div class="when">Oct 2022 – May 2023<span class="where">Karachi, Pakistan</span></div>
+        <div>
+          <h3>Site Supervisor (Operations Manager)</h3><span class="org">N. Hussain Engineering &amp; EMP Company</span>
+          <ul>
+            <li>Coordinated suppliers, technicians and trades across several sites, including scheduling and day-to-day purchasing.</li>
+            <li>Inspected incoming deliveries against specifications and prepared concession requests for out-of-spec deliveries.</li>
+            <li>Compared material alternatives on resource and environmental impact alongside cost for specification decisions.</li>
+            <li>Implemented extended safety protocols across several sites <span class="metric">−18% site incidents</span></li>
+          </ul>
+        </div>
+      </li>
+      <li class="job reveal">
+        <div class="when">Jun 2021 – Aug 2023<span class="where">Karachi, Pakistan · part time</span></div>
+        <div>
+          <h3>Operations &amp; Marketing Manager</h3><span class="org">The Family Communication</span>
+          <ul>
+            <li>Led the operations team, optimised daily workflows and coordinated suppliers and clients.</li>
+            <li>Ran marketing initiatives end to end, from content and targeting to LinkedIn and Xing outreach and evaluation.</li>
+            <li>Tested internal and client-facing tools against written test protocols and reported faults for fixing and release.</li>
+          </ul>
+        </div>
+      </li>
+      <li class="job reveal">
+        <div class="when">Sep 2021 – Oct 2022<span class="where">Karachi, Pakistan</span></div>
+        <div>
+          <h3>Intern, Civil Construction</h3><span class="org">N. Hussain Engineering &amp; EMP Company</span>
+          <ul>
+            <li>Supported formwork execution and layout planning on a multistorey building as the B.Sc. industrial training.</li>
+            <li>Produced structured progress and as-built documentation for the project team.</li>
+          </ul>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ PROJECTS ============ -->
+<section id="projects" aria-labelledby="proj-h">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div><span class="kicker">03 · Projects</span><h2 id="proj-h">Selected work</h2></div>
+      <p>University research, personal builds and applied case studies. Filter by area.</p>
+    </div>
+
+    <div class="filters" role="group" aria-label="Filter projects">
+      <button class="filter" type="button" data-f="all" aria-pressed="true">All</button>
+      <button class="filter" type="button" data-f="lab" aria-pressed="false">Lab &amp; materials</button>
+      <button class="filter" type="button" data-f="sim" aria-pressed="false">Simulation &amp; design</button>
+      <button class="filter" type="button" data-f="data" aria-pressed="false">Data &amp; software</button>
+      <button class="filter" type="button" data-f="pm" aria-pressed="false">Process &amp; projects</button>
+    </div>
+
+    <div class="grid">
+      <article class="proj reveal" data-cat="lab">
+        <div class="top"><span class="cat">Lab &amp; materials</span><span>2025 – 2026</span></div>
+        <h3>Chemical degradation of PU and ORMOCER protective coatings</h3>
+        <p>FTIR and colorimetry on coatings taken from historic pipework at Zollverein and Henrichshütte after 27 years of outdoor weathering.</p>
+        <div class="highlight">Near-complete loss of carbonyl and amide II bands showed chain scission and photooxidation. PU held better colour uniformity (mean ΔE*ab 4.38–4.62 vs 6.37–7.22).</div>
+        <div class="tags"><span class="tag">FTIR</span><span class="tag">CIE Lab</span><span class="tag">OriginLab</span><span class="tag">Excel</span></div>
+      </article>
+
+      <article class="proj reveal" data-cat="lab">
+        <div class="top"><span class="cat">Lab &amp; materials</span><span>Winter 2025</span></div>
+        <h3>Ageing of HDPE drinking water pipes in soil</h3>
+        <p>Autoxidation path of HDPE pipes and the synergistic effect of chlorine dioxide on antioxidant depletion.</p>
+        <div class="highlight">Proposed a 3×3 factorial artificial-ageing protocol using OIT and FTIR carbonyl index, with Arrhenius modelling for service-life prediction.</div>
+        <div class="tags"><span class="tag">OIT</span><span class="tag">FTIR carbonyl index</span><span class="tag">Arrhenius</span><span class="tag">ISO 1167</span></div>
+      </article>
+
+      <article class="proj reveal" data-cat="lab">
+        <div class="top"><span class="cat">Lab &amp; materials</span><span>2026</span></div>
+        <h3>Electrochemical testing &amp; zinc deposition on S235JR steel</h3>
+        <p>Wrote SOP EC 01 for zinc electrodeposition and corrosion testing in a three-electrode cell, fixing every controllable variable.</p>
+        <div class="highlight">Cyclic voltammetry, galvanostatic deposition, gravimetry vs Faraday's law and Tafel extrapolation (ASTM G102) in one evaluation workflow.</div>
+        <div class="tags"><span class="tag">Potentiostat</span><span class="tag">CV</span><span class="tag">EIS</span><span class="tag">ASTM G102</span></div>
+      </article>
+
+      <article class="proj reveal" data-cat="sim">
+        <div class="top"><span class="cat">Simulation &amp; design</span><span>2026</span></div>
+        <h3>Protective packaging for an 18 kg bench instrument</h3>
+        <p>Three packaging concepts modelled in SolidWorks and compared in ANSYS Explicit Dynamics under ASTM D4169 load cases.</p>
+        <div class="highlight">Selected a decoupled two-stage concept: modelled peak acceleration about 15% lower with 74% less cushioning foam.</div>
+        <div class="tags"><span class="tag">SolidWorks</span><span class="tag">ANSYS Explicit</span><span class="tag">Crushable foam</span><span class="tag">ASTM D3332</span></div>
+      </article>
+
+      <article class="proj reveal" data-cat="sim">
+        <div class="top"><span class="cat">Simulation &amp; design</span><span>Jan – Apr 2025</span></div>
+        <h3>Laboratory test rig with measurement technology</h3>
+        <p>Built an adaptable test rig end to end: fabricated fixtures, configured sensor arrays and routed wiring for reliable data acquisition.</p>
+        <div class="highlight">Custom fixtures designed in SolidWorks as test conditions changed; acoustic measurements with calibrated, documented instrumentation.</div>
+        <div class="tags"><span class="tag">SolidWorks</span><span class="tag">Sensors</span><span class="tag">Acoustics</span><span class="tag">Calibration</span></div>
+      </article>
+
+      <article class="proj reveal" data-cat="sim data">
+        <div class="top"><span class="cat">Simulation &amp; design</span><span>2021 – 2022</span></div>
+        <h3>Storm sewer design with cross-validated peak flow models</h3>
+        <p>Validated one design three independent ways (hydrodynamic model, script and workbook) so no result rests on a single tool.</p>
+        <div class="highlight">DWA-A 118 design hyetograph with dynamic wave routing; closed the mass balance and compared the rational method against hydrodynamic routing.</div>
+        <div class="tags"><span class="tag">EPA SWMM5</span><span class="tag">pyswmm</span><span class="tag">GNU Octave</span><span class="tag">Excel</span></div>
+      </article>
+
+      <article class="proj reveal" data-cat="data">
+        <div class="top"><span class="cat">Data &amp; software</span><span>2019 – 2020</span></div>
+        <h3>Data screening of a large geotechnical measured series</h3>
+        <p>Python pipeline that flagged gaps, duplicates, unit mix-ups and malformed entries, separating real anomalies from recording artefacts.</p>
+        <div class="highlight">Machine-readable changelog, trend validation in MATLAB and an Excel QA dashboard where every figure traces to its source reading.</div>
+        <div class="tags"><span class="tag">Python</span><span class="tag">pandas</span><span class="tag">MATLAB</span><span class="tag">Excel</span></div>
+      </article>
+
+      <article class="proj reveal" data-cat="lab data">
+        <div class="top"><span class="cat">Lab &amp; materials</span><span>2019</span></div>
+        <h3>Concrete testing &amp; quality control</h3>
+        <p>30 cube specimens in 5 batches tested to DIN EN 12390, with batch statistics screened for outliers by Z-score.</p>
+        <div class="highlight">Traced an outlier to a cube removed early from curing and introduced a countersigned curing log as the corrective action.</div>
+        <div class="tags"><span class="tag">DIN EN 12390</span><span class="tag">Slump test</span><span class="tag">Statistics</span></div>
+      </article>
+
+      <article class="proj reveal" data-cat="lab pm">
+        <div class="top"><span class="cat">Sustainability</span><span>2020 – 2021</span></div>
+        <h3>EIA &amp; life cycle assessment of construction materials</h3>
+        <p>Environmental impact assessment of emission and resource indicators across the material life cycle, with mitigation and reuse measures.</p>
+        <div class="highlight">Simplified LCA in GaBi identified about 10% CO₂ savings potential through material substitution.</div>
+        <div class="tags"><span class="tag">GaBi</span><span class="tag">LCA</span><span class="tag">Excel</span></div>
+      </article>
+
+      <article class="proj reveal" data-cat="pm">
+        <div class="top"><span class="cat">Process &amp; projects</span><span>2021 – 2022</span></div>
+        <h3>Construction scheduling &amp; cost estimation</h3>
+        <p>Full project plan with timeline, resource allocation, milestones and a quantity-based cost estimate, rebuilt in MS Project with an earned value baseline.</p>
+        <div class="highlight">Critical path analysis and resequencing shortened the planned duration by about 8% at constant resource use.</div>
+        <div class="tags"><span class="tag">MS Project</span><span class="tag">CPM</span><span class="tag">Earned value</span></div>
+      </article>
+
+      <article class="proj reveal" data-cat="pm">
+        <div class="top"><span class="cat">Process &amp; projects</span><span>2026</span></div>
+        <h3>Redesign of a seminar organisation process</h3>
+        <p>Audited a multi-city event guideline against three tests: a named owner, a deadline and a defined fallback decision.</p>
+        <div class="highlight">Found 9 points where work lost its owner. Rewrote them into a responsibility table with a go/no-go checkpoint 4 weeks out.</div>
+        <div class="tags"><span class="tag">Process audit</span><span class="tag">RACI</span><span class="tag">Word</span><span class="tag">Excel</span></div>
+      </article>
+
+      <article class="proj reveal" data-cat="pm data">
+        <div class="top"><span class="cat">Process &amp; projects</span><span>2021 – 2023</span></div>
+        <h3>Counterparty verification in supplier onboarding</h3>
+        <p>One verification checklist and one tracking database, so every case is documented the same way and can be handed over without losing its history.</p>
+        <div class="highlight">Live-formula reporting on turnaround, rejection rate by jurisdiction and bottleneck reason, straight from the case rows.</div>
+        <div class="tags"><span class="tag">Excel</span><span class="tag">Process design</span><span class="tag">Reporting</span></div>
+      </article>
+
+      <article class="proj feature reveal" data-cat="data sim">
+        <a class="preview" href="heat-pump-estimator/index.html" target="_blank" rel="noopener" aria-label="Open the heat pump estimator in a new tab">
+          <iframe src="heat-pump-estimator/index.html" loading="lazy" tabindex="-1" title="Heat pump estimator preview" aria-hidden="true"></iframe>
+        </a>
+        <div class="body">
+          <div class="top"><span class="cat">Web tool</span><span>2026</span></div>
+          <h3>Industrial heat pump COP &amp; payback estimator</h3>
+          <p>A browser tool for first-pass screening of industrial heat pumps against a gas boiler, from thermodynamics to business case. It runs offline in a single HTML file.</p>
+          <div class="highlight">Carnot and Lorenz COP with temperature glide for R717, R744, R1234ze(E) and R1233zd(E), monthly profiles, NPV, IRR, LCOH and CO₂, plus A/B scenarios.</div>
+          <div class="tags"><span class="tag">JavaScript</span><span class="tag">Thermodynamics</span><span class="tag">Techno-economics</span></div>
+          <div class="links">
+            <a href="heat-pump-estimator/index.html" target="_blank" rel="noopener">Open tool <svg class="i"><use href="#i-arrow"/></svg></a>
+            <a href="https://github.com/umalik7956/umalik7956.github.io/blob/main/heat-pump-estimator/README.md" target="_blank" rel="noopener">Method notes <svg class="i"><use href="#i-arrow"/></svg></a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SKILLS ============ -->
+<section id="skills" aria-labelledby="skills-h">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div><span class="kicker">04 · Skills</span><h2 id="skills-h">Toolkit</h2></div>
+      <p>At home in the lab, at the computer and on site.</p>
+    </div>
+    <div class="skills reveal">
+      <div class="skill">
+        <h3><svg class="i"><use href="#i-flask"/></svg>Materials testing</h3>
+        <div class="tags"><span class="tag">FTIR · Raman · XPS</span><span class="tag">SEM / EDX</span><span class="tag">Metallography</span><span class="tag">DSC</span><span class="tag">Tensile &amp; bending</span><span class="tag">Hardness</span><span class="tag">CIE Lab</span><span class="tag">Coating adhesion</span></div>
+        <details><summary>Show all</summary><p>Optical microscopy, thermal analysis, surface roughness, contact angle, rheometer and viscometer (basic), cross-cut adhesion (ISO 2409), peel and bond strength, wash, abrasion and ageing tests, friction and wear, elastomer testing, concrete testing (DIN EN 12390).</p></details>
+      </div>
+      <div class="skill">
+        <h3><svg class="i"><use href="#i-bolt"/></svg>Electrochemistry &amp; surfaces</h3>
+        <div class="tags"><span class="tag">Potentiostat</span><span class="tag">CV · EIS</span><span class="tag">Polarisation curves</span><span class="tag">Electrodeposition</span><span class="tag">Corrosion testing</span><span class="tag">Thin films</span></div>
+        <details><summary>Show all</summary><p>Three-electrode and corrosion cells, CVD, sputtering, evaporation, spin coating, wet and dry etching, photolithography and aluminium pretreatment (lab practicals), ball and planetary milling, humidity conditioning, gravimetric water uptake. Plus lab measurement: test rigs, sensors, thermocouples, calibration, Gage R&amp;R, oscilloscope, battery cell cycling, Vector CANoe/CANalyzer, HV training.</p></details>
+      </div>
+      <div class="skill">
+        <h3><svg class="i"><use href="#i-cube"/></svg>Simulation &amp; CAD</h3>
+        <div class="tags"><span class="tag">ANSYS</span><span class="tag">COMSOL</span><span class="tag">OpenFOAM</span><span class="tag">SolidWorks</span><span class="tag">HTRI</span><span class="tag">AutoCAD</span><span class="tag">Revit</span></div>
+        <details><summary>Show all</summary><p>ANSYS Static Structural, Explicit Dynamics, Fluent and CFX; conjugate heat transfer; Simulink and 1D system modelling; LTspice; EPA SWMM5; topology optimisation; Tekla Structures, STAAD.Pro, ETABS, SAP2000, BIM and IFC; Creo and Siemens NX (coursework).</p></details>
+      </div>
+      <div class="skill">
+        <h3><svg class="i"><use href="#i-code"/></svg>Programming, data &amp; AI</h3>
+        <div class="tags"><span class="tag">Python</span><span class="tag">pandas · NumPy</span><span class="tag">scikit-learn</span><span class="tag">MATLAB</span><span class="tag">SQL</span><span class="tag">Excel VBA</span><span class="tag">LLM pipelines</span></div>
+        <details><summary>Show all</summary><p>Matplotlib, TensorFlow, instrument control, GNU Octave, Power Query, Git, C# (coursework), statistics and DoE (Minitab), time-series forecasting, computer vision fine-tuning, speech-to-text, NLP, FFT signal processing, physical models fitted to measured data.</p></details>
+      </div>
+      <div class="skill">
+        <h3><svg class="i"><use href="#i-leaf"/></svg>Sustainability &amp; LCA</h3>
+        <div class="tags"><span class="tag">ISO 14040/44</span><span class="tag">openLCA</span><span class="tag">GaBi</span><span class="tag">ecoinvent</span><span class="tag">CO₂e · Scope 3</span><span class="tag">Eco design</span></div>
+        <details><summary>Show all</summary><p>Life cycle costing, environmental data collection from suppliers and sites, bills of materials, R-strategies and disassembly assessment, multi-criteria analysis. Self-study: GHG Protocol, CSRD, ESRS, SBTi.</p></details>
+      </div>
+      <div class="skill">
+        <h3><svg class="i"><use href="#i-clip"/></svg>Quality &amp; operations</h3>
+        <div class="tags"><span class="tag">SOPs</span><span class="tag">Incoming inspection</span><span class="tag">FMEA</span><span class="tag">Fault tree analysis</span><span class="tag">RACI</span><span class="tag">MS Project</span><span class="tag">Power BI</span></div>
+        <details><summary>Show all</summary><p>Concession requests, gap analysis against a standard, audit support, requirements writing, process maps, critical path and earned value, bills of quantities, tender documents, workshop moderation, Microsoft 365, SharePoint, Power Apps, Power Automate, Notion, Salesforce, Adobe (basic).</p></details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EDUCATION ============ -->
+<section id="education" aria-labelledby="edu-h">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div><span class="kicker">05 · Education</span><h2 id="edu-h">Education &amp; more</h2></div>
+      <p>Materials science on a civil engineering foundation.</p>
+    </div>
+    <div class="edu">
+      <div class="edu-card reveal">
+        <span class="when">Mar 2024 – present · until Mar 2028</span>
+        <h3>M.Sc. Material Engineering &amp; Industrial Heritage Conservation</h3>
+        <span class="org">Technische Hochschule Georg Agricola, Bochum</span>
+        <p>Surface technologies, metal and non-metal corrosion and tribology, ageing simulation, powder metallurgy, additive manufacturing, building materials, and heritage conservation with practice at Zollverein. Taught in English.</p>
+      </div>
+      <div class="edu-card reveal">
+        <span class="when">Oct 2018 – Oct 2022</span>
+        <h3>B.Sc. Civil Engineering</h3>
+        <span class="org">Indus University, Karachi</span>
+        <p>Concrete technology, construction materials, mechanics of solids, fluid mechanics, hydrology, water and wastewater, environmental and project management, quantity surveying.</p>
+        <span class="grade">Final grade 1.3 · GPA 3.7 / 4.0</span>
+      </div>
+    </div>
+    <div class="extras">
+      <div class="extra reveal">
+        <h3>Languages</h3>
+        <ul>
+          <li>English <small>C1, English-taught schooling and degrees</small><div class="bar"><i style="width:90%"></i></div></li>
+          <li>German <small>B1, telc B2 exam April 2027</small><div class="bar"><i style="width:55%"></i></div></li>
+          <li>Urdu <small>Native</small><div class="bar"><i style="width:100%"></i></div></li>
+        </ul>
+      </div>
+      <div class="extra reveal">
+        <h3>Certifications</h3>
+        <ul>
+          <li>Lean Six Sigma White Belt <small>GoLeanSixSigma · 2026</small></li>
+          <li>Introduction to Generative AI <small>Google Skills · 2026</small></li>
+          <li>Applying Artificial Intelligence <small>IBM SkillsBuild · 2026</small></li>
+        </ul>
+      </div>
+      <div class="extra reveal">
+        <h3>Leadership</h3>
+        <ul>
+          <li>Vice President (Vice Speaker) <small>AKAFÖ Dormitory, Bochum · Jan 2025 – Aug 2026</small></li>
+          <li><small>Chaired resident meetings in an international community, organised workshops and integration events, and ran a formal handover to the successor.</small></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<section id="contact" aria-labelledby="contact-h">
+  <div class="wrap contact">
+    <div class="reveal">
+      <span class="kicker">06 · Contact</span>
+      <h2 id="contact-h">Let's work together.</h2>
+      <p>I'm open to working student roles, thesis projects and graduate positions in materials, surface and thermal engineering. I'm based in Ulm.</p>
+    </div>
+    <div class="clist reveal">
+      <a class="clink" href="mailto:umalik7956@gmail.com">
+        <svg class="i"><use href="#i-mail"/></svg><div><b>Email</b><span>umalik7956@gmail.com</span></div><svg class="i arrow"><use href="#i-arrow"/></svg>
+      </a>
+      <a class="clink" href="https://www.linkedin.com/in/umar-malik-5676221b0" target="_blank" rel="noopener">
+        <svg class="i"><use href="#i-in"/></svg><div><b>LinkedIn</b><span>in/umar-malik-5676221b0</span></div><svg class="i arrow"><use href="#i-arrow"/></svg>
+      </a>
+      <a class="clink" href="https://github.com/umalik7956" target="_blank" rel="noopener">
+        <svg class="i"><use href="#i-gh"/></svg><div><b>GitHub</b><span>github.com/umalik7956</span></div><svg class="i arrow"><use href="#i-arrow"/></svg>
+      </a>
+      <div class="clink" style="cursor:default">
+        <svg class="i"><use href="#i-pin"/></svg><div><b>Location</b><span>Ulm, Germany</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="year">2026</span> Umar Malik</span>
+    <a href="#top">Back to top ↑</a>
+  </div>
+</footer>
+
+<script>
+  // Theme toggle (remembers the choice)
+  const root = document.documentElement;
+  const saved = localStorage.getItem("theme");
+  if (saved) root.dataset.theme = saved;
+  document.getElementById("theme").addEventListener("click", () => {
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+    localStorage.setItem("theme", root.dataset.theme);
+  });
+
+  // Project filters
+  const filters = document.querySelectorAll(".filter");
+  const projects = document.querySelectorAll(".proj");
+  filters.forEach(btn => btn.addEventListener("click", () => {
+    filters.forEach(b => b.setAttribute("aria-pressed", b === btn));
+    const f = btn.dataset.f;
+    projects.forEach(p => { p.hidden = f !== "all" && !p.dataset.cat.split(" ").includes(f); });
+    fitPreviews();
+  }));
+
+  // Scale the live preview to fill its box
+  function fitPreviews() {
+    document.querySelectorAll(".preview iframe").forEach(f => {
+      const box = f.parentElement;
+      f.style.transform = `scale(${Math.max(box.clientWidth / 1280, box.clientHeight / 800)})`;
+    });
+  }
+  addEventListener("resize", fitPreviews);
+  addEventListener("load", fitPreviews);
+  fitPreviews();
+
+  // Subtle reveal on scroll (skipped for reduced motion)
+  const els = document.querySelectorAll(".reveal");
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
+    els.forEach(e => e.classList.add("in"));
+  } else {
+    const io = new IntersectionObserver(entries => entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+    }), { rootMargin: "0px 0px -8% 0px" });
+    els.forEach(e => io.observe(e));
+  }
+
+  document.getElementById("year").textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
