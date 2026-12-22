@@ -4,92 +4,103 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Umar Malik – Materials Engineer</title>
-<meta name="description" content="Umar Malik: M.Sc. Material Engineering student and Product Management & Process Technology intern at Wieland-Werke AG. Lab characterisation, simulation and data.">
+<meta name="description" content="Umar Malik, materials engineer and M.Sc. student in Ulm: lab characterisation of coatings, polymers and metals, simulation and data analysis.">
 <link rel="canonical" href="https://umalik7956.github.io/">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0b0b0d" media="(prefers-color-scheme: dark)">
+<link rel="preload" href="assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/plex-sans.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111215" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://umalik7956.github.io/">
 <meta property="og:title" content="Umar Malik – Materials Engineer">
-<meta property="og:description" content="M.Sc. Material Engineering student and intern at Wieland-Werke AG. Lab characterisation, simulation and data.">
+<meta property="og:description" content="Materials engineer and M.Sc. student. Lab characterisation, simulation and data.">
 <meta property="og:image" content="https://umalik7956.github.io/assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Umar Malik, materials engineer in training. Lab, simulation and data.">
+<meta property="og:image:alt" content="Umar Malik, materials engineer. I test materials in the lab, model them in simulation and make the data hold up.">
 <meta name="twitter:card" content="summary_large_image">
 <style>
+  /* ---------- Type: self-hosted, no third-party requests ---------- */
+  @font-face { font-family: "Newsreader"; src: url(assets/fonts/newsreader.woff2) format("woff2"); font-weight: 300 700; font-style: normal; font-display: swap; }
+  @font-face { font-family: "Newsreader"; src: url(assets/fonts/newsreader-italic.woff2) format("woff2"); font-weight: 300 700; font-style: italic; font-display: swap; }
+  @font-face { font-family: "IBM Plex Sans"; src: url(assets/fonts/plex-sans.woff2) format("woff2"); font-weight: 100 700; font-style: normal; font-display: swap; }
+  @font-face { font-family: "IBM Plex Mono"; src: url(assets/fonts/plex-mono-400.woff2) format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+  @font-face { font-family: "IBM Plex Mono"; src: url(assets/fonts/plex-mono-500.woff2) format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+
+  /* ---------- Paper and ink ---------- */
   :root {
-    --bg: #fafafa;
-    --card: #ffffff;
-    --fg: #09090b;
-    --muted: #52525b;
-    --subtle: #f1f1f3;
-    --border: #e4e4e7;
-    --accent: #a4481f;        /* copper, 5.9:1 on white */
-    --accent-soft: #fbeee7;
-    --on-accent: #ffffff;
-    --ring: #a4481f;
-    --sans: Inter, "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
-    --mono: "Cascadia Code", "SF Mono", ui-monospace, Consolas, monospace;
+    --bg: #f4f1ea;            /* notebook paper */
+    --paper-2: #ece8de;
+    --fg: #17181c;            /* ink */
+    --muted: #5d5d61;
+    --faint: #8a877f;
+    --rule: #d6d0c3;
+    --grid: rgb(23 24 28 / .045);
+    --accent: #2a3f9e;        /* ballpoint blue, 7.6:1 on paper */
+    --accent-soft: rgb(42 63 158 / .09);
+    --on-accent: #f4f1ea;
+    --serif: "Newsreader", "Iowan Old Style", Charter, Georgia, serif;
+    --sans: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
     --ease: cubic-bezier(.2,.7,.2,1);
   }
   :root[data-theme="dark"] {
-    --bg: #0b0b0d; --card: #141417; --fg: #f4f4f5; --muted: #a1a1aa;
-    --subtle: #1b1b1f; --border: #27272a;
-    --accent: #e8956a; --accent-soft: #2a1a12; --on-accent: #1a0e08; --ring: #e8956a;
+    --bg: #111215; --paper-2: #18191d; --fg: #ece8df; --muted: #a6a29a; --faint: #77746e;
+    --rule: #2c2d31; --grid: rgb(236 232 223 / .035);
+    --accent: #9fb1ff; --accent-soft: rgb(159 177 255 / .1); --on-accent: #111215;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --bg: #0b0b0d; --card: #141417; --fg: #f4f4f5; --muted: #a1a1aa;
-      --subtle: #1b1b1f; --border: #27272a;
-      --accent: #e8956a; --accent-soft: #2a1a12; --on-accent: #1a0e08; --ring: #e8956a;
+      --bg: #111215; --paper-2: #18191d; --fg: #ece8df; --muted: #a6a29a; --faint: #77746e;
+      --rule: #2c2d31; --grid: rgb(236 232 223 / .035);
+      --accent: #9fb1ff; --accent-soft: rgb(159 177 255 / .1); --on-accent: #111215;
     }
   }
 
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+  html { scroll-behavior: smooth; scroll-padding-top: 76px; }
   body {
-    margin: 0; font-family: var(--sans); font-size: 16px; line-height: 1.6;
+    margin: 0; font-family: var(--sans); font-size: 16.5px; line-height: 1.62;
     background: var(--bg); color: var(--fg); -webkit-font-smoothing: antialiased;
+    font-feature-settings: "kern", "liga";
   }
+  ::selection { background: var(--accent); color: var(--on-accent); }
   a { color: inherit; }
-  :focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; border-radius: 4px; }
-  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 32px; }
   .skip { position: absolute; left: -9999px; }
-  .skip:focus { left: 16px; top: 12px; z-index: 99; background: var(--card); padding: 8px 12px; }
-  svg.i { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .skip:focus { left: 16px; top: 12px; z-index: 99; background: var(--bg); padding: 8px 12px; border: 1px solid var(--fg); }
+  svg.i { width: 17px; height: 17px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .mono, .kicker, .when, .cat { font-family: var(--mono); }
 
   /* ---------- Nav ---------- */
   nav {
     position: sticky; top: 0; z-index: 20;
-    background: color-mix(in srgb, var(--bg) 88%, transparent);
-    backdrop-filter: saturate(1.4) blur(10px);
-    border-bottom: 1px solid var(--border);
+    background: color-mix(in srgb, var(--bg) 86%, transparent);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--rule);
   }
-  nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
-  .brand { font-weight: 700; letter-spacing: -.01em; text-decoration: none; display: flex; align-items: center; gap: 10px; }
-  .mark {
-    width: 30px; height: 30px; display: grid; place-items: center;
-    background: var(--fg); color: var(--bg); font-size: .8rem; font-weight: 700; letter-spacing: .02em;
-  }
-  .nav-links { display: flex; gap: 4px; align-items: center; }
+  nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 62px; }
+  .brand { font-family: var(--serif); font-size: 1.28rem; font-weight: 500; letter-spacing: -.01em; text-decoration: none; display: flex; align-items: baseline; gap: 10px; }
+  .mark { display: none; }
+  .nav-links { display: flex; gap: 2px; align-items: center; }
   .nav-links a {
-    text-decoration: none; color: var(--muted); font-size: .92rem; font-weight: 500;
-    padding: 8px 12px; border-radius: 6px; transition: color .2s var(--ease), background .2s var(--ease);
+    text-decoration: none; color: var(--muted); font-size: .9rem; padding: 8px 12px;
+    transition: color .2s var(--ease);
   }
-  .nav-links a:hover { color: var(--fg); background: var(--subtle); }
+  .nav-links a:hover { color: var(--fg); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
   .icon-btn {
-    width: 40px; height: 40px; display: grid; place-items: center; cursor: pointer;
-    background: transparent; color: var(--fg); border: 1px solid var(--border); border-radius: 8px;
-    transition: background .2s var(--ease); margin-left: 8px;
+    width: 36px; height: 36px; display: grid; place-items: center; cursor: pointer;
+    background: transparent; color: var(--fg); border: 1px solid var(--rule); border-radius: 2px;
+    transition: border-color .2s var(--ease); margin-left: 8px;
   }
-  .icon-btn:hover { background: var(--subtle); }
-  .lang-btn { font: 600 .78rem/1 var(--mono); letter-spacing: .04em; }
+  .icon-btn:hover { border-color: var(--fg); }
+  .lang-btn { font: 500 .72rem/1 var(--mono); letter-spacing: .06em; }
   .menu-btn { display: none; }
-  .mnav { border-top: 1px solid var(--border); }
+  .mnav { border-top: 1px solid var(--rule); }
   nav .mnav .wrap { display: grid; grid-template-columns: 1fr; justify-content: normal; align-items: stretch; height: auto; padding-top: 4px; padding-bottom: 12px; }
-  .mnav a { text-decoration: none; font-weight: 500; padding: 12px 4px; border-bottom: 1px solid var(--border); }
+  .mnav a { text-decoration: none; font-family: var(--serif); font-size: 1.35rem; padding: 10px 0; border-bottom: 1px solid var(--rule); }
   .mnav a:last-child { border-bottom: 0; }
   .mnav a:hover { color: var(--accent); }
   .moon { display: none; }
@@ -97,197 +108,195 @@
   :root[data-theme="dark"] .moon { display: block; }
 
   /* ---------- Hero ---------- */
-  .hero { padding: 88px 0 64px; position: relative; overflow: hidden; }
-  .hero .wrap { position: relative; }
-  .hero .wrap > :not(.grains) { position: relative; z-index: 1; }
-
-  /* Generated grain structure, like a polished and etched metal section */
-  .grains {
-    position: absolute; z-index: 0; top: -64px; right: -40px; width: min(46%, 520px); aspect-ratio: 1;
-    color: var(--muted);
-    -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
-            mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
-    opacity: 0; transition: opacity 1.2s var(--ease);
+  .hero { padding: 72px 0 0; position: relative; }
+  .hero::before {
+    /* graph paper, fading out */
+    content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 24px 24px; background-position: -1px -1px;
+    -webkit-mask-image: linear-gradient(#000 40%, transparent 92%); mask-image: linear-gradient(#000 40%, transparent 92%);
   }
-  .grains.ready { opacity: 1; }
-  .grains svg { width: 100%; height: 100%; display: block; overflow: visible; }
-  .grains polygon {
-    fill: transparent; stroke: currentColor; stroke-opacity: .32; stroke-width: 1; stroke-linejoin: round;
-    transition: fill 1.6s var(--ease), stroke-opacity 1.6s var(--ease);
-  }
-  .grains polygon.tint { fill: color-mix(in srgb, var(--accent) 9%, transparent); }
-  .grains polygon.hot { fill: color-mix(in srgb, var(--accent) 38%, transparent); stroke-opacity: .7; transition-duration: .12s; }
-  .grains .cap {
-    position: absolute; right: 20%; bottom: 19%; font-family: var(--mono); font-size: .68rem;
-    letter-spacing: .06em; text-transform: uppercase; color: var(--muted); opacity: .8;
-  }
-  .status {
-    display: inline-flex; align-items: center; gap: 8px; font-size: .85rem; font-weight: 500;
-    padding: 6px 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--card); color: var(--muted);
-  }
-  .status .dot { width: 8px; height: 8px; border-radius: 50%; background: #16a34a; box-shadow: 0 0 0 3px color-mix(in srgb, #16a34a 20%, transparent); }
+  .hero .wrap { position: relative; z-index: 1; }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 72px; align-items: center; }
+  .overline { font-family: var(--mono); font-size: .76rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0; }
   h1 {
-    font-size: clamp(2.6rem, 7vw, 4.75rem); line-height: 1.02; letter-spacing: -.04em;
-    margin: 24px 0 16px; font-weight: 700;
+    font-family: var(--serif); font-weight: 400; font-size: clamp(3.2rem, 8.4vw, 6.6rem);
+    line-height: .95; letter-spacing: -.035em; margin: 22px 0 26px;
+    font-variation-settings: "opsz" 72;
   }
-  .role { font-size: clamp(1.15rem, 2.4vw, 1.5rem); font-weight: 500; letter-spacing: -.01em; margin: 0 0 24px; color: var(--muted); }
-  .role b { color: var(--accent); font-weight: 600; }
-  .lead { font-size: 1.08rem; color: var(--muted); max-width: 680px; margin: 0 0 32px; }
-  .cta { display: flex; flex-wrap: wrap; gap: 12px; }
+  .tagline {
+    font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(1.35rem, 2.6vw, 1.85rem);
+    line-height: 1.28; letter-spacing: -.01em; margin: 0 0 22px; max-width: 30ch; color: var(--fg);
+  }
+  .tagline em { font-style: normal; color: var(--accent); }
+  .lead { font-size: 1.02rem; color: var(--muted); max-width: 56ch; margin: 0 0 34px; }
+  .cta { display: flex; flex-wrap: wrap; gap: 10px 26px; align-items: center; }
   .btn {
-    display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
-    padding: 10px 18px; font-weight: 600; font-size: .95rem; text-decoration: none; cursor: pointer;
-    border: 1px solid var(--border); background: var(--card); color: var(--fg); border-radius: 8px;
-    transition: border-color .2s var(--ease), background .2s var(--ease), transform .2s var(--ease);
+    display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 2px;
+    font-weight: 500; font-size: .95rem; text-decoration: none; cursor: pointer; color: var(--fg);
+    border-bottom: 1px solid var(--fg); transition: color .2s var(--ease), border-color .2s var(--ease);
   }
-  .btn:hover { border-color: var(--fg); }
-  .btn.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
-  .btn.primary:hover { filter: brightness(1.08); }
+  .btn:hover { color: var(--accent); border-color: var(--accent); }
+  .btn.primary {
+    background: var(--fg); color: var(--bg); border: 1px solid var(--fg); padding: 0 22px; border-radius: 2px;
+    transition: background .2s var(--ease), border-color .2s var(--ease);
+  }
+  .btn.primary:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+
+  /* Micrograph: a generated grain structure with scale bar and live readout */
+  .micro { margin: 0; }
+  .micro .frame { position: relative; aspect-ratio: 1; border: 1px solid var(--fg); background: var(--bg); }
+  .micro .frame::before, .micro .frame::after {
+    content: ""; position: absolute; width: 14px; height: 14px; border: 1px solid var(--fg); pointer-events: none;
+  }
+  .micro .frame::before { top: -8px; left: -8px; border-right: 0; border-bottom: 0; }
+  .micro .frame::after { bottom: -8px; right: -8px; border-left: 0; border-top: 0; }
+  .micro svg { width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.2s var(--ease); }
+  .micro svg.ready { opacity: 1; }
+  .micro polygon { stroke: var(--fg); stroke-opacity: .55; stroke-width: 1.1; stroke-linejoin: round; fill: var(--fg); transition: fill .12s, fill-opacity .12s; }
+  .micro polygon.hot { fill: var(--accent); fill-opacity: .45 !important; }
+  .micro .bar rect { fill: var(--bg); }
+  .micro .bar line { stroke: var(--fg); stroke-width: 3; }
+  .micro .bar text { font: 500 15px var(--mono); fill: var(--fg); }
+  .micro figcaption { display: grid; gap: 4px; margin-top: 16px; font-family: var(--mono); font-size: .72rem; letter-spacing: .02em; color: var(--muted); }
+  .micro .readout { color: var(--accent); min-height: 1.6em; }
 
   .facts {
-    display: grid; grid-template-columns: repeat(4, 1fr);
-    border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); margin-top: 64px;
+    display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 80px;
+    border-top: 1px solid var(--fg);
   }
-  .fact { padding: 22px 20px 22px 0; }
-  .fact + .fact { padding-left: 20px; border-left: 1px solid var(--border); }
-  .fact b { display: block; font-size: 2rem; font-weight: 700; letter-spacing: -.03em; line-height: 1.1; }
-  .fact span { color: var(--muted); font-size: .9rem; }
+  .fact { padding: 20px 24px 26px 0; }
+  .fact + .fact { padding-left: 24px; border-left: 1px solid var(--rule); }
+  .fact b { display: block; font-family: var(--serif); font-weight: 400; font-size: 2.9rem; letter-spacing: -.03em; line-height: 1; margin-bottom: 10px; }
+  .fact span { font-family: var(--mono); font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 
   /* ---------- Sections ---------- */
-  section { padding: 88px 0; border-top: 1px solid var(--border); }
-  .sec-head { display: grid; grid-template-columns: 240px 1fr; gap: 32px; margin-bottom: 40px; align-items: end; }
-  .kicker { font-family: var(--mono); font-size: .78rem; color: var(--accent); letter-spacing: .06em; text-transform: uppercase; }
-  h2 { font-size: clamp(1.8rem, 3.5vw, 2.4rem); letter-spacing: -.03em; line-height: 1.1; margin: 6px 0 0; }
-  .sec-head p { margin: 0; color: var(--muted); max-width: 560px; }
-
-  /* ---------- Now / current role ---------- */
-  .now {
-    display: grid; grid-template-columns: 1fr 1.3fr; gap: 0;
-    background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+  section { padding: 112px 0 0; }
+  main > section:last-of-type { padding-bottom: 112px; }
+  .sec-head {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: end;
+    border-top: 1px solid var(--fg); padding-top: 16px; margin-bottom: 56px;
   }
-  .now .left { padding: 36px; background: var(--fg); color: var(--bg); display: flex; flex-direction: column; gap: 10px; }
-  .now .left .kicker { color: var(--accent); }
-  :root[data-theme="dark"] .now .left { background: #1f1f23; color: var(--fg); }
-  .now h3 { font-size: 1.5rem; letter-spacing: -.02em; margin: 0; line-height: 1.2; }
-  .now .meta { opacity: .75; font-size: .95rem; }
-  .now .right { padding: 36px; }
-  .now ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; }
-  .now li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; color: var(--muted); }
-  .now li svg { color: var(--accent); margin-top: 3px; }
+  .kicker { display: flex; gap: 14px; font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .kicker .no { color: var(--accent); }
+  h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(2.3rem, 4.6vw, 3.6rem); letter-spacing: -.03em; line-height: 1; margin: 26px 0 0; }
+  .sec-head p { margin: 0; color: var(--muted); max-width: 46ch; justify-self: end; text-align: right; }
+  h3 { font-family: var(--serif); font-weight: 500; letter-spacing: -.01em; }
 
-  /* ---------- Timeline ---------- */
+  /* ---------- Experience ---------- */
   .timeline { list-style: none; margin: 0; padding: 0; }
-  .job { display: grid; grid-template-columns: 240px 1fr; gap: 32px; padding: 28px 0; border-top: 1px solid var(--border); }
+  .job { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 40px; padding: 32px 0; border-top: 1px solid var(--rule); }
   .job:first-child { border-top: 0; padding-top: 0; }
-  .when { font-family: var(--mono); font-size: .85rem; color: var(--muted); padding-top: 3px; }
-  .where { display: block; margin-top: 4px; font-family: var(--sans); font-size: .85rem; }
-  .job h3 { margin: 0; font-size: 1.12rem; letter-spacing: -.01em; }
-  .job .org { color: var(--accent); font-weight: 600; font-size: .95rem; }
-  .job ul { margin: 12px 0 0; padding-left: 18px; color: var(--muted); }
-  .job li { margin-bottom: 6px; }
+  .when { font-size: .8rem; color: var(--muted); padding-top: 6px; letter-spacing: .01em; }
+  .where { display: block; margin-top: 4px; font-family: var(--sans); font-size: .85rem; color: var(--faint); }
+  .job h3 { margin: 0; font-size: 1.5rem; line-height: 1.2; }
+  .job .org { display: block; margin-top: 4px; font-size: .92rem; color: var(--muted); }
+  .job ul { margin: 14px 0 0; padding: 0; list-style: none; max-width: 70ch; }
+  .job li { position: relative; padding-left: 22px; margin-bottom: 8px; color: var(--fg); }
+  .job li::before { content: "–"; position: absolute; left: 0; color: var(--faint); }
   .metric {
-    display: inline-block; font-family: var(--mono); font-size: .78rem; font-weight: 600;
-    background: var(--accent-soft); color: var(--accent); padding: 2px 8px; border-radius: 4px; margin-left: 4px; white-space: nowrap;
+    font-family: var(--mono); font-size: .8rem; font-weight: 500; color: var(--accent); white-space: nowrap;
+    margin-left: 6px; padding: 1px 0; border-bottom: 1px solid currentColor;
   }
 
   /* ---------- Projects ---------- */
-  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+  .filters { display: flex; flex-wrap: wrap; gap: 4px 26px; margin: -24px 0 40px; }
   .filter {
-    min-height: 40px; padding: 8px 16px; border-radius: 999px; cursor: pointer; font: inherit; font-size: .9rem; font-weight: 500;
-    background: var(--card); color: var(--muted); border: 1px solid var(--border);
-    transition: all .2s var(--ease);
+    min-height: 40px; padding: 6px 0; cursor: pointer; font: inherit; font-size: .92rem;
+    background: none; color: var(--muted); border: 0; border-bottom: 1px solid transparent;
+    transition: color .2s var(--ease), border-color .2s var(--ease);
   }
-  .filter:hover { color: var(--fg); border-color: var(--fg); }
-  .filter[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 20px; }
-  .proj {
-    background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 26px;
-    display: flex; flex-direction: column; gap: 12px;
-    transition: border-color .2s var(--ease), transform .2s var(--ease);
-  }
-  .proj:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--border)); transform: translateY(-2px); }
+  .filter:hover { color: var(--fg); }
+  .filter[aria-pressed="true"] { color: var(--fg); border-bottom-color: var(--fg); }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 56px; }
+  .proj { border-top: 1px solid var(--rule); padding: 30px 0 40px; display: flex; flex-direction: column; gap: 12px; }
   .proj[hidden] { display: none; }
-  .proj .top { display: flex; justify-content: space-between; gap: 12px; font-size: .8rem; color: var(--muted); }
-  .proj .cat { font-family: var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--accent); }
-  .proj h3 { margin: 0; font-size: 1.08rem; line-height: 1.35; letter-spacing: -.01em; }
-  .proj p { margin: 0; color: var(--muted); font-size: .94rem; }
-  .highlight {
-    border-left: 3px solid var(--accent); padding: 8px 12px; background: var(--subtle);
-    font-size: .9rem; color: var(--fg); border-radius: 0 6px 6px 0;
-  }
-  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 6px; }
-  .tag { font-size: .75rem; font-weight: 500; padding: 3px 9px; border-radius: 4px; background: var(--subtle); color: var(--muted); }
-  .proj .links { display: flex; gap: 10px; flex-wrap: wrap; }
-  .proj .links a { font-size: .9rem; font-weight: 600; color: var(--accent); text-decoration: none; display: inline-flex; gap: 6px; align-items: center; min-height: 32px; }
-  .proj .links a:hover { text-decoration: underline; }
+  .proj .top { display: flex; justify-content: space-between; gap: 12px; font-family: var(--mono); font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .proj .cat { color: var(--accent); }
+  .proj h3 { margin: 0; font-size: 1.55rem; line-height: 1.18; max-width: 28ch; }
+  .proj p { margin: 0; color: var(--muted); max-width: 62ch; }
+  .highlight { border-left: 2px solid var(--accent); padding: 2px 0 2px 16px; color: var(--fg); max-width: 62ch; }
+  .tags { display: block; margin-top: auto; padding-top: 8px; font-family: var(--mono); font-size: .74rem; line-height: 1.9; color: var(--muted); }
+  .tag { display: inline; }
+  /* the separator belongs to the word before it, so no line ever starts with one */
+  .tag:not(:last-child)::after { content: "\00a0\00a0/ "; color: var(--faint); }
+  .proj .links { display: flex; gap: 22px; flex-wrap: wrap; }
+  .proj .links a { font-size: .92rem; font-weight: 500; text-decoration: none; border-bottom: 1px solid var(--fg); display: inline-flex; gap: 6px; align-items: center; min-height: 32px; }
+  .proj .links a:hover { color: var(--accent); border-color: var(--accent); }
 
-  .feature { grid-column: 1 / -1; display: grid; grid-template-columns: 1.2fr 1fr; padding: 0; overflow: hidden; gap: 0; }
-  .feature .body { padding: 28px; display: flex; flex-direction: column; gap: 12px; }
-  .preview { position: relative; overflow: hidden; background: var(--subtle); min-height: 320px; border-right: 1px solid var(--border); display: block; }
+  .feature { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 48px; align-items: start; }
+  .feature .body { display: flex; flex-direction: column; gap: 12px; }
+  .feature h3 { font-size: 2.1rem; max-width: 22ch; }
+  .preview { position: relative; overflow: hidden; background: var(--paper-2); aspect-ratio: 16 / 10; border: 1px solid var(--fg); display: block; }
   .preview iframe { position: absolute; top: 0; left: 0; width: 1280px; height: 800px; border: 0; transform-origin: 0 0; pointer-events: none; background: #fff; }
   .live {
-    position: absolute; left: 14px; bottom: 14px; z-index: 1; display: inline-flex; align-items: center; gap: 7px;
-    font-size: .78rem; font-weight: 600; padding: 5px 11px; border-radius: 999px;
-    background: color-mix(in srgb, var(--card) 92%, transparent); color: var(--fg);
-    border: 1px solid var(--border); box-shadow: 0 2px 10px rgb(0 0 0 / .08); backdrop-filter: blur(6px);
+    position: absolute; left: 0; bottom: 0; z-index: 1; display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--mono); font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; padding: 7px 12px;
+    background: var(--fg); color: var(--bg);
   }
-  .live .dot { width: 7px; height: 7px; border-radius: 50%; background: #16a34a; animation: pulse 2s var(--ease) infinite; }
-  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgb(22 163 74 / .5); } 70%, 100% { box-shadow: 0 0 0 7px rgb(22 163 74 / 0); } }
-  .feature.flip { grid-template-columns: 1fr 1.2fr; }
-  .feature.flip .preview { order: 2; border-right: 0; border-left: 1px solid var(--border); }
-  .preview.figure { background: #fff; display: grid; place-items: center; padding: 14px; }
-  .preview.figure img { width: 100%; height: 100%; object-fit: contain; transition: transform .4s var(--ease); }
-  .preview.figure:hover img { transform: scale(1.03); }
-  .preview::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 60%, rgb(0 0 0 / .06)); transition: opacity .2s var(--ease); }
-  .preview:hover::after { opacity: 0; }
+  .live .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--bg); animation: blink 1.6s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: .2; } }
+  .feature.flip { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
+  .feature.flip .preview { order: 2; }
+  .preview.figure { background: #fff; display: grid; place-items: center; padding: 16px; aspect-ratio: auto; }
+  .preview.figure img { width: 100%; height: auto; display: block; transition: transform .5s var(--ease); }
+  .preview.figure:hover img { transform: scale(1.02); }
 
   /* ---------- Skills ---------- */
-  .skills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
-  .skill { background: var(--card); padding: 26px; }
-  .skill h3 { margin: 0 0 14px; font-size: 1rem; display: flex; align-items: center; gap: 10px; }
-  .skill h3 svg { color: var(--accent); }
-  .skill .tags { margin: 0; padding: 0; }
+  .skills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 56px; }
+  .skill { border-top: 1px solid var(--rule); padding: 26px 0 36px; }
+  .skill h3 { margin: 0 0 14px; font-size: 1.4rem; line-height: 1.2; }
+  .skill h3 svg { display: none; }
+  .skill .tags { margin: 0; padding: 0; font-family: var(--sans); font-size: .98rem; color: var(--fg); line-height: 1.75; }
+  .skill .tag:not(:last-child)::after { content: ", "; color: var(--muted); }
   .skill details { margin-top: 12px; }
-  .skill summary { cursor: pointer; font-size: .88rem; font-weight: 600; color: var(--accent); min-height: 32px; display: flex; align-items: center; }
-  .skill details p { color: var(--muted); font-size: .88rem; margin: 6px 0 0; }
+  .skill summary { cursor: pointer; font-family: var(--mono); font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); min-height: 32px; display: inline-flex; align-items: center; list-style: none; }
+  .skill summary::-webkit-details-marker { display: none; }
+  .skill summary::after { content: "+"; margin-left: 8px; }
+  .skill details[open] summary::after { content: "−"; }
+  .skill details p { color: var(--muted); font-size: .9rem; margin: 6px 0 0; }
 
   /* ---------- Education / extras ---------- */
-  .edu { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-  .edu-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 28px; }
+  .edu { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 56px; }
+  .edu-card { border-top: 1px solid var(--rule); padding: 26px 0 36px; }
   .edu-card .when { padding: 0; }
-  .edu-card h3 { margin: 8px 0 4px; font-size: 1.15rem; letter-spacing: -.01em; }
-  .edu-card .org { color: var(--accent); font-weight: 600; font-size: .95rem; }
-  .edu-card p { color: var(--muted); font-size: .94rem; margin: 14px 0 0; }
-  .grade { display: inline-block; margin-top: 14px; font-weight: 700; font-size: .95rem; }
-  .extras { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 20px; }
-  .extra { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 26px; }
-  .extra h3 { margin: 0 0 14px; font-size: .78rem; font-family: var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 500; }
-  .extra ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-  .extra li { font-size: .95rem; }
-  .extra li small { display: block; color: var(--muted); font-size: .85rem; }
-  .lvl { font-family: var(--mono); font-size: .72rem; font-weight: 600; color: var(--accent); background: var(--accent-soft); padding: 1px 7px; border-radius: 4px; margin-left: 6px; vertical-align: 1px; }
+  .edu-card h3 { margin: 12px 0 6px; font-size: 1.55rem; line-height: 1.18; }
+  .edu-card .org { color: var(--muted); font-size: .95rem; }
+  .edu-card p { color: var(--muted); margin: 14px 0 0; max-width: 60ch; }
+  .grade { display: inline-block; margin-top: 16px; font-family: var(--mono); font-size: .8rem; color: var(--accent); border-bottom: 1px solid currentColor; }
+  .extras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 56px; margin-top: 8px; }
+  .extra { border-top: 1px solid var(--rule); padding: 26px 0 0; }
+  .extra h3 { margin: 0 0 16px; font-family: var(--mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+  .extra ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .extra li { font-size: 1rem; }
+  .extra li small { display: block; color: var(--muted); font-size: .86rem; }
+  .lvl { font-family: var(--mono); font-size: .72rem; color: var(--accent); margin-left: 8px; letter-spacing: .04em; }
 
   /* ---------- Contact ---------- */
-  .contact { display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px; align-items: center; }
-  .contact h2 { font-size: clamp(2rem, 5vw, 3.2rem); }
-  .contact p { color: var(--muted); font-size: 1.05rem; }
-  .clist { display: grid; gap: 12px; }
+  .contact-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 72px; align-items: start; }
+  .contact-grid h2 { font-size: clamp(2.6rem, 6vw, 4.6rem); margin: 0 0 22px; }
+  .contact-grid p { color: var(--muted); font-size: 1.05rem; max-width: 46ch; margin: 0 0 28px; }
+  .mail-big { font-family: var(--serif); font-size: clamp(1.4rem, 2.6vw, 2rem); text-decoration: none; border-bottom: 1px solid var(--fg); transition: color .2s var(--ease), border-color .2s var(--ease); word-break: break-all; }
+  .mail-big:hover { color: var(--accent); border-color: var(--accent); }
+  .clist { display: grid; border-top: 1px solid var(--fg); }
   .clink {
-    display: flex; align-items: center; gap: 14px; padding: 18px 20px; min-height: 64px;
-    background: var(--card); border: 1px solid var(--border); border-radius: 10px; text-decoration: none;
-    transition: border-color .2s var(--ease);
+    display: flex; align-items: center; gap: 16px; padding: 16px 0; min-height: 64px;
+    border-bottom: 1px solid var(--rule); text-decoration: none; transition: color .2s var(--ease);
   }
-  .clink:hover { border-color: var(--accent); }
-  .clink svg { color: var(--accent); }
-  .clink b { display: block; font-size: .95rem; }
-  .clink span { color: var(--muted); font-size: .88rem; word-break: break-all; }
-  .clink .arrow { margin-left: auto; color: var(--muted); }
+  .clink svg { color: var(--muted); }
+  .clink b { display: block; font-family: var(--mono); font-size: .7rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .clink span { font-size: 1rem; word-break: break-all; }
+  .clink .arrow { margin-left: auto; transition: transform .2s var(--ease); }
+  a.clink:hover { color: var(--accent); }
+  a.clink:hover .arrow { transform: translate(2px, -2px); color: var(--accent); }
 
-  footer { border-top: 1px solid var(--border); padding: 32px 0 48px; color: var(--muted); font-size: .88rem; }
-  footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  footer { margin-top: 0; padding: 28px 0 40px; font-family: var(--mono); font-size: .72rem; letter-spacing: .04em; color: var(--muted); }
+  footer .wrap > div { border-top: 1px solid var(--fg); padding-top: 16px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  footer a { text-decoration: none; }
+  footer a:hover { color: var(--fg); }
 
   /* ---------- Reveal (subtle) ---------- */
-  .reveal { opacity: 0; transform: translateY(12px); transition: opacity .4s var(--ease), transform .4s var(--ease); }
+  .reveal { opacity: 0; transform: translateY(10px); transition: opacity .6s var(--ease), transform .6s var(--ease); }
   .reveal.in { opacity: 1; transform: none; }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
@@ -297,37 +306,41 @@
 
   /* ---------- Responsive ---------- */
   @media (max-width: 960px) {
-    .sec-head, .job { grid-template-columns: 1fr; gap: 8px; }
-    .now, .feature, .contact { grid-template-columns: 1fr; }
-    .preview { border-right: 0; border-bottom: 1px solid var(--border); min-height: 0; aspect-ratio: 16 / 10; }
-    .feature.flip { grid-template-columns: 1fr; }
-    .feature.flip .preview { order: 0; border-left: 0; }
-    .skills { grid-template-columns: 1fr 1fr; }
-    .extras { grid-template-columns: 1fr; }
+    .wrap { padding: 0 24px; }
+    .hero-grid { grid-template-columns: 1fr; gap: 48px; }
+    .micro { max-width: 440px; }
+    .sec-head { grid-template-columns: 1fr; gap: 14px; }
+    .sec-head p { justify-self: start; text-align: left; }
+    .job { grid-template-columns: 1fr; gap: 6px; }
+    .feature, .feature.flip { grid-template-columns: 1fr; gap: 24px; }
+    .feature.flip .preview { order: 0; }
+    .skills { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .extras, .contact-grid { grid-template-columns: 1fr; gap: 0 48px; }
+    .contact-grid { gap: 48px; }
     .nav-links a.hide-sm { display: none; }
     .menu-btn { display: grid; }
-    .grains { width: 70%; top: -40px; right: -22%; opacity: 0; }
-    .grains.ready { opacity: .55; }
-    .grains .cap { display: none; }
   }
   @media (min-width: 961px) { .mnav { display: none; } }
   @media (max-width: 640px) {
-    .hero { padding: 56px 0 40px; }
-    section { padding: 64px 0; }
-    .facts { grid-template-columns: 1fr 1fr; }
+    body { font-size: 16px; }
+    .wrap { padding: 0 20px; }
+    .hero { padding-top: 48px; }
+    section { padding-top: 80px; }
+    main > section:last-of-type { padding-bottom: 80px; }
+    .facts { grid-template-columns: 1fr 1fr; margin-top: 56px; }
     .fact:nth-child(3) { padding-left: 0; border-left: 0; }
-    .fact:nth-child(n+3) { border-top: 1px solid var(--border); }
-    .skills, .edu { grid-template-columns: 1fr; }
-    .grid { grid-template-columns: 1fr; }
-    .now .left, .now .right { padding: 26px; }
-    .nav-links a:not(.keep) { display: none; }
-    .nav-links a.keep { display: none; }      /* the menu button covers Contact here */
+    .fact:nth-child(n+3) { border-top: 1px solid var(--rule); }
+    .fact b { font-size: 2.3rem; }
+    .grid, .skills, .edu { grid-template-columns: 1fr; }
+    .proj h3, .edu-card h3, .job h3 { font-size: 1.35rem; }
+    .feature h3 { font-size: 1.7rem; }
+    .nav-links a.keep { display: none; }
     .icon-btn { margin-left: 6px; }
   }
   @media print {
-    nav, .icon-btn, .filters, .preview, .cta, .grains { display: none !important; }
+    nav, .icon-btn, .filters, .preview, .cta, .micro, .hero::before { display: none !important; }
     .reveal { opacity: 1; transform: none; }
-    section { padding: 32px 0; }
+    section { padding: 32px 0 0; }
   }
 </style>
 </head>
@@ -387,19 +400,26 @@
 <!-- ============ HERO ============ -->
 <header class="hero" id="top">
   <div class="wrap">
-    <div class="grains" aria-hidden="true"><svg id="grains" viewBox="0 0 600 600"></svg><span class="cap">Grain structure · generated</span></div>
-    <span class="status"><span class="dot"></span>Intern at Wieland-Werke AG · Ulm, Germany</span>
-    <h1>Umar Malik</h1>
-    <p class="role">Materials engineer in training. <b>Lab, simulation &amp; data.</b></p>
-    <p class="lead">
-      M.Sc. Material Engineering student with a civil engineering foundation. I combine laboratory
-      characterisation of coatings, polymers and metals with simulation, data analysis and applied AI,
-      and I check every result against its source.
-    </p>
-    <div class="cta">
-      <a class="btn primary" href="#projects">View projects</a>
-      <a class="btn" href="assets/Umar_Malik_CV.pdf" download="Umar_Malik_CV.pdf" data-cv><svg class="i"><use href="#i-down"/></svg>Download CV</a>
-      <a class="btn" href="#contact"><svg class="i"><use href="#i-mail"/></svg>Get in touch</a>
+    <div class="hero-grid">
+      <div>
+        <p class="overline">Materials engineer · M.Sc. · Ulm, Germany</p>
+        <h1>Umar Malik</h1>
+        <p class="tagline">I test materials in the lab, model them in simulation and make the <em>data hold up</em>.</p>
+        <p class="lead">
+          M.Sc. Material Engineering student with a civil engineering foundation. I combine laboratory
+          characterisation of coatings, polymers and metals with simulation, data analysis and applied AI,
+          and I check every result against its source.
+        </p>
+        <div class="cta">
+          <a class="btn primary" href="#projects">View projects</a>
+          <a class="btn" href="assets/Umar_Malik_CV.pdf" download="Umar_Malik_CV.pdf" data-cv><svg class="i"><use href="#i-down"/></svg>Download CV</a>
+          <a class="btn" href="#contact">Get in touch</a>
+        </div>
+      </div>
+      <figure class="micro" aria-hidden="true">
+        <div class="frame"><svg id="grains" viewBox="0 0 600 600"></svg></div>
+        <figcaption><span>Fig. 1 · Grain structure, generated</span><span class="readout" id="readout">Hover to inspect a grain</span></figcaption>
+      </figure>
     </div>
 
     <div class="facts">
@@ -411,39 +431,25 @@
   </div>
 </header>
 
-<!-- ============ NOW ============ -->
-<section id="now" aria-labelledby="now-h">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <div><span class="kicker">01 · Now</span><h2 id="now-h">Current role</h2></div>
-      <p>Product Management and Process Technology in the Thermal Solutions business unit.</p>
-    </div>
-    <div class="now reveal">
-      <div class="left">
-        <span class="kicker">Since Nov 2026</span>
-        <h3>Wieland-Werke AG</h3>
-        <span class="meta">Product Management &amp; Process Technology Intern<br>Business Unit Thermal Solutions · Ulm</span>
-      </div>
-      <div class="right">
-        <ul>
-          <li><svg class="i"><use href="#i-check"/></svg>Validating corrosion-safe operating limits of tube materials (copper, copper-nickel alloys, stainless steel, titanium) in different media, and structuring conflicting material data from several sources.</li>
-          <li><svg class="i"><use href="#i-check"/></svg>Evaluating Wieland's own design software ThermalX and working with HTRI on heat transfer in tubes and heat exchangers.</li>
-          <li><svg class="i"><use href="#i-check"/></svg>Following the production workflow of special finned tubes and supporting technical questions on material compatibility and thermal design.</li>
-          <li><svg class="i"><use href="#i-check"/></svg>Planned rotation into R&amp;D on metal-oxide surface coatings for heat exchangers.</li>
-        </ul>
-      </div>
-    </div>
-  </div>
-</section>
 
 <!-- ============ EXPERIENCE ============ -->
 <section id="experience" aria-labelledby="exp-h">
   <div class="wrap">
     <div class="sec-head reveal">
-      <div><span class="kicker">02 · Experience</span><h2 id="exp-h">Where I've worked</h2></div>
+      <div><span class="kicker"><span class="no">01</span>Experience</span><h2 id="exp-h">Where I've worked</h2></div>
       <p>From construction sites in Karachi to series production and thermal engineering in Germany.</p>
     </div>
     <ol class="timeline">
+      <li class="job reveal">
+        <div class="when">Nov 2026 – present<span class="where">Ulm, Germany</span></div>
+        <div>
+          <h3>Intern, Product Management &amp; Process Technology</h3><span class="org">Wieland-Werke AG</span>
+          <ul>
+            <li>Validating corrosion-safe operating limits of tube materials (copper, copper-nickel alloys, stainless steel, titanium) in different media, and structuring conflicting material data from several sources.</li>
+            <li>Evaluating Wieland's own design software ThermalX and working with HTRI on heat transfer in tubes and heat exchangers.</li>
+          </ul>
+        </div>
+      </li>
       <li class="job reveal">
         <div class="when">Jul 2025 – Dec 2025<span class="where">Lünen, Germany</span></div>
         <div>
@@ -493,7 +499,7 @@
 <section id="projects" aria-labelledby="proj-h">
   <div class="wrap">
     <div class="sec-head reveal">
-      <div><span class="kicker">03 · Projects</span><h2 id="proj-h">Selected work</h2></div>
+      <div><span class="kicker"><span class="no">02</span>Projects</span><h2 id="proj-h">Selected work</h2></div>
       <p>University research, personal builds and applied case studies. Filter by area.</p>
     </div>
 
@@ -651,7 +657,7 @@
 <section id="skills" aria-labelledby="skills-h">
   <div class="wrap">
     <div class="sec-head reveal">
-      <div><span class="kicker">04 · Skills</span><h2 id="skills-h">Toolkit</h2></div>
+      <div><span class="kicker"><span class="no">03</span>Skills</span><h2 id="skills-h">Toolkit</h2></div>
       <p>At home in the lab, at the computer and on site.</p>
     </div>
     <div class="skills reveal">
@@ -693,7 +699,7 @@
 <section id="education" aria-labelledby="edu-h">
   <div class="wrap">
     <div class="sec-head reveal">
-      <div><span class="kicker">05 · Education</span><h2 id="edu-h">Education &amp; more</h2></div>
+      <div><span class="kicker"><span class="no">04</span>Education</span><h2 id="edu-h">Education &amp; more</h2></div>
       <p>Materials science on a civil engineering foundation.</p>
     </div>
     <div class="edu">
@@ -741,27 +747,29 @@
 
 <!-- ============ CONTACT ============ -->
 <section id="contact" aria-labelledby="contact-h">
-  <div class="wrap contact">
-    <div class="reveal">
-      <span class="kicker">06 · Contact</span>
-      <h2 id="contact-h">Let's work together.</h2>
-      <p>I'm open to working student roles, thesis projects and graduate positions in materials, surface and thermal engineering. I'm based in Ulm.</p>
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div><span class="kicker"><span class="no">05</span>Contact</span></div>
     </div>
-    <div class="clist reveal">
-      <a class="clink" href="mailto:umalik7956@gmail.com">
-        <svg class="i"><use href="#i-mail"/></svg><div><b>Email</b><span>umalik7956@gmail.com</span></div><svg class="i arrow"><use href="#i-arrow"/></svg>
-      </a>
-      <a class="clink" href="https://www.linkedin.com/in/umar-malik-5676221b0" target="_blank" rel="noopener">
-        <svg class="i"><use href="#i-in"/></svg><div><b>LinkedIn</b><span>in/umar-malik-5676221b0</span></div><svg class="i arrow"><use href="#i-arrow"/></svg>
-      </a>
-      <a class="clink" href="https://github.com/umalik7956" target="_blank" rel="noopener">
-        <svg class="i"><use href="#i-gh"/></svg><div><b>GitHub</b><span>github.com/umalik7956</span></div><svg class="i arrow"><use href="#i-arrow"/></svg>
-      </a>
-      <a class="clink" href="assets/Umar_Malik_CV.pdf" download="Umar_Malik_CV.pdf" data-cv>
-        <svg class="i"><use href="#i-down"/></svg><div><b>CV</b><span>PDF, 2 pages</span></div><svg class="i arrow"><use href="#i-down"/></svg>
-      </a>
-      <div class="clink" style="cursor:default">
-        <svg class="i"><use href="#i-pin"/></svg><div><b>Location</b><span>Ulm, Germany</span></div>
+    <div class="contact-grid">
+      <div class="reveal">
+        <h2 id="contact-h">Let's work together.</h2>
+        <p>I'm open to working student roles, thesis projects and graduate positions in materials, surface and thermal engineering, anywhere in Germany.</p>
+        <a class="mail-big" href="mailto:umalik7956@gmail.com">umalik7956@gmail.com</a>
+      </div>
+      <div class="clist reveal">
+        <a class="clink" href="https://www.linkedin.com/in/umar-malik-5676221b0" target="_blank" rel="noopener">
+          <svg class="i"><use href="#i-in"/></svg><div><b>LinkedIn</b><span>in/umar-malik-5676221b0</span></div><svg class="i arrow"><use href="#i-arrow"/></svg>
+        </a>
+        <a class="clink" href="https://github.com/umalik7956" target="_blank" rel="noopener">
+          <svg class="i"><use href="#i-gh"/></svg><div><b>GitHub</b><span>github.com/umalik7956</span></div><svg class="i arrow"><use href="#i-arrow"/></svg>
+        </a>
+        <a class="clink" href="assets/Umar_Malik_CV.pdf" download="Umar_Malik_CV.pdf" data-cv>
+          <svg class="i"><use href="#i-down"/></svg><div><b>CV</b><span>PDF, 2 pages</span></div><svg class="i arrow"><use href="#i-down"/></svg>
+        </a>
+        <div class="clink">
+          <svg class="i"><use href="#i-pin"/></svg><div><b>Location</b><span>Ulm, Germany</span></div>
+        </div>
       </div>
     </div>
   </div>
@@ -770,8 +778,11 @@
 
 <footer>
   <div class="wrap">
-    <span>© <span id="year">2026</span> Umar Malik</span>
-    <a href="#top">Back to top ↑</a>
+    <div>
+      <span>© <span id="year">2026</span> Umar Malik</span>
+      <span>Set in Newsreader &amp; IBM Plex</span>
+      <a href="#top">Back to top ↑</a>
+    </div>
   </div>
 </footer>
 
@@ -786,13 +797,13 @@
     localStorage.setItem("theme", root.dataset.theme);
   });
 
-  // Grain structure in the hero: a Voronoi tessellation of jittered seed points.
-  // Each grain is the set of points nearest to one seed, so the grain under the
-  // cursor is simply the seed nearest to it.
+  // Fig. 1: a generated grain structure, drawn like an etched metallographic section.
+  // It is a Voronoi tessellation of jittered seed points: each grain is the set of points
+  // nearest to one seed, so the grain under the cursor is simply the nearest seed.
   (function grains() {
     const svg = document.getElementById("grains");
     if (!svg) return;
-    const S = 600, N = 9;                       // 9 x 9 jittered grid -> 81 grains
+    const S = 600, N = 9, UM = 0.5;             // 9 x 9 grains; field of view 300 µm, so 0.5 µm per unit
     let seed = 7;
     const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
     const pts = [];
@@ -818,27 +829,51 @@
       }
       return poly;
     }
+    const area = poly => Math.abs(poly.reduce((s, v, k) => { const w = poly[(k + 1) % poly.length]; return s + v[0] * w[1] - w[0] * v[1]; }, 0)) / 2;
     const NS = "http://www.w3.org/2000/svg";
-    const polys = pts.map(p => {
-      const el = document.createElementNS(NS, "polygon");
-      el.setAttribute("points", cell(p).map(v => v[0].toFixed(1) + "," + v[1].toFixed(1)).join(" "));
-      if (rnd() < .14) el.classList.add("tint");
+    const mk = (tag, attrs) => { const el = document.createElementNS(NS, tag); for (const k in attrs) el.setAttribute(k, attrs[k]); return el; };
+    const cells = pts.map(p => cell(p));
+    const polys = cells.map(poly => {
+      // Every grain etches to its own shade, as crystal orientation does under the microscope
+      const el = mk("polygon", { points: poly.map(v => v[0].toFixed(1) + "," + v[1].toFixed(1)).join(" ") });
+      el.style.fillOpacity = (0.015 + 0.16 * rnd() ** 1.6).toFixed(3);
       svg.appendChild(el);
       return el;
     });
-    requestAnimationFrame(() => svg.parentElement.classList.add("ready"));
+    // Scale bar, 50 µm
+    const bar = mk("g", { class: "bar" });
+    bar.append(mk("rect", { x: 16, y: 536, width: 132, height: 48 }), mk("line", { x1: 32, y1: 568, x2: 132, y2: 568 }));
+    const t = mk("text", { x: 32, y: 556 }); t.textContent = "50 µm"; bar.append(t);
+    svg.appendChild(bar);
+    requestAnimationFrame(() => svg.classList.add("ready"));
 
-    const hero = document.querySelector(".hero");
+    const readout = document.getElementById("readout");
+    const idle = "Hover to inspect a grain";
+    const fmt = n => n.toLocaleString(typeof lang !== "undefined" && lang === "de" ? "de-DE" : "en-GB", { maximumFractionDigits: 0 });
     let last = null;
-    hero.addEventListener("pointermove", e => {
+    function show(i) {
+      if (polys[i] === last) return;
+      if (last) last.classList.remove("hot");
+      last = polys[i];
+      last.classList.add("hot");
+      const a = area(cells[i]) * UM * UM;                    // µm²
+      const d = 2 * Math.sqrt(a / Math.PI);                  // equivalent circle diameter, µm
+      const de = typeof lang !== "undefined" && lang === "de";
+      readout.textContent = (de ? "Korn " : "Grain ") + (i + 1) + " · A = " + fmt(a) + " µm² · d = " + fmt(d) + " µm";
+    }
+    function clear() {
+      if (last) last.classList.remove("hot");
+      last = null;
+      readout.textContent = typeof L === "function" ? L(idle) : idle;
+    }
+    svg.addEventListener("pointermove", e => {
       const r = svg.getBoundingClientRect();
       const x = (e.clientX - r.left) / r.width * S, y = (e.clientY - r.top) / r.height * S;
-      if (x < 0 || y < 0 || x > S || y > S) { if (last) last.classList.remove("hot"); last = null; return; }
       let best = 0, bd = Infinity;
-      pts.forEach((p, i) => { const d = (p[0] - x) ** 2 + (p[1] - y) ** 2; if (d < bd) { bd = d; best = i; } });
-      if (polys[best] !== last) { if (last) last.classList.remove("hot"); last = polys[best]; last.classList.add("hot"); }
+      pts.forEach((p, i) => { const dd = (p[0] - x) ** 2 + (p[1] - y) ** 2; if (dd < bd) { bd = dd; best = i; } });
+      show(best);
     });
-    hero.addEventListener("pointerleave", () => { if (last) last.classList.remove("hot"); last = null; });
+    svg.addEventListener("pointerleave", clear);
   })();
 
   // Mobile menu
@@ -920,6 +955,16 @@
     "Open menu": "Menü öffnen",
     "Close menu": "Menü schließen",
     "Grain structure · generated": "Kornstruktur · generiert",
+    "Materials engineer · M.Sc. · Ulm, Germany": "Werkstoffingenieur · M.Sc. · Ulm, Deutschland",
+    "I test materials in the lab, model them in simulation and make the": "Ich prüfe Werkstoffe im Labor, modelliere sie in der Simulation und sorge dafür, dass die",
+    "data hold up": "Daten belastbar sind",
+    "Fig. 1 · Grain structure, generated": "Abb. 1 · Kornstruktur, generiert",
+    "Hover to inspect a grain": "Zeiger auf ein Korn bewegen",
+    "Nov 2026 – present": "11/2026 – heute",
+    "Intern, Product Management & Process Technology": "Praktikant, Produktmanagement & Prozesstechnik",
+    "I'm open to working student roles, thesis projects and graduate positions in materials, surface and thermal engineering, anywhere in Germany.":
+      "Ich bin offen für Werkstudentenstellen, Abschlussarbeiten und Einstiegspositionen in der Werkstoff-, Oberflächen- und Wärmetechnik, deutschlandweit.",
+    "Set in Newsreader & IBM Plex": "Gesetzt in Newsreader & IBM Plex",
     "Intern at Wieland-Werke AG · Ulm, Germany": "Praktikant bei der Wieland-Werke AG · Ulm",
     "Materials engineer in training.": "Angehender Werkstoffingenieur.",
     "Lab, simulation & data.": "Labor, Simulation & Daten.",
@@ -1206,7 +1251,7 @@
   const titleEn = document.title;
   const descEl = document.querySelector('meta[name="description"]');
   const descEn = descEl.content;
-  const descDe = "Umar Malik: M.Sc.-Student der Werkstofftechnik und Praktikant in Produktmanagement & Prozesstechnik bei der Wieland-Werke AG. Laborcharakterisierung, Simulation und Daten.";
+  const descDe = "Umar Malik, Werkstoffingenieur und M.Sc.-Student in Ulm: Laborcharakterisierung von Beschichtungen, Polymeren und Metallen, Simulation und Datenanalyse.";
   const langBtn = document.getElementById("lang");
 
   function setLang(next) {
@@ -1223,6 +1268,8 @@
       a.href = "assets/" + f;
       a.download = f;
     });
+    const ro = document.getElementById("readout");
+    if (ro && !document.querySelector(".micro .hot")) ro.textContent = L("Hover to inspect a grain");
     langBtn.textContent = de ? "EN" : "DE";
     langBtn.lang = de ? "en" : "de";
     langBtn.setAttribute("aria-label", de ? "Show in English" : "Auf Deutsch anzeigen");
