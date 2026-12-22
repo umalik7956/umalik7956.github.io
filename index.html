@@ -5,6 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Umar Malik – Materials Engineer</title>
 <meta name="description" content="Umar Malik: M.Sc. Material Engineering student and Product Management & Process Technology intern at Wieland-Werke AG. Lab characterisation, simulation and data.">
+<link rel="canonical" href="https://umalik7956.github.io/">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0d" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://umalik7956.github.io/">
+<meta property="og:title" content="Umar Malik – Materials Engineer">
+<meta property="og:description" content="M.Sc. Material Engineering student and intern at Wieland-Werke AG. Lab characterisation, simulation and data.">
+<meta property="og:image" content="https://umalik7956.github.io/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Umar Malik, materials engineer in training. Lab, simulation and data.">
+<meta name="twitter:card" content="summary_large_image">
 <style>
   :root {
     --bg: #fafafa;
@@ -72,12 +85,42 @@
     transition: background .2s var(--ease); margin-left: 8px;
   }
   .icon-btn:hover { background: var(--subtle); }
+  .lang-btn { font: 600 .78rem/1 var(--mono); letter-spacing: .04em; }
+  .menu-btn { display: none; }
+  .mnav { border-top: 1px solid var(--border); }
+  nav .mnav .wrap { display: grid; grid-template-columns: 1fr; justify-content: normal; align-items: stretch; height: auto; padding-top: 4px; padding-bottom: 12px; }
+  .mnav a { text-decoration: none; font-weight: 500; padding: 12px 4px; border-bottom: 1px solid var(--border); }
+  .mnav a:last-child { border-bottom: 0; }
+  .mnav a:hover { color: var(--accent); }
   .moon { display: none; }
   :root[data-theme="dark"] .sun { display: none; }
   :root[data-theme="dark"] .moon { display: block; }
 
   /* ---------- Hero ---------- */
-  .hero { padding: 88px 0 64px; }
+  .hero { padding: 88px 0 64px; position: relative; overflow: hidden; }
+  .hero .wrap { position: relative; }
+  .hero .wrap > :not(.grains) { position: relative; z-index: 1; }
+
+  /* Generated grain structure, like a polished and etched metal section */
+  .grains {
+    position: absolute; z-index: 0; top: -64px; right: -40px; width: min(46%, 520px); aspect-ratio: 1;
+    color: var(--muted);
+    -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
+            mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
+    opacity: 0; transition: opacity 1.2s var(--ease);
+  }
+  .grains.ready { opacity: 1; }
+  .grains svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .grains polygon {
+    fill: transparent; stroke: currentColor; stroke-opacity: .32; stroke-width: 1; stroke-linejoin: round;
+    transition: fill 1.6s var(--ease), stroke-opacity 1.6s var(--ease);
+  }
+  .grains polygon.tint { fill: color-mix(in srgb, var(--accent) 9%, transparent); }
+  .grains polygon.hot { fill: color-mix(in srgb, var(--accent) 38%, transparent); stroke-opacity: .7; transition-duration: .12s; }
+  .grains .cap {
+    position: absolute; right: 20%; bottom: 19%; font-family: var(--mono); font-size: .68rem;
+    letter-spacing: .06em; text-transform: uppercase; color: var(--muted); opacity: .8;
+  }
   .status {
     display: inline-flex; align-items: center; gap: 8px; font-size: .85rem; font-weight: 500;
     padding: 6px 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--card); color: var(--muted);
@@ -182,6 +225,21 @@
   .feature .body { padding: 28px; display: flex; flex-direction: column; gap: 12px; }
   .preview { position: relative; overflow: hidden; background: var(--subtle); min-height: 320px; border-right: 1px solid var(--border); display: block; }
   .preview iframe { position: absolute; top: 0; left: 0; width: 1280px; height: 800px; border: 0; transform-origin: 0 0; pointer-events: none; background: #fff; }
+  .live {
+    position: absolute; left: 14px; bottom: 14px; z-index: 1; display: inline-flex; align-items: center; gap: 7px;
+    font-size: .78rem; font-weight: 600; padding: 5px 11px; border-radius: 999px;
+    background: color-mix(in srgb, var(--card) 92%, transparent); color: var(--fg);
+    border: 1px solid var(--border); box-shadow: 0 2px 10px rgb(0 0 0 / .08); backdrop-filter: blur(6px);
+  }
+  .live .dot { width: 7px; height: 7px; border-radius: 50%; background: #16a34a; animation: pulse 2s var(--ease) infinite; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgb(22 163 74 / .5); } 70%, 100% { box-shadow: 0 0 0 7px rgb(22 163 74 / 0); } }
+  .feature.flip { grid-template-columns: 1fr 1.2fr; }
+  .feature.flip .preview { order: 2; border-right: 0; border-left: 1px solid var(--border); }
+  .preview.figure { background: #fff; display: grid; place-items: center; padding: 14px; }
+  .preview.figure img { width: 100%; height: 100%; object-fit: contain; transition: transform .4s var(--ease); }
+  .preview.figure:hover img { transform: scale(1.03); }
+  .preview::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 60%, rgb(0 0 0 / .06)); transition: opacity .2s var(--ease); }
+  .preview:hover::after { opacity: 0; }
 
   /* ---------- Skills ---------- */
   .skills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
@@ -207,8 +265,7 @@
   .extra ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
   .extra li { font-size: .95rem; }
   .extra li small { display: block; color: var(--muted); font-size: .85rem; }
-  .bar { height: 6px; background: var(--subtle); border-radius: 3px; margin-top: 6px; overflow: hidden; }
-  .bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+  .lvl { font-family: var(--mono); font-size: .72rem; font-weight: 600; color: var(--accent); background: var(--accent-soft); padding: 1px 7px; border-radius: 4px; margin-left: 6px; vertical-align: 1px; }
 
   /* ---------- Contact ---------- */
   .contact { display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px; align-items: center; }
@@ -235,7 +292,7 @@
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     .reveal { opacity: 1; transform: none; transition: none; }
-    * { transition: none !important; }
+    * { transition: none !important; animation: none !important; }
   }
 
   /* ---------- Responsive ---------- */
@@ -243,10 +300,17 @@
     .sec-head, .job { grid-template-columns: 1fr; gap: 8px; }
     .now, .feature, .contact { grid-template-columns: 1fr; }
     .preview { border-right: 0; border-bottom: 1px solid var(--border); min-height: 0; aspect-ratio: 16 / 10; }
+    .feature.flip { grid-template-columns: 1fr; }
+    .feature.flip .preview { order: 0; border-left: 0; }
     .skills { grid-template-columns: 1fr 1fr; }
     .extras { grid-template-columns: 1fr; }
     .nav-links a.hide-sm { display: none; }
+    .menu-btn { display: grid; }
+    .grains { width: 70%; top: -40px; right: -22%; opacity: 0; }
+    .grains.ready { opacity: .55; }
+    .grains .cap { display: none; }
   }
+  @media (min-width: 961px) { .mnav { display: none; } }
   @media (max-width: 640px) {
     .hero { padding: 56px 0 40px; }
     section { padding: 64px 0; }
@@ -257,9 +321,11 @@
     .grid { grid-template-columns: 1fr; }
     .now .left, .now .right { padding: 26px; }
     .nav-links a:not(.keep) { display: none; }
+    .nav-links a.keep { display: none; }      /* the menu button covers Contact here */
+    .icon-btn { margin-left: 6px; }
   }
   @media print {
-    nav, .icon-btn, .filters, .preview, .cta { display: none !important; }
+    nav, .icon-btn, .filters, .preview, .cta, .grains { display: none !important; }
     .reveal { opacity: 1; transform: none; }
     section { padding: 32px 0; }
   }
@@ -277,6 +343,8 @@
   <symbol id="i-gh" viewBox="0 0 24 24"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></symbol>
   <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></symbol>
   <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7 15h10"/></symbol>
   <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
@@ -295,9 +363,22 @@
       <a href="#skills" class="hide-sm">Skills</a>
       <a href="#education" class="hide-sm">Education</a>
       <a href="#contact" class="keep">Contact</a>
+      <button class="icon-btn lang-btn" id="lang" type="button" lang="de" aria-label="Auf Deutsch anzeigen">DE</button>
       <button class="icon-btn" id="theme" type="button" aria-label="Switch between light and dark mode">
         <svg class="i sun"><use href="#i-sun"/></svg><svg class="i moon"><use href="#i-moon"/></svg>
       </button>
+      <button class="icon-btn menu-btn" id="menu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mnav">
+        <svg class="i"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="mnav" id="mnav" hidden>
+    <div class="wrap">
+      <a href="#experience">Experience</a>
+      <a href="#projects">Projects</a>
+      <a href="#skills">Skills</a>
+      <a href="#education">Education</a>
+      <a href="#contact">Contact</a>
     </div>
   </div>
 </nav>
@@ -306,6 +387,7 @@
 <!-- ============ HERO ============ -->
 <header class="hero" id="top">
   <div class="wrap">
+    <div class="grains" aria-hidden="true"><svg id="grains" viewBox="0 0 600 600"></svg><span class="cap">Grain structure · generated</span></div>
     <span class="status"><span class="dot"></span>Intern at Wieland-Werke AG · Ulm, Germany</span>
     <h1>Umar Malik</h1>
     <p class="role">Materials engineer in training. <b>Lab, simulation &amp; data.</b></p>
@@ -316,13 +398,14 @@
     </p>
     <div class="cta">
       <a class="btn primary" href="#projects">View projects</a>
+      <a class="btn" href="assets/Umar_Malik_CV.pdf" download="Umar_Malik_CV.pdf"><svg class="i"><use href="#i-down"/></svg>Download CV</a>
       <a class="btn" href="#contact"><svg class="i"><use href="#i-mail"/></svg>Get in touch</a>
     </div>
 
     <div class="facts">
       <div class="fact"><b>1.3</b><span>B.Sc. final grade (GPA 3.7/4.0)</span></div>
-      <div class="fact"><b>12</b><span>technical projects</span></div>
-      <div class="fact"><b>6</b><span>roles in Germany &amp; Pakistan</span></div>
+      <div class="fact"><b id="proj-count">13</b><span>technical projects</span></div>
+      <div class="fact"><b>5</b><span>roles in Germany &amp; Pakistan</span></div>
       <div class="fact"><b>3</b><span>languages: EN · DE · UR</span></div>
     </div>
   </div>
@@ -373,16 +456,6 @@
         </div>
       </li>
       <li class="job reveal">
-        <div class="when">Jun 2024 – Feb 2025<span class="where">Witten, Germany</span></div>
-        <div>
-          <h3>Warehouse Assistant</h3><span class="org">GI Group at the Amazon site</span>
-          <ul>
-            <li>Handled inbound and outbound goods, scanning and recording every item to keep stock records accurate.</li>
-            <li>Picked, packed and prepared shipments to defined process standards across changing daily volumes.</li>
-          </ul>
-        </div>
-      </li>
-      <li class="job reveal">
         <div class="when">Oct 2022 – May 2023<span class="where">Karachi, Pakistan</span></div>
         <div>
           <h3>Site Supervisor (Operations Manager)</h3><span class="org">N. Hussain Engineering &amp; EMP Company</span>
@@ -399,9 +472,7 @@
         <div>
           <h3>Operations &amp; Marketing Manager</h3><span class="org">The Family Communication</span>
           <ul>
-            <li>Led the operations team, optimised daily workflows and coordinated suppliers and clients.</li>
-            <li>Ran marketing initiatives end to end, from content and targeting to LinkedIn and Xing outreach and evaluation.</li>
-            <li>Tested internal and client-facing tools against written test protocols and reported faults for fixing and release.</li>
+            <li>Led the operations team and supplier coordination, ran marketing campaigns end to end, and tested internal tools against written test protocols.</li>
           </ul>
         </div>
       </li>
@@ -410,8 +481,7 @@
         <div>
           <h3>Intern, Civil Construction</h3><span class="org">N. Hussain Engineering &amp; EMP Company</span>
           <ul>
-            <li>Supported formwork execution and layout planning on a multistorey building as the B.Sc. industrial training.</li>
-            <li>Produced structured progress and as-built documentation for the project team.</li>
+            <li>B.Sc. industrial training on a multistorey building: formwork execution, layout planning, and progress and as-built documentation.</li>
           </ul>
         </div>
       </li>
@@ -433,15 +503,57 @@
       <button class="filter" type="button" data-f="sim" aria-pressed="false">Simulation &amp; design</button>
       <button class="filter" type="button" data-f="data" aria-pressed="false">Data &amp; software</button>
       <button class="filter" type="button" data-f="pm" aria-pressed="false">Process &amp; projects</button>
+      <button class="filter" type="button" data-f="eco" aria-pressed="false">Sustainability</button>
     </div>
 
     <div class="grid">
+      <article class="proj feature reveal" data-cat="data sim">
+        <a class="preview" href="heat-pump-estimator/index.html" target="_blank" rel="noopener" aria-label="Open the heat pump estimator in a new tab">
+          <iframe src="heat-pump-estimator/index.html" loading="lazy" tabindex="-1" title="Heat pump estimator preview" aria-hidden="true"></iframe>
+          <span class="live"><span class="dot"></span>Live tool</span>
+        </a>
+        <div class="body">
+          <div class="top"><span class="cat">Web tool</span><span>2026</span></div>
+          <h3>Industrial heat pump COP &amp; payback estimator</h3>
+          <p>A browser tool for first-pass screening of industrial heat pumps against a gas boiler, from thermodynamics to business case. It runs offline in a single HTML file.</p>
+          <div class="highlight">Carnot and Lorenz COP with temperature glide for R717, R744, R1234ze(E) and R1233zd(E), monthly profiles, NPV, IRR, LCOH and CO₂, plus A/B scenarios.</div>
+          <div class="tags"><span class="tag">JavaScript</span><span class="tag">Thermodynamics</span><span class="tag">Techno-economics</span></div>
+          <div class="links">
+            <a href="heat-pump-estimator/index.html" target="_blank" rel="noopener">Open tool <svg class="i"><use href="#i-arrow"/></svg></a>
+            <a href="https://github.com/umalik7956/umalik7956.github.io/blob/main/heat-pump-estimator/README.md" target="_blank" rel="noopener">Method notes <svg class="i"><use href="#i-arrow"/></svg></a>          </div>
+        </div>
+      </article>
+
+      <article class="proj feature flip reveal" data-cat="lab data">
+        <a class="preview figure" href="assets/img/friction-checks.jpg" target="_blank" rel="noopener" aria-label="Open the full-size figure in a new tab">
+          <img src="assets/img/friction-checks.jpg" width="1760" height="1200" loading="lazy" alt="Four plots: friction-to-microphone coherence separating squeal from drive tone, COF residual against disc angle showing runout, order-tracked envelope spectrum with a bearing-order peak, and a sawtooth stick-slip COF trace.">
+        </a>
+        <div class="body">
+          <div class="top"><span class="cat">Lab &amp; materials</span><span>2026</span></div>
+          <h3>Elastomer–steel friction &amp; noise: finding the cause of every disturbance</h3>
+          <p>Pin-on-disc study of EPDM, NBR and PU pins on a 100Cr6 disc. FFT, order tracking, envelope and coherence analysis tell tribological noise (stick-slip, squeal, debris) apart from rig faults (disc runout, drive tone, bearing defect).</p>
+          <div class="highlight">On 1,512 physics-based simulated records, the systematic analysis assigned 92.9% of disturbances to the right cause, against 76.4% for a plain FFT look. On 187 measured timber and mortar friction tests (EPFL dataset), the friction pipeline matched the original authors' values with r = 0.99.</div>
+          <div class="tags"><span class="tag">Python</span><span class="tag">SciPy</span><span class="tag">FFT</span><span class="tag">Order tracking</span><span class="tag">Tribology</span></div>
+          <div class="links">
+            <a href="assets/img/friction-checks.jpg" target="_blank" rel="noopener">Full-size figure <svg class="i"><use href="#i-arrow"/></svg></a>
+          </div>
+        </div>
+      </article>
+
       <article class="proj reveal" data-cat="lab">
         <div class="top"><span class="cat">Lab &amp; materials</span><span>2025 – 2026</span></div>
         <h3>Chemical degradation of PU and ORMOCER protective coatings</h3>
         <p>FTIR and colorimetry on coatings taken from historic pipework at Zollverein and Henrichshütte after 27 years of outdoor weathering.</p>
         <div class="highlight">Near-complete loss of carbonyl and amide II bands showed chain scission and photooxidation. PU held better colour uniformity (mean ΔE*ab 4.38–4.62 vs 6.37–7.22).</div>
         <div class="tags"><span class="tag">FTIR</span><span class="tag">CIE Lab</span><span class="tag">OriginLab</span><span class="tag">Excel</span></div>
+      </article>
+
+      <article class="proj reveal" data-cat="lab">
+        <div class="top"><span class="cat">Lab &amp; materials</span><span>Summer 2026</span></div>
+        <h3>Corrosion survey of the Blast Furnace 3 cooling boxes, Henrichshütte</h3>
+        <p>Condition survey to EN 16096 of the historic cooling boxes on every furnace level, with a positional code so each result traces back to its box. Team coursework with a fellow student.</p>
+        <div class="highlight">My part: the inventory strategy, the choice of 9 representative boxes, the site exposure assessment and the investigation plan (XRF, SEM-EDS, ion chromatography) for corrosion products and pollutant salts.</div>
+        <div class="tags"><span class="tag">EN 16096</span><span class="tag">Corrosion</span><span class="tag">Heritage conservation</span><span class="tag">Investigation plan</span></div>
       </article>
 
       <article class="proj reveal" data-cat="lab">
@@ -500,7 +612,7 @@
         <div class="tags"><span class="tag">DIN EN 12390</span><span class="tag">Slump test</span><span class="tag">Statistics</span></div>
       </article>
 
-      <article class="proj reveal" data-cat="lab pm">
+      <article class="proj reveal" data-cat="eco">
         <div class="top"><span class="cat">Sustainability</span><span>2020 – 2021</span></div>
         <h3>EIA &amp; life cycle assessment of construction materials</h3>
         <p>Environmental impact assessment of emission and resource indicators across the material life cycle, with mitigation and reuse measures.</p>
@@ -530,23 +642,6 @@
         <p>One verification checklist and one tracking database, so every case is documented the same way and can be handed over without losing its history.</p>
         <div class="highlight">Live-formula reporting on turnaround, rejection rate by jurisdiction and bottleneck reason, straight from the case rows.</div>
         <div class="tags"><span class="tag">Excel</span><span class="tag">Process design</span><span class="tag">Reporting</span></div>
-      </article>
-
-      <article class="proj feature reveal" data-cat="data sim">
-        <a class="preview" href="heat-pump-estimator/index.html" target="_blank" rel="noopener" aria-label="Open the heat pump estimator in a new tab">
-          <iframe src="heat-pump-estimator/index.html" loading="lazy" tabindex="-1" title="Heat pump estimator preview" aria-hidden="true"></iframe>
-        </a>
-        <div class="body">
-          <div class="top"><span class="cat">Web tool</span><span>2026</span></div>
-          <h3>Industrial heat pump COP &amp; payback estimator</h3>
-          <p>A browser tool for first-pass screening of industrial heat pumps against a gas boiler, from thermodynamics to business case. It runs offline in a single HTML file.</p>
-          <div class="highlight">Carnot and Lorenz COP with temperature glide for R717, R744, R1234ze(E) and R1233zd(E), monthly profiles, NPV, IRR, LCOH and CO₂, plus A/B scenarios.</div>
-          <div class="tags"><span class="tag">JavaScript</span><span class="tag">Thermodynamics</span><span class="tag">Techno-economics</span></div>
-          <div class="links">
-            <a href="heat-pump-estimator/index.html" target="_blank" rel="noopener">Open tool <svg class="i"><use href="#i-arrow"/></svg></a>
-            <a href="https://github.com/umalik7956/umalik7956.github.io/blob/main/heat-pump-estimator/README.md" target="_blank" rel="noopener">Method notes <svg class="i"><use href="#i-arrow"/></svg></a>
-          </div>
-        </div>
       </article>
     </div>
   </div>
@@ -620,9 +715,9 @@
       <div class="extra reveal">
         <h3>Languages</h3>
         <ul>
-          <li>English <small>C1, English-taught schooling and degrees</small><div class="bar"><i style="width:90%"></i></div></li>
-          <li>German <small>B1, telc B2 exam April 2027</small><div class="bar"><i style="width:55%"></i></div></li>
-          <li>Urdu <small>Native</small><div class="bar"><i style="width:100%"></i></div></li>
+          <li>English <span class="lvl">C1</span> <small>English-taught schooling and degrees</small></li>
+          <li>German <span class="lvl">B1</span> <small>telc B2 exam April 2027</small></li>
+          <li>Urdu <span class="lvl">Native</span></li>
         </ul>
       </div>
       <div class="extra reveal">
@@ -662,6 +757,9 @@
       <a class="clink" href="https://github.com/umalik7956" target="_blank" rel="noopener">
         <svg class="i"><use href="#i-gh"/></svg><div><b>GitHub</b><span>github.com/umalik7956</span></div><svg class="i arrow"><use href="#i-arrow"/></svg>
       </a>
+      <a class="clink" href="assets/Umar_Malik_CV.pdf" download="Umar_Malik_CV.pdf">
+        <svg class="i"><use href="#i-down"/></svg><div><b>CV</b><span>PDF, 4 pages</span></div><svg class="i arrow"><use href="#i-down"/></svg>
+      </a>
       <div class="clink" style="cursor:default">
         <svg class="i"><use href="#i-pin"/></svg><div><b>Location</b><span>Ulm, Germany</span></div>
       </div>
@@ -687,6 +785,82 @@
     root.dataset.theme = dark ? "light" : "dark";
     localStorage.setItem("theme", root.dataset.theme);
   });
+
+  // Grain structure in the hero: a Voronoi tessellation of jittered seed points.
+  // Each grain is the set of points nearest to one seed, so the grain under the
+  // cursor is simply the seed nearest to it.
+  (function grains() {
+    const svg = document.getElementById("grains");
+    if (!svg) return;
+    const S = 600, N = 9;                       // 9 x 9 jittered grid -> 81 grains
+    let seed = 7;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    const pts = [];
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+      pts.push([(i + .15 + .7 * rnd()) * S / N, (j + .15 + .7 * rnd()) * S / N]);
+    }
+    // Clip the square by the half-plane "closer to p than to q" for every other seed q
+    function cell(p) {
+      let poly = [[0, 0], [S, 0], [S, S], [0, S]];
+      for (const q of pts) {
+        if (q === p) continue;
+        const nx = q[0] - p[0], ny = q[1] - p[1];
+        const c = (q[0] * q[0] + q[1] * q[1] - p[0] * p[0] - p[1] * p[1]) / 2;
+        const out = [];
+        for (let k = 0; k < poly.length; k++) {
+          const a = poly[k], b = poly[(k + 1) % poly.length];
+          const da = nx * a[0] + ny * a[1] - c, db = nx * b[0] + ny * b[1] - c;
+          if (da <= 0) out.push(a);
+          if ((da < 0) !== (db < 0)) { const t = da / (da - db); out.push([a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]); }
+        }
+        poly = out;
+        if (!poly.length) break;
+      }
+      return poly;
+    }
+    const NS = "http://www.w3.org/2000/svg";
+    const polys = pts.map(p => {
+      const el = document.createElementNS(NS, "polygon");
+      el.setAttribute("points", cell(p).map(v => v[0].toFixed(1) + "," + v[1].toFixed(1)).join(" "));
+      if (rnd() < .14) el.classList.add("tint");
+      svg.appendChild(el);
+      return el;
+    });
+    requestAnimationFrame(() => svg.parentElement.classList.add("ready"));
+
+    const hero = document.querySelector(".hero");
+    let last = null;
+    hero.addEventListener("pointermove", e => {
+      const r = svg.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width * S, y = (e.clientY - r.top) / r.height * S;
+      if (x < 0 || y < 0 || x > S || y > S) { if (last) last.classList.remove("hot"); last = null; return; }
+      let best = 0, bd = Infinity;
+      pts.forEach((p, i) => { const d = (p[0] - x) ** 2 + (p[1] - y) ** 2; if (d < bd) { bd = d; best = i; } });
+      if (polys[best] !== last) { if (last) last.classList.remove("hot"); last = polys[best]; last.classList.add("hot"); }
+    });
+    hero.addEventListener("pointerleave", () => { if (last) last.classList.remove("hot"); last = null; });
+  })();
+
+  // Mobile menu
+  const menuBtn = document.getElementById("menu");
+  const mnav = document.getElementById("mnav");
+  function setMenu(open) {
+    mnav.hidden = !open;
+    menuBtn.setAttribute("aria-expanded", open);
+    menuBtn.setAttribute("aria-label", L(open ? "Close menu" : "Open menu"));
+  }
+  menuBtn.addEventListener("click", () => setMenu(mnav.hidden));
+  mnav.addEventListener("click", e => {
+    const a = e.target.closest("a");
+    if (!a) return;
+    // Close first, then scroll, so the shrinking menu doesn't cut the scroll short
+    e.preventDefault();
+    setMenu(false);
+    const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.querySelector(a.hash).scrollIntoView({ behavior: smooth ? "smooth" : "auto" });
+    history.pushState(null, "", a.hash);
+  });
+  addEventListener("keydown", e => { if (e.key === "Escape" && !mnav.hidden) { setMenu(false); menuBtn.focus(); } });
 
   // Project filters
   const filters = document.querySelectorAll(".filter");
@@ -721,6 +895,339 @@
   }
 
   document.getElementById("year").textContent = new Date().getFullYear();
+
+  // Keep the project count in the hero in step with the cards
+  document.getElementById("proj-count").textContent = projects.length;
+</script>
+
+<script>
+  /* ---------- English / German ----------
+     The page is written in English. For German, every visible text and label is looked
+     up in DE by its English wording and swapped in place; switching back restores the
+     English. Skill tags use TAGS, so names such as "CV" (cyclic voltammetry) stay as
+     they are. Anything missing from the lists simply stays English. */
+  const DE = {
+    // navigation and hero
+    "Skip to content": "Zum Inhalt springen",
+    "Main": "Hauptnavigation",
+    "Umar Malik, back to top": "Umar Malik, zurück nach oben",
+    "Experience": "Erfahrung",
+    "Projects": "Projekte",
+    "Skills": "Kenntnisse",
+    "Education": "Ausbildung",
+    "Contact": "Kontakt",
+    "Switch between light and dark mode": "Zwischen hellem und dunklem Modus wechseln",
+    "Open menu": "Menü öffnen",
+    "Close menu": "Menü schließen",
+    "Grain structure · generated": "Kornstruktur · generiert",
+    "Intern at Wieland-Werke AG · Ulm, Germany": "Praktikant bei der Wieland-Werke AG · Ulm",
+    "Materials engineer in training.": "Angehender Werkstoffingenieur.",
+    "Lab, simulation & data.": "Labor, Simulation & Daten.",
+    "M.Sc. Material Engineering student with a civil engineering foundation. I combine laboratory characterisation of coatings, polymers and metals with simulation, data analysis and applied AI, and I check every result against its source.":
+      "M.Sc.-Student der Werkstofftechnik mit Hintergrund im Bauingenieurwesen. Ich verbinde die Laborcharakterisierung von Beschichtungen, Polymeren und Metallen mit Simulation, Datenanalyse und angewandter KI und gleiche jedes Ergebnis mit seiner Quelle ab.",
+    "View projects": "Projekte ansehen",
+    "Download CV": "Lebenslauf herunterladen",
+    "Get in touch": "Kontakt aufnehmen",
+    "1.3": "1,3",
+    "B.Sc. final grade (GPA 3.7/4.0)": "B.Sc.-Abschlussnote (GPA 3,7/4,0)",
+    "technical projects": "technische Projekte",
+    "roles in Germany & Pakistan": "Stationen in Deutschland & Pakistan",
+    "languages: EN · DE · UR": "Sprachen: EN · DE · UR",
+
+    // now
+    "01 · Now": "01 · Aktuell",
+    "Current role": "Aktuelle Position",
+    "Product Management and Process Technology in the Thermal Solutions business unit.": "Produktmanagement und Prozesstechnik im Geschäftsbereich Thermal Solutions.",
+    "Since Nov 2026": "Seit 11/2026",
+    "Product Management & Process Technology Intern": "Praktikant Produktmanagement & Prozesstechnik",
+    "Business Unit Thermal Solutions · Ulm": "Geschäftsbereich Thermal Solutions · Ulm",
+    "Validating corrosion-safe operating limits of tube materials (copper, copper-nickel alloys, stainless steel, titanium) in different media, and structuring conflicting material data from several sources.":
+      "Validierung korrosionssicherer Einsatzgrenzen von Rohrwerkstoffen (Kupfer, Kupfer-Nickel-Legierungen, Edelstahl, Titan) in verschiedenen Medien und Strukturierung widersprüchlicher Werkstoffdaten aus mehreren Quellen.",
+    "Evaluating Wieland's own design software ThermalX and working with HTRI on heat transfer in tubes and heat exchangers.":
+      "Bewertung der Wieland-eigenen Auslegungssoftware ThermalX und Arbeit mit HTRI zur Wärmeübertragung in Rohren und Wärmeübertragern.",
+    "Following the production workflow of special finned tubes and supporting technical questions on material compatibility and thermal design.":
+      "Begleitung des Fertigungsablaufs von Sonderrippenrohren und Unterstützung bei technischen Fragen zu Werkstoffverträglichkeit und thermischer Auslegung.",
+    "Planned rotation into R&D on metal-oxide surface coatings for heat exchangers.":
+      "Geplanter Wechsel in die F&E zu metalloxidbasierten Oberflächenbeschichtungen für Wärmeübertrager.",
+
+    // experience
+    "02 · Experience": "02 · Erfahrung",
+    "Where I've worked": "Berufserfahrung",
+    "From construction sites in Karachi to series production and thermal engineering in Germany.": "Von Baustellen in Karachi bis zur Serienfertigung und Wärmetechnik in Deutschland.",
+    "Jul 2025 – Dec 2025": "07/2025 – 12/2025",
+    "Lünen, Germany": "Lünen, Deutschland",
+    "Production Assistant": "Produktionsmitarbeiter",
+    "Assembled and configured mainboards, CPUs, RAM and SSDs into systems to defined work instructions across rotating shifts in international teams.":
+      "Montage und Konfiguration von Mainboards, CPUs, RAM und SSDs zu Systemen nach Arbeitsanweisung, im Wechselschichtbetrieb in internationalen Teams.",
+    "Ran functional tests and quality inspections in series production and documented defective units for rework, repair or return.":
+      "Funktionsprüfungen und Qualitätskontrollen in der Serienfertigung; Dokumentation fehlerhafter Einheiten für Nacharbeit, Reparatur oder Rücksendung.",
+    "Standardised the test documentation so every result stayed traceable to its unit": "Standardisierung der Prüfdokumentation, sodass jedes Ergebnis auf seine Einheit rückverfolgbar blieb",
+    "−15% documentation errors": "−15 % Dokumentationsfehler",
+    "Oct 2022 – May 2023": "10/2022 – 05/2023",
+    "Site Supervisor (Operations Manager)": "Baustellenleiter (Operations Manager)",
+    "Coordinated suppliers, technicians and trades across several sites, including scheduling and day-to-day purchasing.":
+      "Koordination von Lieferanten, Technikern und Gewerken auf mehreren Baustellen, inklusive Terminplanung und täglichem Einkauf.",
+    "Inspected incoming deliveries against specifications and prepared concession requests for out-of-spec deliveries.":
+      "Wareneingangsprüfung gegen Spezifikationen und Erstellung von Sonderfreigabeanträgen für abweichende Lieferungen.",
+    "Compared material alternatives on resource and environmental impact alongside cost for specification decisions.":
+      "Vergleich von Materialalternativen nach Ressourcen- und Umweltwirkung sowie Kosten als Grundlage für Spezifikationsentscheidungen.",
+    "Implemented extended safety protocols across several sites": "Einführung erweiterter Sicherheitsprotokolle auf mehreren Baustellen",
+    "−18% site incidents": "−18 % Sicherheitsvorfälle",
+    "Jun 2021 – Aug 2023": "06/2021 – 08/2023",
+    "Karachi, Pakistan · part time": "Karachi, Pakistan · Teilzeit",
+    "Led the operations team and supplier coordination, ran marketing campaigns end to end, and tested internal tools against written test protocols.":
+      "Leitung des Operations-Teams und der Lieferantenkoordination, Durchführung von Marketingkampagnen von der Planung bis zur Auswertung sowie Test interner Tools nach schriftlichen Testprotokollen.",
+    "Sep 2021 – Oct 2022": "09/2021 – 10/2022",
+    "Intern, Civil Construction": "Praktikant, Hochbau",
+    "B.Sc. industrial training on a multistorey building: formwork execution, layout planning, and progress and as-built documentation.":
+      "Pflichtpraktikum des B.Sc. an einem mehrgeschossigen Gebäude: Schalungsausführung, Layoutplanung sowie Baufortschritts- und Bestandsdokumentation.",
+
+    // projects
+    "03 · Projects": "03 · Projekte",
+    "Selected work": "Ausgewählte Arbeiten",
+    "University research, personal builds and applied case studies. Filter by area.": "Hochschulprojekte, eigene Entwicklungen und angewandte Fallstudien. Nach Bereich filtern.",
+    "Filter projects": "Projekte filtern",
+    "All": "Alle",
+    "Lab & materials": "Labor & Werkstoffe",
+    "Simulation & design": "Simulation & Konstruktion",
+    "Data & software": "Daten & Software",
+    "Process & projects": "Prozesse & Projekte",
+    "Sustainability": "Nachhaltigkeit",
+    "Web tool": "Web-Tool",
+    "Summer 2026": "Sommer 2026",
+    "Jan – Apr 2025": "01/2025 – 04/2025",
+    "Open the heat pump estimator in a new tab": "Wärmepumpen-Rechner in neuem Tab öffnen",
+    "Heat pump estimator preview": "Vorschau des Wärmepumpen-Rechners",
+    "Live tool": "Live-Tool",
+    "Industrial heat pump COP & payback estimator": "Rechner für COP und Amortisation industrieller Wärmepumpen",
+    "A browser tool for first-pass screening of industrial heat pumps against a gas boiler, from thermodynamics to business case. It runs offline in a single HTML file.":
+      "Ein Browser-Tool für die Erstbewertung industrieller Wärmepumpen im Vergleich zum Gaskessel, von der Thermodynamik bis zum Business Case. Es läuft offline in einer einzigen HTML-Datei.",
+    "Carnot and Lorenz COP with temperature glide for R717, R744, R1234ze(E) and R1233zd(E), monthly profiles, NPV, IRR, LCOH and CO₂, plus A/B scenarios.":
+      "COP nach Carnot und Lorenz mit Temperaturgleit für R717, R744, R1234ze(E) und R1233zd(E), Monatsprofile, Kapitalwert, IRR, LCOH und CO₂ sowie A/B-Szenarien.",
+    "Open tool": "Tool öffnen",
+    "Method notes": "Methodik",
+    "Open the full-size figure in a new tab": "Abbildung in voller Größe in neuem Tab öffnen",
+    "Four plots: friction-to-microphone coherence separating squeal from drive tone, COF residual against disc angle showing runout, order-tracked envelope spectrum with a bearing-order peak, and a sawtooth stick-slip COF trace.":
+      "Vier Diagramme: Kohärenz zwischen Reibkraft und Mikrofon trennt Quietschen von Antriebston, Reibwert-Residuum über dem Scheibenwinkel zeigt Planlaufabweichung, ordnungsbezogenes Hüllkurvenspektrum mit Spitze bei der Lagerordnung und ein sägezahnförmiger Stick-Slip-Reibwertverlauf.",
+    "Elastomer–steel friction & noise: finding the cause of every disturbance": "Reibung & Geräusche Elastomer–Stahl: jede Störung ihrer Ursache zuordnen",
+    "Pin-on-disc study of EPDM, NBR and PU pins on a 100Cr6 disc. FFT, order tracking, envelope and coherence analysis tell tribological noise (stick-slip, squeal, debris) apart from rig faults (disc runout, drive tone, bearing defect).":
+      "Pin-on-Disc-Studie mit Stiften aus EPDM, NBR und PU auf einer 100Cr6-Scheibe. FFT, Ordnungsanalyse, Hüllkurven- und Kohärenzanalyse trennen tribologische Geräusche (Stick-Slip, Quietschen, Verschleißpartikel) von Prüfstandsfehlern (Planlaufabweichung der Scheibe, Antriebston, Lagerschaden).",
+    "On 1,512 physics-based simulated records, the systematic analysis assigned 92.9% of disturbances to the right cause, against 76.4% for a plain FFT look. On 187 measured timber and mortar friction tests (EPFL dataset), the friction pipeline matched the original authors' values with r = 0.99.":
+      "An 1.512 physikbasiert simulierten Datensätzen ordnete die systematische Analyse 92,9 % der Störungen der richtigen Ursache zu, gegenüber 76,4 % bei einer reinen FFT-Betrachtung. An 187 gemessenen Reibversuchen mit Holz und Mörtel (EPFL-Datensatz) stimmte die Auswertung mit den Werten der ursprünglichen Autoren überein (r = 0,99).",
+    "Full-size figure": "Abbildung in voller Größe",
+    "Chemical degradation of PU and ORMOCER protective coatings": "Chemischer Abbau von PU- und ORMOCER-Schutzbeschichtungen",
+    "FTIR and colorimetry on coatings taken from historic pipework at Zollverein and Henrichshütte after 27 years of outdoor weathering.":
+      "FTIR und Farbmetrik an Beschichtungen historischer Rohrleitungen auf Zollverein und der Henrichshütte nach 27 Jahren Freibewitterung.",
+    "Near-complete loss of carbonyl and amide II bands showed chain scission and photooxidation. PU held better colour uniformity (mean ΔE*ab 4.38–4.62 vs 6.37–7.22).":
+      "Der nahezu vollständige Verlust der Carbonyl- und Amid-II-Banden belegte Kettenspaltung und Photooxidation. PU blieb farblich gleichmäßiger (mittleres ΔE*ab 4,38–4,62 gegenüber 6,37–7,22).",
+    "Corrosion survey of the Blast Furnace 3 cooling boxes, Henrichshütte": "Zustands- und Korrosionserfassung der Kühlkästen am Hochofen 3, Henrichshütte",
+    "Condition survey to EN 16096 of the historic cooling boxes on every furnace level, with a positional code so each result traces back to its box. Team coursework with a fellow student.":
+      "Zustandserfassung nach EN 16096 der historischen Kühlkästen auf allen Ofenebenen, mit einem Positionscode, damit jedes Ergebnis seinem Kühlkasten zugeordnet bleibt. Studienarbeit im Zweierteam.",
+    "My part: the inventory strategy, the choice of 9 representative boxes, the site exposure assessment and the investigation plan (XRF, SEM-EDS, ion chromatography) for corrosion products and pollutant salts.":
+      "Mein Anteil: Inventarisierungsstrategie, Auswahl von 9 repräsentativen Kühlkästen, Bewertung der Umgebungsbelastung am Standort und Untersuchungsplan (RFA, REM-EDX, Ionenchromatographie) für Korrosionsprodukte und Schadsalze.",
+    "Ageing of HDPE drinking water pipes in soil": "Alterung von HDPE-Trinkwasserrohren im Erdreich",
+    "Autoxidation path of HDPE pipes and the synergistic effect of chlorine dioxide on antioxidant depletion.":
+      "Autoxidationspfad von HDPE-Rohren und die synergistische Wirkung von Chlordioxid auf den Abbau der Antioxidantien.",
+    "Proposed a 3×3 factorial artificial-ageing protocol using OIT and FTIR carbonyl index, with Arrhenius modelling for service-life prediction.":
+      "Vorschlag eines 3×3-faktoriellen Protokolls zur künstlichen Alterung mit OIT und FTIR-Carbonylindex sowie Arrhenius-Modellierung zur Lebensdauerprognose.",
+    "Electrochemical testing & zinc deposition on S235JR steel": "Elektrochemische Prüfung & Zinkabscheidung auf S235JR-Stahl",
+    "Wrote SOP EC 01 for zinc electrodeposition and corrosion testing in a three-electrode cell, fixing every controllable variable.":
+      "SOP EC 01 für galvanische Zinkabscheidung und Korrosionsprüfung in der Dreielektrodenzelle verfasst, mit Festlegung aller steuerbaren Variablen.",
+    "Cyclic voltammetry, galvanostatic deposition, gravimetry vs Faraday's law and Tafel extrapolation (ASTM G102) in one evaluation workflow.":
+      "Zyklovoltammetrie, galvanostatische Abscheidung, Gravimetrie gegen das Faradaysche Gesetz und Tafel-Extrapolation (ASTM G102) in einem Auswerteablauf.",
+    "Protective packaging for an 18 kg bench instrument": "Schutzverpackung für ein 18-kg-Tischgerät",
+    "Three packaging concepts modelled in SolidWorks and compared in ANSYS Explicit Dynamics under ASTM D4169 load cases.":
+      "Drei Verpackungskonzepte in SolidWorks modelliert und in ANSYS Explicit Dynamics unter Lastfällen nach ASTM D4169 verglichen.",
+    "Selected a decoupled two-stage concept: modelled peak acceleration about 15% lower with 74% less cushioning foam.":
+      "Auswahl eines entkoppelten zweistufigen Konzepts: rund 15 % geringere modellierte Spitzenbeschleunigung bei 74 % weniger Polsterschaum.",
+    "Laboratory test rig with measurement technology": "Laborprüfstand mit Messtechnik",
+    "Built an adaptable test rig end to end: fabricated fixtures, configured sensor arrays and routed wiring for reliable data acquisition.":
+      "Anpassbaren Prüfstand komplett aufgebaut: Vorrichtungen gefertigt, Sensorik konfiguriert und Verkabelung für eine zuverlässige Datenerfassung verlegt.",
+    "Custom fixtures designed in SolidWorks as test conditions changed; acoustic measurements with calibrated, documented instrumentation.":
+      "Eigene Vorrichtungen in SolidWorks bei wechselnden Versuchsbedingungen konstruiert; akustische Messungen mit kalibrierter, dokumentierter Messtechnik.",
+    "Storm sewer design with cross-validated peak flow models": "Regenwasserkanal-Bemessung mit gegengeprüften Spitzenabflussmodellen",
+    "Validated one design three independent ways (hydrodynamic model, script and workbook) so no result rests on a single tool.":
+      "Eine Bemessung auf drei unabhängigen Wegen geprüft (hydrodynamisches Modell, Skript und Arbeitsmappe), damit kein Ergebnis von einem einzigen Werkzeug abhängt.",
+    "DWA-A 118 design hyetograph with dynamic wave routing; closed the mass balance and compared the rational method against hydrodynamic routing.":
+      "Bemessungsregen nach DWA-A 118 mit dynamischer Wellenberechnung; Massenbilanz geschlossen und Fließzeitverfahren mit hydrodynamischer Berechnung verglichen.",
+    "Data screening of a large geotechnical measured series": "Datenprüfung einer großen geotechnischen Messreihe",
+    "Python pipeline that flagged gaps, duplicates, unit mix-ups and malformed entries, separating real anomalies from recording artefacts.":
+      "Python-Pipeline, die Lücken, Duplikate, Einheitenverwechslungen und fehlerhafte Einträge markierte und echte Anomalien von Aufzeichnungsartefakten trennte.",
+    "Machine-readable changelog, trend validation in MATLAB and an Excel QA dashboard where every figure traces to its source reading.":
+      "Maschinenlesbares Änderungsprotokoll, Trendvalidierung in MATLAB und ein Excel-QS-Dashboard, in dem jeder Wert auf seine Ursprungsmessung zurückführbar ist.",
+    "Concrete testing & quality control": "Betonprüfung & Qualitätssicherung",
+    "30 cube specimens in 5 batches tested to DIN EN 12390, with batch statistics screened for outliers by Z-score.":
+      "30 Würfelproben aus 5 Chargen nach DIN EN 12390 geprüft; Chargenstatistik per Z-Score auf Ausreißer untersucht.",
+    "Traced an outlier to a cube removed early from curing and introduced a countersigned curing log as the corrective action.":
+      "Einen Ausreißer auf einen zu früh aus der Nachbehandlung entnommenen Würfel zurückgeführt und als Korrekturmaßnahme ein gegengezeichnetes Nachbehandlungsprotokoll eingeführt.",
+    "EIA & life cycle assessment of construction materials": "UVP & Ökobilanz von Baustoffen",
+    "Environmental impact assessment of emission and resource indicators across the material life cycle, with mitigation and reuse measures.":
+      "Umweltverträglichkeitsprüfung anhand von Emissions- und Ressourcenindikatoren über den Lebenszyklus der Baustoffe, mit Minderungs- und Wiederverwendungsmaßnahmen.",
+    "Simplified LCA in GaBi identified about 10% CO₂ savings potential through material substitution.":
+      "Eine vereinfachte Ökobilanz in GaBi zeigte rund 10 % CO₂-Einsparpotenzial durch Materialsubstitution.",
+    "Construction scheduling & cost estimation": "Bauablaufplanung & Kostenschätzung",
+    "Full project plan with timeline, resource allocation, milestones and a quantity-based cost estimate, rebuilt in MS Project with an earned value baseline.":
+      "Vollständiger Projektplan mit Zeitplan, Ressourcenzuordnung, Meilensteinen und mengenbasierter Kostenschätzung, nachgebaut in MS Project mit Earned-Value-Basisplan.",
+    "Critical path analysis and resequencing shortened the planned duration by about 8% at constant resource use.":
+      "Analyse des kritischen Pfads und Umplanung der Abfolge verkürzten die geplante Dauer um rund 8 % bei gleichem Ressourceneinsatz.",
+    "Redesign of a seminar organisation process": "Neugestaltung eines Prozesses zur Seminarorganisation",
+    "Audited a multi-city event guideline against three tests: a named owner, a deadline and a defined fallback decision.":
+      "Leitfaden für eine Veranstaltungsreihe in mehreren Städten an drei Kriterien geprüft: benannte Verantwortung, Frist und festgelegte Rückfallentscheidung.",
+    "Found 9 points where work lost its owner. Rewrote them into a responsibility table with a go/no-go checkpoint 4 weeks out.":
+      "9 Stellen identifiziert, an denen Aufgaben ihre Verantwortlichen verloren, und diese in eine Verantwortungsmatrix mit Go/No-Go-Prüfpunkt 4 Wochen vor dem Termin überführt.",
+    "Counterparty verification in supplier onboarding": "Geschäftspartnerprüfung beim Lieferanten-Onboarding",
+    "One verification checklist and one tracking database, so every case is documented the same way and can be handed over without losing its history.":
+      "Eine Prüfcheckliste und eine Tracking-Datenbank, damit jeder Fall gleich dokumentiert ist und ohne Verlust seiner Historie übergeben werden kann.",
+    "Live-formula reporting on turnaround, rejection rate by jurisdiction and bottleneck reason, straight from the case rows.":
+      "Reporting mit Live-Formeln zu Durchlaufzeit, Ablehnungsquote nach Rechtsraum und Engpassursache, direkt aus den Falldaten.",
+
+    // skills
+    "04 · Skills": "04 · Kenntnisse",
+    "Toolkit": "Werkzeugkasten",
+    "At home in the lab, at the computer and on site.": "Zu Hause im Labor, am Rechner und auf der Baustelle.",
+    "Materials testing": "Werkstoffprüfung",
+    "Electrochemistry & surfaces": "Elektrochemie & Oberflächen",
+    "Programming, data & AI": "Programmierung, Daten & KI",
+    "Sustainability & LCA": "Nachhaltigkeit & Ökobilanz",
+    "Quality & operations": "Qualität & Betrieb",
+    "Show all": "Alle anzeigen",
+    "Optical microscopy, thermal analysis, surface roughness, contact angle, rheometer and viscometer (basic), cross-cut adhesion (ISO 2409), peel and bond strength, wash, abrasion and ageing tests, friction and wear, elastomer testing, concrete testing (DIN EN 12390).":
+      "Lichtmikroskopie, thermische Analyse, Oberflächenrauheit, Kontaktwinkel, Rheometer und Viskosimeter (Grundlagen), Gitterschnitt (ISO 2409), Schäl- und Verbundfestigkeit, Wasch-, Abrieb- und Alterungsprüfungen, Reibung und Verschleiß, Elastomerprüfung, Betonprüfung (DIN EN 12390).",
+    "Three-electrode and corrosion cells, CVD, sputtering, evaporation, spin coating, wet and dry etching, photolithography and aluminium pretreatment (lab practicals), ball and planetary milling, humidity conditioning, gravimetric water uptake. Plus lab measurement: test rigs, sensors, thermocouples, calibration, Gage R&R, oscilloscope, battery cell cycling, Vector CANoe/CANalyzer, HV training.":
+      "Dreielektroden- und Korrosionszellen, CVD, Sputtern, Aufdampfen, Spin-Coating, Nass- und Trockenätzen, Photolithographie und Aluminium-Vorbehandlung (Laborpraktika), Mahlen in Kugel- und Planetenkugelmühlen, Feuchtekonditionierung, gravimetrische Wasseraufnahme. Dazu Labormesstechnik: Prüfstände, Sensorik, Thermoelemente, Kalibrierung, Gage R&R, Oszilloskop, Zyklentests an Batteriezellen, Vector CANoe/CANalyzer, HV-Schulung.",
+    "ANSYS Static Structural, Explicit Dynamics, Fluent and CFX; conjugate heat transfer; Simulink and 1D system modelling; LTspice; EPA SWMM5; topology optimisation; Tekla Structures, STAAD.Pro, ETABS, SAP2000, BIM and IFC; Creo and Siemens NX (coursework).":
+      "ANSYS Static Structural, Explicit Dynamics, Fluent und CFX; konjugierte Wärmeübertragung; Simulink und 1D-Systemmodellierung; LTspice; EPA SWMM5; Topologieoptimierung; Tekla Structures, STAAD.Pro, ETABS, SAP2000, BIM und IFC; Creo und Siemens NX (Studium).",
+    "Matplotlib, TensorFlow, instrument control, GNU Octave, Power Query, Git, C# (coursework), statistics and DoE (Minitab), time-series forecasting, computer vision fine-tuning, speech-to-text, NLP, FFT signal processing, physical models fitted to measured data.":
+      "Matplotlib, TensorFlow, Gerätesteuerung, GNU Octave, Power Query, Git, C# (Studium), Statistik und DoE (Minitab), Zeitreihenprognose, Fine-Tuning für Computer Vision, Speech-to-Text, NLP, FFT-Signalverarbeitung, an Messdaten angepasste physikalische Modelle.",
+    "Life cycle costing, environmental data collection from suppliers and sites, bills of materials, R-strategies and disassembly assessment, multi-criteria analysis. Self-study: GHG Protocol, CSRD, ESRS, SBTi.":
+      "Lebenszykluskosten, Erhebung von Umweltdaten bei Lieferanten und Standorten, Stücklisten, R-Strategien und Demontagebewertung, multikriterielle Analyse. Selbststudium: GHG Protocol, CSRD, ESRS, SBTi.",
+    "Concession requests, gap analysis against a standard, audit support, requirements writing, process maps, critical path and earned value, bills of quantities, tender documents, workshop moderation, Microsoft 365, SharePoint, Power Apps, Power Automate, Notion, Salesforce, Adobe (basic).":
+      "Sonderfreigabeanträge, Gap-Analyse gegen eine Norm, Auditunterstützung, Anforderungsdokumentation, Prozesslandkarten, kritischer Pfad und Earned Value, Leistungsverzeichnisse, Ausschreibungsunterlagen, Workshop-Moderation, Microsoft 365, SharePoint, Power Apps, Power Automate, Notion, Salesforce, Adobe (Grundlagen).",
+
+    // education
+    "05 · Education": "05 · Ausbildung",
+    "Education & more": "Ausbildung & mehr",
+    "Materials science on a civil engineering foundation.": "Werkstofftechnik mit Wurzeln im Bauingenieurwesen.",
+    "Mar 2024 – present · until Mar 2028": "03/2024 – heute · bis 03/2028",
+    "M.Sc. Material Engineering & Industrial Heritage Conservation": "M.Sc. Werkstofftechnik & Industriekultur",
+    "Surface technologies, metal and non-metal corrosion and tribology, ageing simulation, powder metallurgy, additive manufacturing, building materials, and heritage conservation with practice at Zollverein. Taught in English.":
+      "Oberflächentechnik, Korrosion und Tribologie von Metallen und Nichtmetallen, Alterungssimulation, Pulvermetallurgie, additive Fertigung, Baustoffe sowie Denkmalpflege mit Praxis auf Zollverein. Unterrichtssprache Englisch.",
+    "Oct 2018 – Oct 2022": "10/2018 – 10/2022",
+    "B.Sc. Civil Engineering": "B.Sc. Bauingenieurwesen",
+    "Concrete technology, construction materials, mechanics of solids, fluid mechanics, hydrology, water and wastewater, environmental and project management, quantity surveying.":
+      "Betontechnologie, Baustoffe, Festigkeitslehre, Strömungsmechanik, Hydrologie, Wasserversorgung und Abwasser, Umwelt- und Projektmanagement, Mengenermittlung und Kalkulation.",
+    "Final grade 1.3 · GPA 3.7 / 4.0": "Abschlussnote 1,3 · GPA 3,7 / 4,0",
+    "Languages": "Sprachen",
+    "English": "Englisch",
+    "English-taught schooling and degrees": "Schule und Studium auf Englisch",
+    "German": "Deutsch",
+    "telc B2 exam April 2027": "telc-B2-Prüfung im April 2027",
+    "Native": "Muttersprache",
+    "Certifications": "Zertifikate",
+    "Leadership": "Engagement",
+    "Vice President (Vice Speaker)": "Stellvertretender Sprecher (Vice President)",
+    "AKAFÖ Dormitory, Bochum · Jan 2025 – Aug 2026": "AKAFÖ-Wohnheim, Bochum · 01/2025 – 08/2026",
+    "Chaired resident meetings in an international community, organised workshops and integration events, and ran a formal handover to the successor.":
+      "Leitung von Bewohnerversammlungen in einer internationalen Gemeinschaft, Organisation von Workshops und Integrationsveranstaltungen sowie formelle Übergabe an die Nachfolge.",
+
+    // contact and footer
+    "06 · Contact": "06 · Kontakt",
+    "Let's work together.": "Lassen Sie uns zusammenarbeiten.",
+    "I'm open to working student roles, thesis projects and graduate positions in materials, surface and thermal engineering. I'm based in Ulm.":
+      "Ich bin offen für Werkstudentenstellen, Abschlussarbeiten und Einstiegspositionen in Werkstoff-, Oberflächen- und Wärmetechnik. Ich wohne in Ulm.",
+    "Email": "E-Mail",
+    "CV": "Lebenslauf",
+    "PDF, 4 pages": "PDF, 4 Seiten (Englisch)",
+    "Location": "Standort",
+    "Ulm, Germany": "Ulm, Deutschland",
+    "Back to top ↑": "Nach oben ↑",
+
+    // document
+    "Umar Malik – Materials Engineer": "Umar Malik – Werkstoffingenieur"
+  };
+
+  // Skill tags: only these are translated; tool names and standards stay as written
+  const TAGS = {
+    "Thermodynamics": "Thermodynamik",
+    "Techno-economics": "Wirtschaftlichkeit",
+    "Order tracking": "Ordnungsanalyse",
+    "Tribology": "Tribologie",
+    "Corrosion": "Korrosion",
+    "Heritage conservation": "Denkmalpflege",
+    "Investigation plan": "Untersuchungsplan",
+    "FTIR carbonyl index": "FTIR-Carbonylindex",
+    "Sensors": "Sensorik",
+    "Acoustics": "Akustik",
+    "Calibration": "Kalibrierung",
+    "Slump test": "Setzmaß",
+    "Statistics": "Statistik",
+    "LCA": "Ökobilanz",
+    "Earned value": "Earned Value",
+    "Process audit": "Prozessaudit",
+    "Process design": "Prozessdesign",
+    "Metallography": "Metallographie",
+    "Tensile & bending": "Zug- & Biegeversuch",
+    "Hardness": "Härteprüfung",
+    "Coating adhesion": "Schichthaftung",
+    "Polarisation curves": "Polarisationskurven",
+    "Electrodeposition": "Galvanische Abscheidung",
+    "Corrosion testing": "Korrosionsprüfung",
+    "Thin films": "Dünnschichten",
+    "LLM pipelines": "LLM-Pipelines",
+    "Eco design": "Ökodesign",
+    "Incoming inspection": "Wareneingangsprüfung",
+    "Fault tree analysis": "Fehlerbaumanalyse"
+  };
+
+  const norm = s => s.replace(/\s+/g, " ").trim();
+  let lang = "en";
+  function L(s) { return lang === "de" && DE[s] ? DE[s] : s; }
+
+  // Collect every visible text and translatable attribute once, with its English original
+  const texts = [], attrs = [];
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+    acceptNode: n => n.parentElement.closest("script, style, svg") || !n.nodeValue.trim()
+      ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT
+  });
+  for (let n; (n = walker.nextNode());) {
+    const key = norm(n.nodeValue);
+    const dict = n.parentElement.classList.contains("tag") ? TAGS : DE;
+    if (dict[key]) {
+      const [, lead, , trail] = n.nodeValue.match(/^(\s*)([\s\S]*?)(\s*)$/);
+      texts.push({ n, en: n.nodeValue, de: lead + dict[key] + trail });
+    }
+  }
+  document.querySelectorAll("[aria-label], [alt], iframe[title]").forEach(el => {
+    for (const a of ["aria-label", "alt", "title"]) {
+      const v = el.getAttribute(a);
+      if (v && DE[norm(v)] && !(el.id === "menu" && a === "aria-label")) attrs.push({ el, a, en: v, de: DE[norm(v)] });
+    }
+  });
+  const titleEn = document.title;
+  const descEl = document.querySelector('meta[name="description"]');
+  const descEn = descEl.content;
+  const descDe = "Umar Malik: M.Sc.-Student der Werkstofftechnik und Praktikant in Produktmanagement & Prozesstechnik bei der Wieland-Werke AG. Laborcharakterisierung, Simulation und Daten.";
+  const langBtn = document.getElementById("lang");
+
+  function setLang(next) {
+    lang = next;
+    const de = lang === "de";
+    texts.forEach(t => { t.n.nodeValue = de ? t.de : t.en; });
+    attrs.forEach(t => t.el.setAttribute(t.a, de ? t.de : t.en));
+    document.documentElement.lang = lang;
+    document.title = de ? (DE[titleEn] || titleEn) : titleEn;
+    descEl.content = de ? descDe : descEn;
+    langBtn.textContent = de ? "EN" : "DE";
+    langBtn.lang = de ? "en" : "de";
+    langBtn.setAttribute("aria-label", de ? "Show in English" : "Auf Deutsch anzeigen");
+    menuBtn.setAttribute("aria-label", L(mnav.hidden ? "Open menu" : "Close menu"));
+    try { localStorage.setItem("lang", lang); } catch (e) {}
+  }
+  langBtn.addEventListener("click", () => setLang(lang === "de" ? "en" : "de"));
+
+  // ?lang=de in the link wins, then the visitor's last choice; English otherwise
+  const wanted = new URLSearchParams(location.search).get("lang") || (() => { try { return localStorage.getItem("lang"); } catch (e) { return null; } })();
+  if (wanted === "de") setLang("de");
 </script>
 </body>
 </html>
