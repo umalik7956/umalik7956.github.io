@@ -398,7 +398,7 @@
     </p>
     <div class="cta">
       <a class="btn primary" href="#projects">View projects</a>
-      <a class="btn" href="assets/Umar_Malik_CV.pdf" download="Umar_Malik_CV.pdf"><svg class="i"><use href="#i-down"/></svg>Download CV</a>
+      <a class="btn" href="assets/Umar_Malik_CV.pdf" download="Umar_Malik_CV.pdf" data-cv><svg class="i"><use href="#i-down"/></svg>Download CV</a>
       <a class="btn" href="#contact"><svg class="i"><use href="#i-mail"/></svg>Get in touch</a>
     </div>
 
@@ -757,8 +757,8 @@
       <a class="clink" href="https://github.com/umalik7956" target="_blank" rel="noopener">
         <svg class="i"><use href="#i-gh"/></svg><div><b>GitHub</b><span>github.com/umalik7956</span></div><svg class="i arrow"><use href="#i-arrow"/></svg>
       </a>
-      <a class="clink" href="assets/Umar_Malik_CV.pdf" download="Umar_Malik_CV.pdf">
-        <svg class="i"><use href="#i-down"/></svg><div><b>CV</b><span>PDF, 4 pages</span></div><svg class="i arrow"><use href="#i-down"/></svg>
+      <a class="clink" href="assets/Umar_Malik_CV.pdf" download="Umar_Malik_CV.pdf" data-cv>
+        <svg class="i"><use href="#i-down"/></svg><div><b>CV</b><span>PDF, 2 pages</span></div><svg class="i arrow"><use href="#i-down"/></svg>
       </a>
       <div class="clink" style="cursor:default">
         <svg class="i"><use href="#i-pin"/></svg><div><b>Location</b><span>Ulm, Germany</span></div>
@@ -1137,7 +1137,7 @@
       "Ich bin offen für Werkstudentenstellen, Abschlussarbeiten und Einstiegspositionen in Werkstoff-, Oberflächen- und Wärmetechnik. Ich wohne in Ulm.",
     "Email": "E-Mail",
     "CV": "Lebenslauf",
-    "PDF, 4 pages": "PDF, 4 Seiten (Englisch)",
+    "PDF, 2 pages": "PDF, 2 Seiten",
     "Location": "Standort",
     "Ulm, Germany": "Ulm, Deutschland",
     "Back to top ↑": "Nach oben ↑",
@@ -1217,6 +1217,12 @@
     document.documentElement.lang = lang;
     document.title = de ? (DE[titleEn] || titleEn) : titleEn;
     descEl.content = de ? descDe : descEn;
+    // German page offers the German Lebenslauf, English page the English CV
+    document.querySelectorAll("a[data-cv]").forEach(a => {
+      const f = de ? "Umar_Malik_Lebenslauf.pdf" : "Umar_Malik_CV.pdf";
+      a.href = "assets/" + f;
+      a.download = f;
+    });
     langBtn.textContent = de ? "EN" : "DE";
     langBtn.lang = de ? "en" : "de";
     langBtn.setAttribute("aria-label", de ? "Show in English" : "Auf Deutsch anzeigen");
