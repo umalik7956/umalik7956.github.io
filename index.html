@@ -144,6 +144,13 @@
   .btn.primary:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 
   /* Micrograph: a generated grain structure with scale bar and live readout */
+  /* Portrait pinned over the corner of the micrograph, like a photo in a lab notebook */
+  .visual { position: relative; }
+  .visual .micro { width: 80%; margin-left: auto; }
+  .portrait {
+    position: absolute; z-index: 2; left: 0; top: 9%; width: 42%; height: auto; display: block;
+    padding: 8px; background: var(--bg); border: 1px solid var(--fg);
+  }
   .micro { margin: 0; }
   .micro .frame { position: relative; aspect-ratio: 1; border: 1px solid var(--fg); background: var(--bg); }
   .micro .frame::before, .micro .frame::after {
@@ -416,10 +423,13 @@
           <a class="btn" href="#contact">Get in touch</a>
         </div>
       </div>
-      <figure class="micro" aria-hidden="true">
-        <div class="frame"><svg id="grains" viewBox="0 0 600 600"></svg></div>
-        <figcaption><span>Fig. 1 · Grain structure, generated</span><span class="readout" id="readout">Hover to inspect a grain</span></figcaption>
-      </figure>
+      <div class="visual">
+        <img class="portrait" src="assets/img/umar-malik.jpg" width="320" height="400" alt="Portrait of Umar Malik">
+        <figure class="micro" aria-hidden="true">
+          <div class="frame"><svg id="grains" viewBox="0 0 600 600"></svg></div>
+          <figcaption><span>Fig. 1 · Grain structure, generated</span><span class="readout" id="readout">Hover to inspect a grain</span></figcaption>
+        </figure>
+      </div>
     </div>
 
     <div class="facts">
@@ -960,6 +970,7 @@
     "data hold up": "Daten belastbar sind",
     "Fig. 1 · Grain structure, generated": "Abb. 1 · Kornstruktur, generiert",
     "Hover to inspect a grain": "Zeiger auf ein Korn bewegen",
+    "Portrait of Umar Malik": "Porträt von Umar Malik",
     "Nov 2026 – present": "11/2026 – heute",
     "Intern, Product Management & Process Technology": "Praktikant, Produktmanagement & Prozesstechnik",
     "I'm open to working student roles, thesis projects and graduate positions in materials, surface and thermal engineering, anywhere in Germany.":
