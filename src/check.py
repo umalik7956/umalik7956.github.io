@@ -16,8 +16,6 @@ SAME = {
     "Introduction to Generative AI", "Applying Artificial Intelligence",
     "GoLeanSixSigma · 2026", "Google Skills · 2026", "IBM SkillsBuild · 2026",
 }
-# Used by the scripts, so not visible in the page source
-FROM_SCRIPTS = {"Close menu"}
 # HTML elements without a closing tag
 VOID = {"meta", "link", "img", "br", "input", "hr"}
 
@@ -40,6 +38,9 @@ class Page(HTMLParser):
         for key in ("aria-label", "alt"):
             if a.get(key) and a.get("id") != "lang":
                 self.texts.add(a[key])
+        if tag == "meta" and (a.get("name") == "description" or a.get("property") in
+                              ("og:title", "og:description", "og:image:alt")):
+            self.texts.add(a["content"])
         if tag == "iframe" and a.get("title"):
             self.texts.add(a["title"])
 
@@ -63,15 +64,15 @@ class Page(HTMLParser):
             self.texts.add(text)
 
 
-def check(html, root: Path):
-    """Return a list of problems; an empty list means the page is fine."""
+def check(html, folder: Path):
+    """Problems on the English page, which lives in folder; an empty list means it is fine."""
     page = Page()
     page.feed(html)
     problems = []
     for text in sorted(page.texts - german.TEXT.keys() - SAME):
         if re.search(r"[A-Za-z]{2}", text):
             problems.append(f"No German text for: {text!r}")
-    for text in sorted(german.TEXT.keys() - page.texts - FROM_SCRIPTS):
+    for text in sorted(german.TEXT.keys() - page.texts):
         problems.append(f"German text no longer used: {text!r}")
     for text in sorted(german.TAGS.keys() - page.tags):
         problems.append(f"German tag no longer used: {text!r}")
@@ -80,7 +81,7 @@ def check(html, root: Path):
             if link[1:] not in page.ids:
                 problems.append(f"Link to a missing section: {link}")
         elif not re.match(r"https?:|mailto:", link):
-            if not (root / link.split("#")[0].split("?")[0]).exists():
+            if not (folder / link.split("#")[0].split("?")[0]).exists():
                 problems.append(f"Missing file: {link}")
     for dup in sorted({i for i in page.ids if page.ids.count(i) > 1}):
         problems.append(f"Duplicate id: {dup}")

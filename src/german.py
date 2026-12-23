@@ -4,8 +4,6 @@ If you change an English sentence in content.py or the template, change its key
 here too. build.py lists any text that has no German version.
 """
 
-DESCRIPTION = "Umar Malik, Werkstoffingenieur und M.Sc.-Student in Ulm: Laborcharakterisierung von Beschichtungen, Polymeren und Metallen, Simulation und Datenanalyse."
-
 TEXT = {
     # navigation and hero
     "Skip to content": "Zum Inhalt springen",
@@ -18,12 +16,11 @@ TEXT = {
     "Contact": "Kontakt",
     "Switch between light and dark mode": "Zwischen hellem und dunklem Modus wechseln",
     "Open menu": "Menü öffnen",
-    "Close menu": "Menü schließen",
     "Materials engineer · M.Sc. · Ulm, Germany": "Werkstoffingenieur · M.Sc. · Ulm, Deutschland",
     "I test materials in the lab, model them in simulation and make the": "Ich prüfe Werkstoffe im Labor, modelliere sie in der Simulation und sorge dafür, dass die",
     "data hold up": "Daten belastbar sind",
     "Fig. 1 · Grain structure, generated": "Abb. 1 · Kornstruktur, generiert",
-    "Hover to inspect a grain": "Zeiger auf ein Korn bewegen",
+    "Touch a grain to measure it": "Korn berühren, um es zu messen",
     "Portrait of Umar Malik": "Porträt von Umar Malik",
     "Nov 2026 – present": "11/2026 – heute",
     "Intern, Product Management & Process Technology": "Praktikant, Produktmanagement & Prozesstechnik",
@@ -41,13 +38,12 @@ TEXT = {
     "roles in Germany & Pakistan": "Stationen in Deutschland & Pakistan",
     "languages: EN · DE · UR": "Sprachen: EN · DE · UR",
 
-    # now
+    # experience
     "Validating corrosion-safe operating limits of tube materials (copper, copper-nickel alloys, stainless steel, titanium) in different media, and structuring conflicting material data from several sources.":
       "Validierung korrosionssicherer Einsatzgrenzen von Rohrwerkstoffen (Kupfer, Kupfer-Nickel-Legierungen, Edelstahl, Titan) in verschiedenen Medien und Strukturierung widersprüchlicher Werkstoffdaten aus mehreren Quellen.",
     "Evaluating Wieland's own design software ThermalX and working with HTRI on heat transfer in tubes and heat exchangers.":
       "Bewertung der Wieland-eigenen Auslegungssoftware ThermalX und Arbeit mit HTRI zur Wärmeübertragung in Rohren und Wärmeübertragern.",
 
-    # experience
     "Where I've worked": "Berufserfahrung",
     "From construction sites in Karachi to series production and thermal engineering in Germany.": "Von Baustellen in Karachi bis zur Serienfertigung und Wärmetechnik in Deutschland.",
     "Jul 2025 – Dec 2025": "07/2025 – 12/2025",
@@ -177,7 +173,7 @@ TEXT = {
       "Reporting mit Live-Formeln zu Durchlaufzeit, Ablehnungsquote nach Rechtsraum und Engpassursache, direkt aus den Falldaten.",
 
     # skills
-    "Toolkit": "Werkzeugkasten",
+    "Toolkit": "Methoden und Werkzeuge",
     "At home in the lab, at the computer and on site.": "Zu Hause im Labor, am Rechner und auf der Baustelle.",
     "Materials testing": "Werkstoffprüfung",
     "Electrochemistry & surfaces": "Elektrochemie & Oberflächen",
@@ -224,7 +220,6 @@ TEXT = {
       "Leitung von Bewohnerversammlungen in einer internationalen Gemeinschaft, Organisation von Workshops und Integrationsveranstaltungen sowie formelle Übergabe an die Nachfolge.",
 
     # contact and footer
-    "Let's work together.": "Lassen Sie uns zusammenarbeiten.",
     "CV": "Lebenslauf",
     "PDF, 2 pages": "PDF, 2 Seiten",
     "Location": "Standort",
@@ -233,6 +228,11 @@ TEXT = {
 
     # document
     "Umar Malik – Materials Engineer": "Umar Malik – Werkstoffingenieur",
+    "Umar Malik, materials engineer and M.Sc. student in Ulm: lab characterisation of coatings, polymers and metals, simulation and data analysis.":
+      "Umar Malik, Werkstoffingenieur und M.Sc.-Student in Ulm: Laborcharakterisierung von Beschichtungen, Polymeren und Metallen, Simulation und Datenanalyse.",
+    "Materials engineer and M.Sc. student. Lab characterisation, simulation and data.": "Werkstoffingenieur und M.Sc.-Student. Laborcharakterisierung, Simulation und Daten.",
+    "Umar Malik, materials engineer. I test materials in the lab, model them in simulation and make the data hold up.":
+      "Umar Malik, Werkstoffingenieur. Ich prüfe Werkstoffe im Labor, modelliere sie in der Simulation und sorge dafür, dass die Daten belastbar sind.",
 }
 
 # Skill and project tags: only these are translated; tool names and standards stay as written

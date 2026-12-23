@@ -1,12 +1,20 @@
-  // Theme toggle (remembers the choice)
+  // Theme toggle (remembers the choice; the saved one is applied in <head>)
   const root = document.documentElement;
-  const saved = localStorage.getItem("theme");
-  if (saved) root.dataset.theme = saved;
+  const german = root.lang === "de";
+  const isDark = () => root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  // Browser toolbar on phones follows the theme that is showing
+  function tintToolbar() {
+    document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.content = isDark() ? "#111215" : "#f4f1ea"; });
+  }
+  if (root.dataset.theme) tintToolbar();
   document.getElementById("theme").addEventListener("click", () => {
-    const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-    root.dataset.theme = dark ? "light" : "dark";
-    localStorage.setItem("theme", root.dataset.theme);
+    root.dataset.theme = isDark() ? "light" : "dark";
+    try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+    tintToolbar();
   });
+
+  // Switching language keeps the reader in the same section
+  document.getElementById("lang").addEventListener("click", e => { e.currentTarget.hash = here ? "#" + here : ""; });
 
   // Fig. 1: a generated grain structure, drawn like an etched metallographic section.
   // It is a Voronoi tessellation of jittered seed points: each grain is the set of points
@@ -59,8 +67,8 @@
     requestAnimationFrame(() => svg.classList.add("ready"));
 
     const readout = document.getElementById("readout");
-    const idle = "Hover to inspect a grain";
-    const fmt = n => n.toLocaleString(typeof lang !== "undefined" && lang === "de" ? "de-DE" : "en-GB", { maximumFractionDigits: 0 });
+    const idle = readout.textContent;
+    const fmt = n => n.toLocaleString(german ? "de-DE" : "en-GB", { maximumFractionDigits: 0 });
     let last = null;
     function show(i) {
       if (polys[i] === last) return;
@@ -69,22 +77,24 @@
       last.classList.add("hot");
       const a = area(cells[i]) * UM * UM;                    // µm²
       const d = 2 * Math.sqrt(a / Math.PI);                  // equivalent circle diameter, µm
-      const de = typeof lang !== "undefined" && lang === "de";
-      readout.textContent = (de ? "Korn " : "Grain ") + (i + 1) + " · A = " + fmt(a) + " µm² · d = " + fmt(d) + " µm";
+      readout.textContent = (german ? "Korn " : "Grain ") + (i + 1) + " · A = " + fmt(a) + " µm² · d = " + fmt(d) + " µm";
     }
     function clear() {
       if (last) last.classList.remove("hot");
       last = null;
-      readout.textContent = typeof L === "function" ? L(idle) : idle;
+      readout.textContent = idle;
     }
-    svg.addEventListener("pointermove", e => {
+    function measure(e) {
       const r = svg.getBoundingClientRect();
       const x = (e.clientX - r.left) / r.width * S, y = (e.clientY - r.top) / r.height * S;
       let best = 0, bd = Infinity;
       pts.forEach((p, i) => { const dd = (p[0] - x) ** 2 + (p[1] - y) ** 2; if (dd < bd) { bd = dd; best = i; } });
       show(best);
-    });
-    svg.addEventListener("pointerleave", clear);
+    }
+    svg.addEventListener("pointermove", measure);
+    svg.addEventListener("pointerdown", measure);
+    // After a tap the reading stays; a mouse clears it by leaving
+    svg.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") clear(); });
   })();
 
   // Mobile menu
@@ -93,7 +103,7 @@
   function setMenu(open) {
     mnav.hidden = !open;
     menuBtn.setAttribute("aria-expanded", open);
-    menuBtn.setAttribute("aria-label", L(open ? "Close menu" : "Open menu"));
+    menuBtn.setAttribute("aria-label", german ? (open ? "Menü schließen" : "Menü öffnen") : (open ? "Close menu" : "Open menu"));
   }
   menuBtn.addEventListener("click", () => setMenu(mnav.hidden));
   mnav.addEventListener("click", e => {
@@ -142,5 +152,14 @@
 
   document.getElementById("year").textContent = new Date().getFullYear();
 
-  // Keep the project count in the hero in step with the cards
-  document.getElementById("proj-count").textContent = projects.length;
+  // Mark the section being read in the navigation
+  let here = "";
+  const navLinks = document.querySelectorAll('.nav-links a[href^="#"]');
+  function markSection() {
+    const line = innerHeight * .35;
+    here = "";
+    document.querySelectorAll("main > section").forEach(s => { if (s.getBoundingClientRect().top <= line) here = s.id; });
+    navLinks.forEach(a => a.hash === "#" + here ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
+  }
+  addEventListener("scroll", markSection, { passive: true });
+  markSection();

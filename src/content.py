@@ -220,37 +220,31 @@ PROJECTS = [
 SKILLS = [
     {
         "title": "Materials testing",
-        "icon": "flask",
         "tags": ["FTIR · Raman · XPS", "SEM / EDX", "Metallography", "DSC", "Tensile & bending", "Hardness", "CIE Lab", "Coating adhesion"],
         "more": "Optical microscopy, thermal analysis, surface roughness, contact angle, rheometer and viscometer (basic), cross-cut adhesion (ISO 2409), peel and bond strength, wash, abrasion and ageing tests, friction and wear, elastomer testing, concrete testing (DIN EN 12390).",
     },
     {
         "title": "Electrochemistry & surfaces",
-        "icon": "bolt",
         "tags": ["Potentiostat", "CV · EIS", "Polarisation curves", "Electrodeposition", "Corrosion testing", "Thin films"],
         "more": "Three-electrode and corrosion cells, CVD, sputtering, evaporation, spin coating, wet and dry etching, photolithography and aluminium pretreatment (lab practicals), ball and planetary milling, humidity conditioning, gravimetric water uptake. Plus lab measurement: test rigs, sensors, thermocouples, calibration, Gage R&R, oscilloscope, battery cell cycling, Vector CANoe/CANalyzer, HV training.",
     },
     {
         "title": "Simulation & CAD",
-        "icon": "cube",
         "tags": ["ANSYS", "COMSOL", "OpenFOAM", "SolidWorks", "HTRI", "AutoCAD", "Revit"],
         "more": "ANSYS Static Structural, Explicit Dynamics, Fluent and CFX; conjugate heat transfer; Simulink and 1D system modelling; LTspice; EPA SWMM5; topology optimisation; Tekla Structures, STAAD.Pro, ETABS, SAP2000, BIM and IFC; Creo and Siemens NX (coursework).",
     },
     {
         "title": "Programming, data & AI",
-        "icon": "code",
         "tags": ["Python", "pandas · NumPy", "scikit-learn", "MATLAB", "SQL", "Excel VBA", "LLM pipelines"],
         "more": "Matplotlib, TensorFlow, instrument control, GNU Octave, Power Query, Git, C# (coursework), statistics and DoE (Minitab), time-series forecasting, computer vision fine-tuning, speech-to-text, NLP, FFT signal processing, physical models fitted to measured data.",
     },
     {
         "title": "Sustainability & LCA",
-        "icon": "leaf",
         "tags": ["ISO 14040/44", "openLCA", "GaBi", "ecoinvent", "CO₂e · Scope 3", "Eco design"],
         "more": "Life cycle costing, environmental data collection from suppliers and sites, bills of materials, R-strategies and disassembly assessment, multi-criteria analysis. Self-study: GHG Protocol, CSRD, ESRS, SBTi.",
     },
     {
         "title": "Quality & operations",
-        "icon": "clip",
         "tags": ["SOPs", "Incoming inspection", "FMEA", "Fault tree analysis", "RACI", "MS Project", "Power BI"],
         "more": "Concession requests, gap analysis against a standard, audit support, requirements writing, process maps, critical path and earned value, bills of quantities, tender documents, workshop moderation, Microsoft 365, SharePoint, Power Apps, Power Automate, Notion, Salesforce, Adobe (basic).",
     },

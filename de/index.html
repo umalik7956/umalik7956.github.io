@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Umar Malik – Werkstoffingenieur</title>
+<meta name="description" content="Umar Malik, Werkstoffingenieur und M.Sc.-Student in Ulm: Laborcharakterisierung von Beschichtungen, Polymeren und Metallen, Simulation und Datenanalyse.">
+<link rel="canonical" href="https://umalik7956.github.io/de/">
+<link rel="alternate" hreflang="en" href="https://umalik7956.github.io/">
+<link rel="alternate" hreflang="de" href="https://umalik7956.github.io/de/">
+<link rel="alternate" hreflang="x-default" href="https://umalik7956.github.io/">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/newsreader-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/plex-sans.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111215" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta property="og:url" content="https://umalik7956.github.io/de/">
+<meta property="og:title" content="Umar Malik – Werkstoffingenieur">
+<meta property="og:description" content="Werkstoffingenieur und M.Sc.-Student. Laborcharakterisierung, Simulation und Daten.">
+<meta property="og:image" content="https://umalik7956.github.io/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Umar Malik, Werkstoffingenieur. Ich prüfe Werkstoffe im Labor, modelliere sie in der Simulation und sorge dafür, dass die Daten belastbar sind.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Umar Malik", "jobTitle": "Materials Engineer", "url": "https://umalik7956.github.io/", "image": "https://umalik7956.github.io/assets/img/umar-malik.jpg", "address": {"@type": "PostalAddress", "addressLocality": "Ulm", "addressCountry": "DE"}, "alumniOf": {"@type": "CollegeOrUniversity", "name": "Indus University, Karachi"}, "affiliation": {"@type": "CollegeOrUniversity", "name": "Technische Hochschule Georg Agricola, Bochum"}, "knowsAbout": ["Materials testing", "Electrochemistry & surfaces", "Simulation & CAD", "Programming, data & AI", "Sustainability & LCA", "Quality & operations"], "sameAs": ["https://www.linkedin.com/in/umar-malik-5676221b0", "https://github.com/umalik7956"]}</script>
+<script>
+  // Before the first paint, so a saved dark theme never flashes light
+  document.documentElement.classList.add("js");
+  try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<style>
+  /* ---------- Type: self-hosted, no third-party requests ---------- */
+  @font-face { font-family: "Newsreader"; src: url(../assets/fonts/newsreader.woff2) format("woff2"); font-weight: 300 700; font-style: normal; font-display: swap; }
+  @font-face { font-family: "Newsreader"; src: url(../assets/fonts/newsreader-italic.woff2) format("woff2"); font-weight: 300 700; font-style: italic; font-display: swap; }
+  @font-face { font-family: "IBM Plex Sans"; src: url(../assets/fonts/plex-sans.woff2) format("woff2"); font-weight: 100 700; font-style: normal; font-display: swap; }
+  @font-face { font-family: "IBM Plex Mono"; src: url(../assets/fonts/plex-mono-400.woff2) format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+  @font-face { font-family: "IBM Plex Mono"; src: url(../assets/fonts/plex-mono-500.woff2) format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+
+  /* ---------- Paper and ink ---------- */
+  :root {
+    --bg: #f4f1ea;            /* notebook paper */
+    --paper-2: #ece8de;
+    --fg: #17181c;            /* ink */
+    --muted: #5d5d61;
+    --faint: #6c6962;        /* 4.8:1 on paper */
+    --rule: #d6d0c3;
+    --grid: rgb(23 24 28 / .045);
+    --accent: #2a3f9e;        /* ballpoint blue, 7.6:1 on paper */
+    --accent-soft: rgb(42 63 158 / .09);
+    --on-accent: #f4f1ea;
+    --serif: "Newsreader", "Iowan Old Style", Charter, Georgia, serif;
+    --sans: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+    --ease: cubic-bezier(.2,.7,.2,1);
+  }
+  :root[data-theme="dark"] {
+    --bg: #111215; --paper-2: #18191d; --fg: #ece8df; --muted: #a6a29a; --faint: #8c8982;
+    --rule: #2c2d31; --grid: rgb(236 232 223 / .035);
+    --accent: #9fb1ff; --accent-soft: rgb(159 177 255 / .1); --on-accent: #111215;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #111215; --paper-2: #18191d; --fg: #ece8df; --muted: #a6a29a; --faint: #8c8982;
+      --rule: #2c2d31; --grid: rgb(236 232 223 / .035);
+      --accent: #9fb1ff; --accent-soft: rgb(159 177 255 / .1); --on-accent: #111215;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+  body {
+    margin: 0; font-family: var(--sans); font-size: 16.5px; line-height: 1.62;
+    background: var(--bg); color: var(--fg); -webkit-font-smoothing: antialiased;
+    font-feature-settings: "kern", "liga";
+  }
+  ::selection { background: var(--accent); color: var(--on-accent); }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 32px; }
+  .skip { position: absolute; left: -9999px; }
+  .skip:focus { left: 16px; top: 12px; z-index: 99; background: var(--bg); padding: 8px 12px; border: 1px solid var(--fg); }
+  svg.i { width: 17px; height: 17px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .mono, .kicker, .when, .cat { font-family: var(--mono); }
+
+  /* ---------- Nav ---------- */
+  nav {
+    position: sticky; top: 0; z-index: 20;
+    background: color-mix(in srgb, var(--bg) 86%, transparent);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--rule);
+  }
+  nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 62px; }
+  .brand { font-family: var(--serif); font-size: 1.28rem; font-weight: 500; letter-spacing: -.01em; text-decoration: none; display: flex; align-items: baseline; gap: 10px; }
+  .nav-links { display: flex; gap: 2px; align-items: center; }
+  .nav-links a {
+    text-decoration: none; color: var(--muted); font-size: .9rem; padding: 8px 12px;
+    transition: color .2s var(--ease);
+  }
+  .nav-links a:hover { color: var(--fg); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
+  .icon-btn {
+    width: 36px; height: 36px; display: grid; place-items: center; cursor: pointer;
+    background: transparent; color: var(--fg); border: 1px solid var(--rule); border-radius: 2px;
+    transition: border-color .2s var(--ease); margin-left: 8px;
+  }
+  .icon-btn:hover { border-color: var(--fg); }
+  .lang-btn { font: 500 .72rem/1 var(--mono); letter-spacing: .06em; }
+  .nav-links a.lang-btn { padding: 0; color: var(--fg); font-size: .72rem; }
+  .nav-links a.lang-btn:hover { text-decoration: none; }
+  .nav-links a[aria-current] { color: var(--fg); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; text-decoration-color: var(--accent); }
+  .menu-btn { display: none; }
+  .mnav { border-top: 1px solid var(--rule); }
+  nav .mnav .wrap { display: grid; grid-template-columns: 1fr; justify-content: normal; align-items: stretch; height: auto; padding-top: 4px; padding-bottom: 12px; }
+  .mnav a { text-decoration: none; font-family: var(--serif); font-size: 1.35rem; padding: 10px 0; border-bottom: 1px solid var(--rule); }
+  .mnav a:last-child { border-bottom: 0; }
+  .mnav a:hover { color: var(--accent); }
+  .moon { display: none; }
+  :root[data-theme="dark"] .sun { display: none; }
+  :root[data-theme="dark"] .moon { display: block; }
+
+  /* ---------- Hero ---------- */
+  .hero { padding: 72px 0 0; position: relative; }
+  .hero::before {
+    /* graph paper, fading out */
+    content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 24px 24px; background-position: -1px -1px;
+    -webkit-mask-image: linear-gradient(#000 40%, transparent 92%); mask-image: linear-gradient(#000 40%, transparent 92%);
+  }
+  .hero .wrap { position: relative; z-index: 1; }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 72px; align-items: center; }
+  .overline { font-family: var(--mono); font-size: .76rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0; }
+  h1 {
+    font-family: var(--serif); font-weight: 400; font-size: clamp(3.2rem, 8.4vw, 6.6rem);
+    line-height: .95; letter-spacing: -.035em; margin: 22px 0 26px;
+    font-variation-settings: "opsz" 72;
+  }
+  .tagline {
+    font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(1.35rem, 2.6vw, 1.85rem);
+    line-height: 1.28; letter-spacing: -.01em; margin: 0 0 22px; max-width: 30ch; color: var(--fg);
+  }
+  .tagline em { font-style: normal; color: var(--accent); }
+  .lead { font-size: 1.02rem; color: var(--muted); max-width: 56ch; margin: 0 0 34px; }
+  .cta { display: flex; flex-wrap: wrap; gap: 10px 26px; align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 2px;
+    font-weight: 500; font-size: .95rem; text-decoration: none; cursor: pointer; color: var(--fg);
+    border-bottom: 1px solid var(--fg); transition: color .2s var(--ease), border-color .2s var(--ease);
+  }
+  .btn:hover { color: var(--accent); border-color: var(--accent); }
+  .btn.primary {
+    background: var(--fg); color: var(--bg); border: 1px solid var(--fg); padding: 0 22px; border-radius: 2px;
+    transition: background .2s var(--ease), border-color .2s var(--ease);
+  }
+  .btn.primary:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+
+  /* Micrograph: a generated grain structure with scale bar and live readout */
+  /* Portrait pinned over the corner of the micrograph, like a photo in a lab notebook */
+  .visual { position: relative; }
+  .visual .micro { width: 80%; margin-left: auto; }
+  .portrait {
+    position: absolute; z-index: 2; left: 0; top: 9%; width: 42%; height: auto; display: block;
+    padding: 8px; background: var(--bg); border: 1px solid var(--fg);
+  }
+  .micro { margin: 0; }
+  .micro .frame { position: relative; aspect-ratio: 1; border: 1px solid var(--fg); background: var(--bg); }
+  .micro .frame::before, .micro .frame::after {
+    content: ""; position: absolute; width: 14px; height: 14px; border: 1px solid var(--fg); pointer-events: none;
+  }
+  .micro .frame::before { top: -8px; left: -8px; border-right: 0; border-bottom: 0; }
+  .micro .frame::after { bottom: -8px; right: -8px; border-left: 0; border-top: 0; }
+  .micro svg { width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.2s var(--ease); }
+  .micro svg.ready { opacity: 1; }
+  .micro polygon { stroke: var(--fg); stroke-opacity: .55; stroke-width: 1.1; stroke-linejoin: round; fill: var(--fg); transition: fill .12s, fill-opacity .12s; }
+  .micro polygon.hot { fill: var(--accent); fill-opacity: .45 !important; }
+  .micro .bar rect { fill: var(--bg); }
+  .micro .bar line { stroke: var(--fg); stroke-width: 3; }
+  .micro .bar text { font: 500 15px var(--mono); fill: var(--fg); }
+  .micro figcaption { display: grid; gap: 4px; margin-top: 16px; font-family: var(--mono); font-size: .72rem; letter-spacing: .02em; color: var(--muted); }
+  .micro .readout { color: var(--accent); min-height: 1.6em; }
+
+  .facts {
+    display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 80px;
+    border-top: 1px solid var(--fg);
+  }
+  .fact { padding: 20px 24px 26px 0; }
+  .fact + .fact { padding-left: 24px; border-left: 1px solid var(--rule); }
+  .fact b { display: block; font-family: var(--serif); font-weight: 400; font-size: 2.9rem; letter-spacing: -.03em; line-height: 1; margin-bottom: 10px; }
+  .fact span { font-family: var(--mono); font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+
+  /* ---------- Sections ---------- */
+  section { padding: 112px 0 0; }
+  main > section:last-of-type { padding-bottom: 112px; }
+  .sec-head {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: end;
+    border-top: 1px solid var(--fg); padding-top: 16px; margin-bottom: 56px;
+  }
+  .kicker { display: flex; gap: 14px; font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .kicker .no { color: var(--accent); }
+  h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(2.3rem, 4.6vw, 3.6rem); letter-spacing: -.03em; line-height: 1; margin: 26px 0 0; }
+  .sec-head p { margin: 0; color: var(--muted); max-width: 46ch; justify-self: end; text-align: right; }
+  h3 { font-family: var(--serif); font-weight: 500; letter-spacing: -.01em; }
+
+  /* ---------- Experience ---------- */
+  .timeline { list-style: none; margin: 0; padding: 0; }
+  .job { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 40px; padding: 32px 0; border-top: 1px solid var(--rule); }
+  .job:first-child { border-top: 0; padding-top: 0; }
+  .when { font-size: .8rem; color: var(--muted); padding-top: 6px; letter-spacing: .01em; }
+  .where { display: block; margin-top: 4px; font-family: var(--sans); font-size: .85rem; color: var(--faint); }
+  .job h3 { margin: 0; font-size: 1.5rem; line-height: 1.2; }
+  .job .org { display: block; margin-top: 4px; font-size: .92rem; color: var(--muted); }
+  .job ul { margin: 14px 0 0; padding: 0; list-style: none; max-width: 70ch; }
+  .job li { position: relative; padding-left: 22px; margin-bottom: 8px; color: var(--fg); }
+  .job li::before { content: "–"; position: absolute; left: 0; color: var(--faint); }
+  .metric {
+    font-family: var(--mono); font-size: .8rem; font-weight: 500; color: var(--accent); white-space: nowrap;
+    margin-left: 6px; padding: 1px 0; border-bottom: 1px solid currentColor;
+  }
+
+  /* ---------- Projects ---------- */
+  .filters { display: flex; flex-wrap: wrap; gap: 4px 26px; margin: -24px 0 40px; }
+  .filter {
+    min-height: 40px; padding: 6px 0; cursor: pointer; font: inherit; font-size: .92rem;
+    background: none; color: var(--muted); border: 0; border-bottom: 1px solid transparent;
+    transition: color .2s var(--ease), border-color .2s var(--ease);
+  }
+  .filter .n { font-family: var(--mono); font-size: .7rem; margin-left: 3px; color: var(--faint); }
+  .filter:hover { color: var(--fg); }
+  .filter[aria-pressed="true"] { color: var(--fg); border-bottom-color: var(--fg); }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 56px; }
+  .proj { border-top: 1px solid var(--rule); padding: 30px 0 40px; display: flex; flex-direction: column; gap: 12px; }
+  .proj[hidden] { display: none; }
+  .proj .top { display: flex; justify-content: space-between; gap: 12px; font-family: var(--mono); font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .proj .cat { color: var(--accent); }
+  .proj h3 { margin: 0; font-size: 1.55rem; line-height: 1.18; max-width: 28ch; }
+  .proj p { margin: 0; color: var(--muted); max-width: 62ch; }
+  .highlight { border-left: 2px solid var(--accent); padding: 2px 0 2px 16px; color: var(--fg); max-width: 62ch; }
+  .tags { display: block; margin-top: auto; padding-top: 8px; font-family: var(--mono); font-size: .74rem; line-height: 1.9; color: var(--muted); }
+  .tag { display: inline; }
+  /* the separator belongs to the word before it, so no line ever starts with one */
+  .tag:not(:last-child)::after { content: "\00a0\00a0/ "; color: var(--faint); }
+  .proj .links { display: flex; gap: 22px; flex-wrap: wrap; }
+  .proj .links a { font-size: .92rem; font-weight: 500; text-decoration: none; border-bottom: 1px solid var(--fg); display: inline-flex; gap: 6px; align-items: center; min-height: 32px; }
+  .proj .links a:hover { color: var(--accent); border-color: var(--accent); }
+
+  .feature { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 48px; align-items: start; }
+  .feature .body { display: flex; flex-direction: column; gap: 12px; }
+  .feature h3 { font-size: 2.1rem; max-width: 22ch; }
+  .preview { position: relative; overflow: hidden; background: var(--paper-2); aspect-ratio: 16 / 10; border: 1px solid var(--fg); display: block; }
+  .preview iframe { position: absolute; top: 0; left: 0; width: 1280px; height: 800px; border: 0; transform-origin: 0 0; pointer-events: none; background: #fff; }
+  .live {
+    position: absolute; left: 0; bottom: 0; z-index: 1; display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--mono); font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; padding: 7px 12px;
+    background: var(--fg); color: var(--bg);
+  }
+  .live .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--bg); animation: blink 1.6s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: .2; } }
+  .feature.flip { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
+  .feature.flip .preview { order: 2; }
+  .preview.figure { background: #fff; display: grid; place-items: center; padding: 16px; aspect-ratio: auto; }
+  .preview.figure img { width: 100%; height: auto; display: block; transition: transform .5s var(--ease); }
+  .preview.figure:hover img { transform: scale(1.02); }
+
+  /* ---------- Skills ---------- */
+  .skills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 56px; }
+  .skill { border-top: 1px solid var(--rule); padding: 26px 0 36px; }
+  .skill h3 { margin: 0 0 14px; font-size: 1.4rem; line-height: 1.2; }
+  .skill .tags { margin: 0; padding: 0; font-family: var(--sans); font-size: .98rem; color: var(--fg); line-height: 1.75; }
+  .skill .tag:not(:last-child)::after { content: ", "; color: var(--muted); }
+  .skill details { margin-top: 12px; }
+  .skill summary { cursor: pointer; font-family: var(--mono); font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); min-height: 32px; display: inline-flex; align-items: center; list-style: none; }
+  .skill summary::-webkit-details-marker { display: none; }
+  .skill summary::after { content: "+"; margin-left: 8px; }
+  .skill details[open] summary::after { content: "−"; }
+  .skill details p { color: var(--muted); font-size: .9rem; margin: 6px 0 0; }
+
+  /* ---------- Education / extras ---------- */
+  .edu { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 56px; }
+  .edu-card { border-top: 1px solid var(--rule); padding: 26px 0 36px; }
+  .edu-card .when { padding: 0; }
+  .edu-card h3 { margin: 12px 0 6px; font-size: 1.55rem; line-height: 1.18; }
+  .edu-card .org { color: var(--muted); font-size: .95rem; }
+  .edu-card p { color: var(--muted); margin: 14px 0 0; max-width: 60ch; }
+  .grade { display: inline-block; margin-top: 16px; font-family: var(--mono); font-size: .8rem; color: var(--accent); border-bottom: 1px solid currentColor; }
+  .extras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 56px; margin-top: 8px; }
+  .extra { border-top: 1px solid var(--rule); padding: 26px 0 0; }
+  .extra h3 { margin: 0 0 16px; font-family: var(--mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+  .extra ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .extra li { font-size: 1rem; }
+  .extra li small { display: block; color: var(--muted); font-size: .86rem; }
+  .lvl { font-family: var(--mono); font-size: .72rem; color: var(--accent); margin-left: 8px; letter-spacing: .04em; }
+
+  /* ---------- Contact ---------- */
+  .contact-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 72px; align-items: start; }
+  .contact-grid h2 { font-size: clamp(2.6rem, 6vw, 4.6rem); margin: 0 0 22px; }
+  .contact-grid p { color: var(--muted); font-size: 1.05rem; max-width: 46ch; margin: 0 0 28px; }
+  .mail-big { font-family: var(--serif); font-size: clamp(1.4rem, 2.6vw, 2rem); text-decoration: none; border-bottom: 1px solid var(--fg); transition: color .2s var(--ease), border-color .2s var(--ease); word-break: break-all; }
+  .mail-big:hover { color: var(--accent); border-color: var(--accent); }
+  .clist { display: grid; border-top: 1px solid var(--fg); }
+  .clink {
+    display: flex; align-items: center; gap: 16px; padding: 16px 0; min-height: 64px;
+    border-bottom: 1px solid var(--rule); text-decoration: none; transition: color .2s var(--ease);
+  }
+  .clink svg { color: var(--muted); }
+  .clink b { display: block; font-family: var(--mono); font-size: .7rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .clink span { font-size: 1rem; word-break: break-all; }
+  .clink .arrow { margin-left: auto; transition: transform .2s var(--ease); }
+  a.clink:hover { color: var(--accent); }
+  a.clink:hover .arrow { transform: translate(2px, -2px); color: var(--accent); }
+
+  footer { margin-top: 0; padding: 28px 0 40px; font-family: var(--mono); font-size: .72rem; letter-spacing: .04em; color: var(--muted); }
+  footer .wrap > div { border-top: 1px solid var(--fg); padding-top: 16px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  footer a { text-decoration: none; }
+  footer a:hover { color: var(--fg); }
+
+  /* ---------- Reveal (subtle) ---------- */
+  .js .reveal { opacity: 0; transform: translateY(10px); transition: opacity .6s var(--ease), transform .6s var(--ease); }
+  .js .reveal.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .js .reveal { opacity: 1; transform: none; transition: none; }
+    * { transition: none !important; animation: none !important; }
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 960px) {
+    .wrap { padding: 0 24px; }
+    .hero-grid { grid-template-columns: 1fr; gap: 48px; }
+    .micro { max-width: 440px; }
+    .sec-head { grid-template-columns: 1fr; gap: 14px; }
+    .sec-head p { justify-self: start; text-align: left; }
+    .job { grid-template-columns: 1fr; gap: 6px; }
+    .feature, .feature.flip { grid-template-columns: 1fr; gap: 24px; }
+    .feature.flip .preview { order: 0; }
+    .skills { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .extras, .contact-grid { grid-template-columns: 1fr; gap: 0 48px; }
+    .contact-grid { gap: 48px; }
+    .nav-links a.hide-sm { display: none; }
+    .menu-btn { display: grid; }
+  }
+  @media (min-width: 961px) { .mnav { display: none; } }
+  @media (max-width: 640px) {
+    body { font-size: 16px; }
+    .wrap { padding: 0 20px; }
+    .hero { padding-top: 48px; }
+    section { padding-top: 80px; }
+    main > section:last-of-type { padding-bottom: 80px; }
+    .facts { grid-template-columns: 1fr 1fr; margin-top: 56px; }
+    .fact:nth-child(3) { padding-left: 0; border-left: 0; }
+    .fact:nth-child(n+3) { border-top: 1px solid var(--rule); }
+    .fact b { font-size: 2.3rem; }
+    .grid, .skills, .edu { grid-template-columns: 1fr; }
+    .proj h3, .edu-card h3, .job h3 { font-size: 1.35rem; }
+    .feature h3 { font-size: 1.7rem; }
+    .nav-links a.keep { display: none; }
+    .icon-btn { margin-left: 6px; }
+  }
+  @media print {
+    :root, :root[data-theme], :root:not([data-theme="light"]) {
+      --bg: #fff; --fg: #000; --muted: #444; --faint: #555; --rule: #ccc; --accent: #2a3f9e;
+    }
+    body { font-size: 10.5pt; }
+    nav, .filters, .preview, .cta, .visual, .hero::before, .skill summary, footer { display: none !important; }
+    .js .reveal { opacity: 1; transform: none; }
+    .hero { padding-top: 0; }
+    .hero-grid, .feature, .feature.flip { display: block; }
+    h1 { font-size: 44pt; }
+    .facts { margin-top: 24px; }
+    section { padding: 28px 0 0; }
+    main > section:last-of-type { padding-bottom: 0; }
+    .sec-head { margin-bottom: 20px; break-after: avoid; }
+    .job { padding: 14px 0; }
+    .proj { padding: 14px 0 18px; }
+    .job, .proj, .skill, .edu-card, .extra { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt springen</a>
+
+<!-- SVG icon sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+  <symbol id="i-in" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7"/></symbol>
+  <symbol id="i-gh" viewBox="0 0 24 24"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></symbol>
+</svg>
+
+<nav aria-label="Hauptnavigation">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Umar Malik, zurück nach oben">Umar Malik</a>
+    <div class="nav-links">
+      <a href="#experience" class="hide-sm">Erfahrung</a>
+      <a href="#projects" class="hide-sm">Projekte</a>
+      <a href="#skills" class="hide-sm">Kenntnisse</a>
+      <a href="#education" class="hide-sm">Ausbildung</a>
+      <a href="#contact" class="keep">Kontakt</a>
+      <a class="icon-btn lang-btn" id="lang" href="../" lang="en" hreflang="en" aria-label="Show in English">EN</a>
+      <button class="icon-btn" id="theme" type="button" aria-label="Zwischen hellem und dunklem Modus wechseln">
+        <svg class="i sun"><use href="#i-sun"/></svg><svg class="i moon"><use href="#i-moon"/></svg>
+      </button>
+      <button class="icon-btn menu-btn" id="menu" type="button" aria-label="Menü öffnen" aria-expanded="false" aria-controls="mnav">
+        <svg class="i"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="mnav" id="mnav" hidden>
+    <div class="wrap">
+      <a href="#experience">Erfahrung</a>
+      <a href="#projects">Projekte</a>
+      <a href="#skills">Kenntnisse</a>
+      <a href="#education">Ausbildung</a>
+      <a href="#contact">Kontakt</a>
+    </div>
+  </div>
+</nav>
+
+<main id="main">
+<!-- ============ HERO ============ -->
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <p class="overline">Werkstoffingenieur · M.Sc. · Ulm, Deutschland</p>
+        <h1>Umar Malik</h1>
+        <p class="tagline">Ich prüfe Werkstoffe im Labor, modelliere sie in der Simulation und sorge dafür, dass die <em>Daten belastbar sind</em>.</p>
+        <p class="lead">
+          M.Sc.-Student der Werkstofftechnik mit Hintergrund im Bauingenieurwesen. Ich verbinde die Laborcharakterisierung von Beschichtungen, Polymeren und Metallen mit Simulation, Datenanalyse und angewandter KI und gleiche jedes Ergebnis mit seiner Quelle ab.
+        </p>
+        <div class="cta">
+          <a class="btn primary" href="#projects">Projekte ansehen</a>
+          <a class="btn" href="../assets/Umar_Malik_Lebenslauf.pdf" download="Umar_Malik_Lebenslauf.pdf"><svg class="i"><use href="#i-down"/></svg>Lebenslauf herunterladen</a>
+          <a class="btn" href="#contact">Kontakt aufnehmen</a>
+        </div>
+      </div>
+      <div class="visual">
+        <img class="portrait" src="../assets/img/umar-malik.jpg" width="320" height="400" alt="Porträt von Umar Malik">
+        <figure class="micro" aria-hidden="true">
+          <div class="frame"><svg id="grains" viewBox="0 0 600 600"></svg></div>
+          <figcaption><span>Abb. 1 · Kornstruktur, generiert</span><span class="readout" id="readout">Korn berühren, um es zu messen</span></figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="facts">
+      <div class="fact"><b>1,3</b><span>B.Sc.-Abschlussnote (GPA 3,7/4,0)</span></div>
+      <div class="fact"><b id="proj-count">15</b><span>technische Projekte</span></div>
+      <div class="fact"><b>5</b><span>Stationen in Deutschland &amp; Pakistan</span></div>
+      <div class="fact"><b>3</b><span>Sprachen: EN · DE · UR</span></div>
+    </div>
+  </div>
+</header>
+
+
+<!-- ============ EXPERIENCE ============ -->
+<section id="experience" aria-labelledby="exp-h">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div><span class="kicker"><span class="no">01</span>Erfahrung</span><h2 id="exp-h">Berufserfahrung</h2></div>
+      <p>Von Baustellen in Karachi bis zur Serienfertigung und Wärmetechnik in Deutschland.</p>
+    </div>
+    <ol class="timeline">
+      <li class="job reveal">
+        <div class="when">11/2026 – heute<span class="where">Ulm, Deutschland</span></div>
+        <div>
+          <h3>Praktikant, Produktmanagement &amp; Prozesstechnik</h3><span class="org">Wieland-Werke AG</span>
+          <ul>
+            <li>Validierung korrosionssicherer Einsatzgrenzen von Rohrwerkstoffen (Kupfer, Kupfer-Nickel-Legierungen, Edelstahl, Titan) in verschiedenen Medien und Strukturierung widersprüchlicher Werkstoffdaten aus mehreren Quellen.</li>
+            <li>Bewertung der Wieland-eigenen Auslegungssoftware ThermalX und Arbeit mit HTRI zur Wärmeübertragung in Rohren und Wärmeübertragern.</li>
+          </ul>
+        </div>
+      </li>
+      <li class="job reveal">
+        <div class="when">07/2025 – 12/2025<span class="where">Lünen, Deutschland</span></div>
+        <div>
+          <h3>Produktionsmitarbeiter</h3><span class="org">TAROX AG</span>
+          <ul>
+            <li>Montage und Konfiguration von Mainboards, CPUs, RAM und SSDs zu Systemen nach Arbeitsanweisung, im Wechselschichtbetrieb in internationalen Teams.</li>
+            <li>Funktionsprüfungen und Qualitätskontrollen in der Serienfertigung; Dokumentation fehlerhafter Einheiten für Nacharbeit, Reparatur oder Rücksendung.</li>
+            <li>Standardisierung der Prüfdokumentation, sodass jedes Ergebnis auf seine Einheit rückverfolgbar blieb <span class="metric">−15 % Dokumentationsfehler</span></li>
+          </ul>
+        </div>
+      </li>
+      <li class="job reveal">
+        <div class="when">10/2022 – 05/2023<span class="where">Karachi, Pakistan</span></div>
+        <div>
+          <h3>Baustellenleiter (Operations Manager)</h3><span class="org">N. Hussain Engineering &amp; EMP Company</span>
+          <ul>
+            <li>Koordination von Lieferanten, Technikern und Gewerken auf mehreren Baustellen, inklusive Terminplanung und täglichem Einkauf.</li>
+            <li>Wareneingangsprüfung gegen Spezifikationen und Erstellung von Sonderfreigabeanträgen für abweichende Lieferungen.</li>
+            <li>Vergleich von Materialalternativen nach Ressourcen- und Umweltwirkung sowie Kosten als Grundlage für Spezifikationsentscheidungen.</li>
+            <li>Einführung erweiterter Sicherheitsprotokolle auf mehreren Baustellen <span class="metric">−18 % Sicherheitsvorfälle</span></li>
+          </ul>
+        </div>
+      </li>
+      <li class="job reveal">
+        <div class="when">06/2021 – 08/2023<span class="where">Karachi, Pakistan · Teilzeit</span></div>
+        <div>
+          <h3>Operations &amp; Marketing Manager</h3><span class="org">The Family Communication</span>
+          <ul>
+            <li>Leitung des Operations-Teams und der Lieferantenkoordination, Durchführung von Marketingkampagnen von der Planung bis zur Auswertung sowie Test interner Tools nach schriftlichen Testprotokollen.</li>
+          </ul>
+        </div>
+      </li>
+      <li class="job reveal">
+        <div class="when">09/2021 – 10/2022<span class="where">Karachi, Pakistan</span></div>
+        <div>
+          <h3>Praktikant, Hochbau</h3><span class="org">N. Hussain Engineering &amp; EMP Company</span>
+          <ul>
+            <li>Pflichtpraktikum des B.Sc. an einem mehrgeschossigen Gebäude: Schalungsausführung, Layoutplanung sowie Baufortschritts- und Bestandsdokumentation.</li>
+          </ul>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ PROJECTS ============ -->
+<section id="projects" aria-labelledby="proj-h">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div><span class="kicker"><span class="no">02</span>Projekte</span><h2 id="proj-h">Ausgewählte Arbeiten</h2></div>
+      <p>Hochschulprojekte, eigene Entwicklungen und angewandte Fallstudien. Nach Bereich filtern.</p>
+    </div>
+
+    <div class="filters" role="group" aria-label="Projekte filtern">
+      <button class="filter" type="button" data-f="all" aria-pressed="true">Alle <span class="n">15</span></button>
+      <button class="filter" type="button" data-f="lab" aria-pressed="false">Labor &amp; Werkstoffe <span class="n">6</span></button>
+      <button class="filter" type="button" data-f="sim" aria-pressed="false">Simulation &amp; Konstruktion <span class="n">4</span></button>
+      <button class="filter" type="button" data-f="data" aria-pressed="false">Daten &amp; Software <span class="n">6</span></button>
+      <button class="filter" type="button" data-f="pm" aria-pressed="false">Prozesse &amp; Projekte <span class="n">3</span></button>
+      <button class="filter" type="button" data-f="eco" aria-pressed="false">Nachhaltigkeit <span class="n">1</span></button>
+    </div>
+
+    <div class="grid">
+      <article class="proj feature reveal" data-cat="data sim">
+        <a class="preview" href="../heat-pump-estimator/index.html" target="_blank" rel="noopener" aria-label="Wärmepumpen-Rechner in neuem Tab öffnen">
+          <iframe src="../heat-pump-estimator/index.html" loading="lazy" tabindex="-1" title="Vorschau des Wärmepumpen-Rechners" aria-hidden="true"></iframe>
+          <span class="live"><span class="dot"></span>Live-Tool</span>
+        </a>
+        <div class="body">
+          <div class="top"><span class="cat">Web-Tool</span><span>2026</span></div>
+          <h3>Rechner für COP und Amortisation industrieller Wärmepumpen</h3>
+          <p>Ein Browser-Tool für die Erstbewertung industrieller Wärmepumpen im Vergleich zum Gaskessel, von der Thermodynamik bis zum Business Case. Es läuft offline in einer einzigen HTML-Datei.</p>
+          <div class="highlight">COP nach Carnot und Lorenz mit Temperaturgleit für R717, R744, R1234ze(E) und R1233zd(E), Monatsprofile, Kapitalwert, IRR, LCOH und CO₂ sowie A/B-Szenarien.</div>
+          <div class="tags"><span class="tag">JavaScript</span><span class="tag">Thermodynamik</span><span class="tag">Wirtschaftlichkeit</span></div>
+          <div class="links">
+            <a href="../heat-pump-estimator/index.html" target="_blank" rel="noopener">Tool öffnen <svg class="i"><use href="#i-arrow"/></svg></a>
+            <a href="https://github.com/umalik7956/umalik7956.github.io/blob/main/heat-pump-estimator/README.md" target="_blank" rel="noopener">Methodik <svg class="i"><use href="#i-arrow"/></svg></a>
+          </div>
+        </div>
+      </article>
+
+      <article class="proj feature flip reveal" data-cat="lab data">
+        <a class="preview figure" href="../assets/img/friction-checks.jpg" target="_blank" rel="noopener" aria-label="Abbildung in voller Größe in neuem Tab öffnen">
+          <img src="../assets/img/friction-checks.jpg" width="1760" height="1200" loading="lazy" alt="Vier Diagramme: Kohärenz zwischen Reibkraft und Mikrofon trennt Quietschen von Antriebston, Reibwert-Residuum über dem Scheibenwinkel zeigt Planlaufabweichung, ordnungsbezogenes Hüllkurvenspektrum mit Spitze bei der Lagerordnung und ein sägezahnförmiger Stick-Slip-Reibwertverlauf.">
+        </a>
+        <div class="body">
+          <div class="top"><span class="cat">Labor &amp; Werkstoffe</span><span>2026</span></div>
+          <h3>Reibung &amp; Geräusche Elastomer–Stahl: jede Störung ihrer Ursache zuordnen</h3>
+          <p>Pin-on-Disc-Studie mit Stiften aus EPDM, NBR und PU auf einer 100Cr6-Scheibe. FFT, Ordnungsanalyse, Hüllkurven- und Kohärenzanalyse trennen tribologische Geräusche (Stick-Slip, Quietschen, Verschleißpartikel) von Prüfstandsfehlern (Planlaufabweichung der Scheibe, Antriebston, Lagerschaden).</p>
+          <div class="highlight">An 1.512 physikbasiert simulierten Datensätzen ordnete die systematische Analyse 92,9 % der Störungen der richtigen Ursache zu, gegenüber 76,4 % bei einer reinen FFT-Betrachtung. An 187 gemessenen Reibversuchen mit Holz und Mörtel (EPFL-Datensatz) stimmte die Auswertung mit den Werten der ursprünglichen Autoren überein (r = 0,99).</div>
+          <div class="tags"><span class="tag">Python</span><span class="tag">SciPy</span><span class="tag">FFT</span><span class="tag">Ordnungsanalyse</span><span class="tag">Tribologie</span></div>
+          <div class="links">
+            <a href="../assets/img/friction-checks.jpg" target="_blank" rel="noopener">Abbildung in voller Größe <svg class="i"><use href="#i-arrow"/></svg></a>
+          </div>
+        </div>
+      </article>
+
+      <article class="proj reveal" data-cat="lab">
+        <div class="top"><span class="cat">Labor &amp; Werkstoffe</span><span>2025 – 2026</span></div>
+        <h3>Chemischer Abbau von PU- und ORMOCER-Schutzbeschichtungen</h3>
+        <p>FTIR und Farbmetrik an Beschichtungen historischer Rohrleitungen auf Zollverein und der Henrichshütte nach 27 Jahren Freibewitterung.</p>
+        <div class="highlight">Der nahezu vollständige Verlust der Carbonyl- und Amid-II-Banden belegte Kettenspaltung und Photooxidation. PU blieb farblich gleichmäßiger (mittleres ΔE*ab 4,38–4,62 gegenüber 6,37–7,22).</div>
+        <div class="tags"><span class="tag">FTIR</span><span class="tag">CIE Lab</span><span class="tag">OriginLab</span><span class="tag">Excel</span></div>
+      </article>
+
+      <article class="proj reveal" data-cat="lab">
+        <div class="top"><span class="cat">Labor &amp; Werkstoffe</span><span>Sommer 2026</span></div>
+        <h3>Zustands- und Korrosionserfassung der Kühlkästen am Hochofen 3, Henrichshütte</h3>
+        <p>Zustandserfassung nach EN 16096 der historischen Kühlkästen auf allen Ofenebenen, mit einem Positionscode, damit jedes Ergebnis seinem Kühlkasten zugeordnet bleibt. Studienarbeit im Zweierteam.</p>
+        <div class="highlight">Mein Anteil: Inventarisierungsstrategie, Auswahl von 9 repräsentativen Kühlkästen, Bewertung der Umgebungsbelastung am Standort und Untersuchungsplan (RFA, REM-EDX, Ionenchromatographie) für Korrosionsprodukte und Schadsalze.</div>
+        <div class="tags"><span class="tag">EN 16096</span><span class="tag">Korrosion</span><span class="tag">Denkmalpflege</span><span class="tag">Untersuchungsplan</span></div>
+      </article>
+
+      <article class="proj reveal" data-cat="lab">
+        <div class="top"><span class="cat">Labor &amp; Werkstoffe</span><span>Winter 2025</span></div>
+        <h3>Alterung von HDPE-Trinkwasserrohren im Erdreich</h3>
+        <p>Autoxidationspfad von HDPE-Rohren und die synergistische Wirkung von Chlordioxid auf den Abbau der Antioxidantien.</p>
+        <div class="highlight">Vorschlag eines 3×3-faktoriellen Protokolls zur künstlichen Alterung mit OIT und FTIR-Carbonylindex sowie Arrhenius-Modellierung zur Lebensdauerprognose.</div>
+        <div class="tags"><span class="tag">OIT</span><span class="tag">FTIR-Carbonylindex</span><span class="tag">Arrhenius</span><span class="tag">ISO 1167</span></div>
+      </article>
+
+      <article class="proj reveal" data-cat="lab">
+        <div class="top"><span class="cat">Labor &amp; Werkstoffe</span><span>2026</span></div>
+        <h3>Elektrochemische Prüfung &amp; Zinkabscheidung auf S235JR-Stahl</h3>
+        <p>SOP EC 01 für galvanische Zinkabscheidung und Korrosionsprüfung in der Dreielektrodenzelle verfasst, mit Festlegung aller steuerbaren Variablen.</p>
+        <div class="highlight">Zyklovoltammetrie, galvanostatische Abscheidung, Gravimetrie gegen das Faradaysche Gesetz und Tafel-Extrapolation (ASTM G102) in einem Auswerteablauf.</div>
+        <div class="tags"><span class="tag">Potentiostat</span><span class="tag">CV</span><span class="tag">EIS</span><span class="tag">ASTM G102</span></div>
+      </article>
+
+      <article class="proj reveal" data-cat="sim">
+        <div class="top"><span class="cat">Simulation &amp; Konstruktion</span><span>2026</span></div>
+        <h3>Schutzverpackung für ein 18-kg-Tischgerät</h3>
+        <p>Drei Verpackungskonzepte in SolidWorks modelliert und in ANSYS Explicit Dynamics unter Lastfällen nach ASTM D4169 verglichen.</p>
+        <div class="highlight">Auswahl eines entkoppelten zweistufigen Konzepts: rund 15 % geringere modellierte Spitzenbeschleunigung bei 74 % weniger Polsterschaum.</div>
+        <div class="tags"><span class="tag">SolidWorks</span><span class="tag">ANSYS Explicit</span><span class="tag">Crushable foam</span><span class="tag">ASTM D3332</span></div>
+      </article>
+
+      <article class="proj reveal" data-cat="sim">
+        <div class="top"><span class="cat">Simulation &amp; Konstruktion</span><span>01/2025 – 04/2025</span></div>
+        <h3>Laborprüfstand mit Messtechnik</h3>
+        <p>Anpassbaren Prüfstand komplett aufgebaut: Vorrichtungen gefertigt, Sensorik konfiguriert und Verkabelung für eine zuverlässige Datenerfassung verlegt.</p>
+        <div class="highlight">Eigene Vorrichtungen in SolidWorks bei wechselnden Versuchsbedingungen konstruiert; akustische Messungen mit kalibrierter, dokumentierter Messtechnik.</div>
+        <div class="tags"><span class="tag">SolidWorks</span><span class="tag">Sensorik</span><span class="tag">Akustik</span><span class="tag">Kalibrierung</span></div>
+      </article>
+
+      <article class="proj reveal" data-cat="sim data">
+        <div class="top"><span class="cat">Simulation &amp; Konstruktion</span><span>2021 – 2022</span></div>
+        <h3>Regenwasserkanal-Bemessung mit gegengeprüften Spitzenabflussmodellen</h3>
+        <p>Eine Bemessung auf drei unabhängigen Wegen geprüft (hydrodynamisches Modell, Skript und Arbeitsmappe), damit kein Ergebnis von einem einzigen Werkzeug abhängt.</p>
+        <div class="highlight">Bemessungsregen nach DWA-A 118 mit dynamischer Wellenberechnung; Massenbilanz geschlossen und Fließzeitverfahren mit hydrodynamischer Berechnung verglichen.</div>
+        <div class="tags"><span class="tag">EPA SWMM5</span><span class="tag">pyswmm</span><span class="tag">GNU Octave</span><span class="tag">Excel</span></div>
+      </article>
+
+      <article class="proj reveal" data-cat="data">
+        <div class="top"><span class="cat">Daten &amp; Software</span><span>2019 – 2020</span></div>
+        <h3>Datenprüfung einer großen geotechnischen Messreihe</h3>
+        <p>Python-Pipeline, die Lücken, Duplikate, Einheitenverwechslungen und fehlerhafte Einträge markierte und echte Anomalien von Aufzeichnungsartefakten trennte.</p>
+        <div class="highlight">Maschinenlesbares Änderungsprotokoll, Trendvalidierung in MATLAB und ein Excel-QS-Dashboard, in dem jeder Wert auf seine Ursprungsmessung zurückführbar ist.</div>
+        <div class="tags"><span class="tag">Python</span><span class="tag">pandas</span><span class="tag">MATLAB</span><span class="tag">Excel</span></div>
+      </article>
+
+      <article class="proj reveal" data-cat="lab data">
+        <div class="top"><span class="cat">Labor &amp; Werkstoffe</span><span>2019</span></div>
+        <h3>Betonprüfung &amp; Qualitätssicherung</h3>
+        <p>30 Würfelproben aus 5 Chargen nach DIN EN 12390 geprüft; Chargenstatistik per Z-Score auf Ausreißer untersucht.</p>
+        <div class="highlight">Einen Ausreißer auf einen zu früh aus der Nachbehandlung entnommenen Würfel zurückgeführt und als Korrekturmaßnahme ein gegengezeichnetes Nachbehandlungsprotokoll eingeführt.</div>
+        <div class="tags"><span class="tag">DIN EN 12390</span><span class="tag">Setzmaß</span><span class="tag">Statistik</span></div>
+      </article>
+
+      <article class="proj reveal" data-cat="eco">
+        <div class="top"><span class="cat">Nachhaltigkeit</span><span>2020 – 2021</span></div>
+        <h3>UVP &amp; Ökobilanz von Baustoffen</h3>
+        <p>Umweltverträglichkeitsprüfung anhand von Emissions- und Ressourcenindikatoren über den Lebenszyklus der Baustoffe, mit Minderungs- und Wiederverwendungsmaßnahmen.</p>
+        <div class="highlight">Eine vereinfachte Ökobilanz in GaBi zeigte rund 10 % CO₂-Einsparpotenzial durch Materialsubstitution.</div>
+        <div class="tags"><span class="tag">GaBi</span><span class="tag">Ökobilanz</span><span class="tag">Excel</span></div>
+      </article>
+
+      <article class="proj reveal" data-cat="pm">
+        <div class="top"><span class="cat">Prozesse &amp; Projekte</span><span>2021 – 2022</span></div>
+        <h3>Bauablaufplanung &amp; Kostenschätzung</h3>
+        <p>Vollständiger Projektplan mit Zeitplan, Ressourcenzuordnung, Meilensteinen und mengenbasierter Kostenschätzung, nachgebaut in MS Project mit Earned-Value-Basisplan.</p>
+        <div class="highlight">Analyse des kritischen Pfads und Umplanung der Abfolge verkürzten die geplante Dauer um rund 8 % bei gleichem Ressourceneinsatz.</div>
+        <div class="tags"><span class="tag">MS Project</span><span class="tag">CPM</span><span class="tag">Earned Value</span></div>
+      </article>
+
+      <article class="proj reveal" data-cat="pm">
+        <div class="top"><span class="cat">Prozesse &amp; Projekte</span><span>2026</span></div>
+        <h3>Neugestaltung eines Prozesses zur Seminarorganisation</h3>
+        <p>Leitfaden für eine Veranstaltungsreihe in mehreren Städten an drei Kriterien geprüft: benannte Verantwortung, Frist und festgelegte Rückfallentscheidung.</p>
+        <div class="highlight">9 Stellen identifiziert, an denen Aufgaben ihre Verantwortlichen verloren, und diese in eine Verantwortungsmatrix mit Go/No-Go-Prüfpunkt 4 Wochen vor dem Termin überführt.</div>
+        <div class="tags"><span class="tag">Prozessaudit</span><span class="tag">RACI</span><span class="tag">Word</span><span class="tag">Excel</span></div>
+      </article>
+
+      <article class="proj reveal" data-cat="pm data">
+        <div class="top"><span class="cat">Prozesse &amp; Projekte</span><span>2021 – 2023</span></div>
+        <h3>Geschäftspartnerprüfung beim Lieferanten-Onboarding</h3>
+        <p>Eine Prüfcheckliste und eine Tracking-Datenbank, damit jeder Fall gleich dokumentiert ist und ohne Verlust seiner Historie übergeben werden kann.</p>
+        <div class="highlight">Reporting mit Live-Formeln zu Durchlaufzeit, Ablehnungsquote nach Rechtsraum und Engpassursache, direkt aus den Falldaten.</div>
+        <div class="tags"><span class="tag">Excel</span><span class="tag">Prozessdesign</span><span class="tag">Reporting</span></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SKILLS ============ -->
+<section id="skills" aria-labelledby="skills-h">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div><span class="kicker"><span class="no">03</span>Kenntnisse</span><h2 id="skills-h">Methoden und Werkzeuge</h2></div>
+      <p>Zu Hause im Labor, am Rechner und auf der Baustelle.</p>
+    </div>
+    <div class="skills reveal">
+      <div class="skill">
+        <h3>Werkstoffprüfung</h3>
+        <div class="tags"><span class="tag">FTIR · Raman · XPS</span><span class="tag">SEM / EDX</span><span class="tag">Metallographie</span><span class="tag">DSC</span><span class="tag">Zug- &amp; Biegeversuch</span><span class="tag">Härteprüfung</span><span class="tag">CIE Lab</span><span class="tag">Schichthaftung</span></div>
+        <details><summary>Alle anzeigen</summary><p>Lichtmikroskopie, thermische Analyse, Oberflächenrauheit, Kontaktwinkel, Rheometer und Viskosimeter (Grundlagen), Gitterschnitt (ISO 2409), Schäl- und Verbundfestigkeit, Wasch-, Abrieb- und Alterungsprüfungen, Reibung und Verschleiß, Elastomerprüfung, Betonprüfung (DIN EN 12390).</p></details>
+      </div>
+      <div class="skill">
+        <h3>Elektrochemie &amp; Oberflächen</h3>
+        <div class="tags"><span class="tag">Potentiostat</span><span class="tag">CV · EIS</span><span class="tag">Polarisationskurven</span><span class="tag">Galvanische Abscheidung</span><span class="tag">Korrosionsprüfung</span><span class="tag">Dünnschichten</span></div>
+        <details><summary>Alle anzeigen</summary><p>Dreielektroden- und Korrosionszellen, CVD, Sputtern, Aufdampfen, Spin-Coating, Nass- und Trockenätzen, Photolithographie und Aluminium-Vorbehandlung (Laborpraktika), Mahlen in Kugel- und Planetenkugelmühlen, Feuchtekonditionierung, gravimetrische Wasseraufnahme. Dazu Labormesstechnik: Prüfstände, Sensorik, Thermoelemente, Kalibrierung, Gage R&amp;R, Oszilloskop, Zyklentests an Batteriezellen, Vector CANoe/CANalyzer, HV-Schulung.</p></details>
+      </div>
+      <div class="skill">
+        <h3>Simulation &amp; CAD</h3>
+        <div class="tags"><span class="tag">ANSYS</span><span class="tag">COMSOL</span><span class="tag">OpenFOAM</span><span class="tag">SolidWorks</span><span class="tag">HTRI</span><span class="tag">AutoCAD</span><span class="tag">Revit</span></div>
+        <details><summary>Alle anzeigen</summary><p>ANSYS Static Structural, Explicit Dynamics, Fluent und CFX; konjugierte Wärmeübertragung; Simulink und 1D-Systemmodellierung; LTspice; EPA SWMM5; Topologieoptimierung; Tekla Structures, STAAD.Pro, ETABS, SAP2000, BIM und IFC; Creo und Siemens NX (Studium).</p></details>
+      </div>
+      <div class="skill">
+        <h3>Programmierung, Daten &amp; KI</h3>
+        <div class="tags"><span class="tag">Python</span><span class="tag">pandas · NumPy</span><span class="tag">scikit-learn</span><span class="tag">MATLAB</span><span class="tag">SQL</span><span class="tag">Excel VBA</span><span class="tag">LLM-Pipelines</span></div>
+        <details><summary>Alle anzeigen</summary><p>Matplotlib, TensorFlow, Gerätesteuerung, GNU Octave, Power Query, Git, C# (Studium), Statistik und DoE (Minitab), Zeitreihenprognose, Fine-Tuning für Computer Vision, Speech-to-Text, NLP, FFT-Signalverarbeitung, an Messdaten angepasste physikalische Modelle.</p></details>
+      </div>
+      <div class="skill">
+        <h3>Nachhaltigkeit &amp; Ökobilanz</h3>
+        <div class="tags"><span class="tag">ISO 14040/44</span><span class="tag">openLCA</span><span class="tag">GaBi</span><span class="tag">ecoinvent</span><span class="tag">CO₂e · Scope 3</span><span class="tag">Ökodesign</span></div>
+        <details><summary>Alle anzeigen</summary><p>Lebenszykluskosten, Erhebung von Umweltdaten bei Lieferanten und Standorten, Stücklisten, R-Strategien und Demontagebewertung, multikriterielle Analyse. Selbststudium: GHG Protocol, CSRD, ESRS, SBTi.</p></details>
+      </div>
+      <div class="skill">
+        <h3>Qualität &amp; Betrieb</h3>
+        <div class="tags"><span class="tag">SOPs</span><span class="tag">Wareneingangsprüfung</span><span class="tag">FMEA</span><span class="tag">Fehlerbaumanalyse</span><span class="tag">RACI</span><span class="tag">MS Project</span><span class="tag">Power BI</span></div>
+        <details><summary>Alle anzeigen</summary><p>Sonderfreigabeanträge, Gap-Analyse gegen eine Norm, Auditunterstützung, Anforderungsdokumentation, Prozesslandkarten, kritischer Pfad und Earned Value, Leistungsverzeichnisse, Ausschreibungsunterlagen, Workshop-Moderation, Microsoft 365, SharePoint, Power Apps, Power Automate, Notion, Salesforce, Adobe (Grundlagen).</p></details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EDUCATION ============ -->
+<section id="education" aria-labelledby="edu-h">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div><span class="kicker"><span class="no">04</span>Ausbildung</span><h2 id="edu-h">Ausbildung &amp; mehr</h2></div>
+      <p>Werkstofftechnik mit Wurzeln im Bauingenieurwesen.</p>
+    </div>
+    <div class="edu">
+      <div class="edu-card reveal">
+        <span class="when">03/2024 – heute · bis 03/2028</span>
+        <h3>M.Sc. Werkstofftechnik &amp; Industriekultur</h3>
+        <span class="org">Technische Hochschule Georg Agricola, Bochum</span>
+        <p>Oberflächentechnik, Korrosion und Tribologie von Metallen und Nichtmetallen, Alterungssimulation, Pulvermetallurgie, additive Fertigung, Baustoffe sowie Denkmalpflege mit Praxis auf Zollverein. Unterrichtssprache Englisch.</p>
+      </div>
+      <div class="edu-card reveal">
+        <span class="when">10/2018 – 10/2022</span>
+        <h3>B.Sc. Bauingenieurwesen</h3>
+        <span class="org">Indus University, Karachi</span>
+        <p>Betontechnologie, Baustoffe, Festigkeitslehre, Strömungsmechanik, Hydrologie, Wasserversorgung und Abwasser, Umwelt- und Projektmanagement, Mengenermittlung und Kalkulation.</p>
+        <span class="grade">Abschlussnote 1,3 · GPA 3,7 / 4,0</span>
+      </div>
+    </div>
+    <div class="extras">
+      <div class="extra reveal">
+        <h3>Sprachen</h3>
+        <ul>
+          <li>Englisch <span class="lvl">C1</span> <small>Schule und Studium auf Englisch</small></li>
+          <li>Deutsch <span class="lvl">B1</span> <small>telc-B2-Prüfung im April 2027</small></li>
+          <li>Urdu <span class="lvl">Muttersprache</span></li>
+        </ul>
+      </div>
+      <div class="extra reveal">
+        <h3>Zertifikate</h3>
+        <ul>
+          <li>Lean Six Sigma White Belt <small>GoLeanSixSigma · 2026</small></li>
+          <li>Introduction to Generative AI <small>Google Skills · 2026</small></li>
+          <li>Applying Artificial Intelligence <small>IBM SkillsBuild · 2026</small></li>
+        </ul>
+      </div>
+      <div class="extra reveal">
+        <h3>Engagement</h3>
+        <ul>
+          <li>Stellvertretender Sprecher (Vice President) <small>AKAFÖ-Wohnheim, Bochum · 01/2025 – 08/2026</small></li>
+          <li><small>Leitung von Bewohnerversammlungen in einer internationalen Gemeinschaft, Organisation von Workshops und Integrationsveranstaltungen sowie formelle Übergabe an die Nachfolge.</small></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<section id="contact" aria-labelledby="contact-h">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div><span class="kicker"><span class="no">05</span>Kontakt</span></div>
+    </div>
+    <div class="contact-grid">
+      <div class="reveal">
+        <h2 id="contact-h">Kontakt aufnehmen</h2>
+        <p>Ich bin offen für Werkstudentenstellen, Abschlussarbeiten und Einstiegspositionen in der Werkstoff-, Oberflächen- und Wärmetechnik, deutschlandweit.</p>
+        <a class="mail-big" href="mailto:umalik7956@gmail.com">umalik7956@gmail.com</a>
+      </div>
+      <div class="clist reveal">
+        <a class="clink" href="https://www.linkedin.com/in/umar-malik-5676221b0" target="_blank" rel="noopener">
+          <svg class="i"><use href="#i-in"/></svg><div><b>LinkedIn</b><span>in/umar-malik-5676221b0</span></div><svg class="i arrow"><use href="#i-arrow"/></svg>
+        </a>
+        <a class="clink" href="https://github.com/umalik7956" target="_blank" rel="noopener">
+          <svg class="i"><use href="#i-gh"/></svg><div><b>GitHub</b><span>github.com/umalik7956</span></div><svg class="i arrow"><use href="#i-arrow"/></svg>
+        </a>
+        <a class="clink" href="../assets/Umar_Malik_Lebenslauf.pdf" download="Umar_Malik_Lebenslauf.pdf">
+          <svg class="i"><use href="#i-down"/></svg><div><b>Lebenslauf</b><span>PDF, 2 Seiten</span></div><svg class="i arrow"><use href="#i-down"/></svg>
+        </a>
+        <div class="clink">
+          <svg class="i"><use href="#i-pin"/></svg><div><b>Standort</b><span>Ulm, Deutschland</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <span>© <span id="year">2026</span> Umar Malik</span>
+      <span>Gesetzt in Newsreader &amp; IBM Plex</span>
+      <a href="#top">Nach oben ↑</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Theme toggle (remembers the choice; the saved one is applied in <head>)
+  const root = document.documentElement;
+  const german = root.lang === "de";
+  const isDark = () => root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  // Browser toolbar on phones follows the theme that is showing
+  function tintToolbar() {
+    document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.content = isDark() ? "#111215" : "#f4f1ea"; });
+  }
+  if (root.dataset.theme) tintToolbar();
+  document.getElementById("theme").addEventListener("click", () => {
+    root.dataset.theme = isDark() ? "light" : "dark";
+    try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+    tintToolbar();
+  });
+
+  // Switching language keeps the reader in the same section
+  document.getElementById("lang").addEventListener("click", e => { e.currentTarget.hash = here ? "#" + here : ""; });
+
+  // Fig. 1: a generated grain structure, drawn like an etched metallographic section.
+  // It is a Voronoi tessellation of jittered seed points: each grain is the set of points
+  // nearest to one seed, so the grain under the cursor is simply the nearest seed.
+  (function grains() {
+    const svg = document.getElementById("grains");
+    if (!svg) return;
+    const S = 600, N = 9, UM = 0.5;             // 9 x 9 grains; field of view 300 µm, so 0.5 µm per unit
+    let seed = 7;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    const pts = [];
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+      pts.push([(i + .15 + .7 * rnd()) * S / N, (j + .15 + .7 * rnd()) * S / N]);
+    }
+    // Clip the square by the half-plane "closer to p than to q" for every other seed q
+    function cell(p) {
+      let poly = [[0, 0], [S, 0], [S, S], [0, S]];
+      for (const q of pts) {
+        if (q === p) continue;
+        const nx = q[0] - p[0], ny = q[1] - p[1];
+        const c = (q[0] * q[0] + q[1] * q[1] - p[0] * p[0] - p[1] * p[1]) / 2;
+        const out = [];
+        for (let k = 0; k < poly.length; k++) {
+          const a = poly[k], b = poly[(k + 1) % poly.length];
+          const da = nx * a[0] + ny * a[1] - c, db = nx * b[0] + ny * b[1] - c;
+          if (da <= 0) out.push(a);
+          if ((da < 0) !== (db < 0)) { const t = da / (da - db); out.push([a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]); }
+        }
+        poly = out;
+        if (!poly.length) break;
+      }
+      return poly;
+    }
+    const area = poly => Math.abs(poly.reduce((s, v, k) => { const w = poly[(k + 1) % poly.length]; return s + v[0] * w[1] - w[0] * v[1]; }, 0)) / 2;
+    const NS = "http://www.w3.org/2000/svg";
+    const mk = (tag, attrs) => { const el = document.createElementNS(NS, tag); for (const k in attrs) el.setAttribute(k, attrs[k]); return el; };
+    const cells = pts.map(p => cell(p));
+    const polys = cells.map(poly => {
+      // Every grain etches to its own shade, as crystal orientation does under the microscope
+      const el = mk("polygon", { points: poly.map(v => v[0].toFixed(1) + "," + v[1].toFixed(1)).join(" ") });
+      el.style.fillOpacity = (0.015 + 0.16 * rnd() ** 1.6).toFixed(3);
+      svg.appendChild(el);
+      return el;
+    });
+    // Scale bar, 50 µm
+    const bar = mk("g", { class: "bar" });
+    bar.append(mk("rect", { x: 16, y: 536, width: 132, height: 48 }), mk("line", { x1: 32, y1: 568, x2: 132, y2: 568 }));
+    const t = mk("text", { x: 32, y: 556 }); t.textContent = "50 µm"; bar.append(t);
+    svg.appendChild(bar);
+    requestAnimationFrame(() => svg.classList.add("ready"));
+
+    const readout = document.getElementById("readout");
+    const idle = readout.textContent;
+    const fmt = n => n.toLocaleString(german ? "de-DE" : "en-GB", { maximumFractionDigits: 0 });
+    let last = null;
+    function show(i) {
+      if (polys[i] === last) return;
+      if (last) last.classList.remove("hot");
+      last = polys[i];
+      last.classList.add("hot");
+      const a = area(cells[i]) * UM * UM;                    // µm²
+      const d = 2 * Math.sqrt(a / Math.PI);                  // equivalent circle diameter, µm
+      readout.textContent = (german ? "Korn " : "Grain ") + (i + 1) + " · A = " + fmt(a) + " µm² · d = " + fmt(d) + " µm";
+    }
+    function clear() {
+      if (last) last.classList.remove("hot");
+      last = null;
+      readout.textContent = idle;
+    }
+    function measure(e) {
+      const r = svg.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width * S, y = (e.clientY - r.top) / r.height * S;
+      let best = 0, bd = Infinity;
+      pts.forEach((p, i) => { const dd = (p[0] - x) ** 2 + (p[1] - y) ** 2; if (dd < bd) { bd = dd; best = i; } });
+      show(best);
+    }
+    svg.addEventListener("pointermove", measure);
+    svg.addEventListener("pointerdown", measure);
+    // After a tap the reading stays; a mouse clears it by leaving
+    svg.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") clear(); });
+  })();
+
+  // Mobile menu
+  const menuBtn = document.getElementById("menu");
+  const mnav = document.getElementById("mnav");
+  function setMenu(open) {
+    mnav.hidden = !open;
+    menuBtn.setAttribute("aria-expanded", open);
+    menuBtn.setAttribute("aria-label", german ? (open ? "Menü schließen" : "Menü öffnen") : (open ? "Close menu" : "Open menu"));
+  }
+  menuBtn.addEventListener("click", () => setMenu(mnav.hidden));
+  mnav.addEventListener("click", e => {
+    const a = e.target.closest("a");
+    if (!a) return;
+    // Close first, then scroll, so the shrinking menu doesn't cut the scroll short
+    e.preventDefault();
+    setMenu(false);
+    const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.querySelector(a.hash).scrollIntoView({ behavior: smooth ? "smooth" : "auto" });
+    history.pushState(null, "", a.hash);
+  });
+  addEventListener("keydown", e => { if (e.key === "Escape" && !mnav.hidden) { setMenu(false); menuBtn.focus(); } });
+
+  // Project filters
+  const filters = document.querySelectorAll(".filter");
+  const projects = document.querySelectorAll(".proj");
+  filters.forEach(btn => btn.addEventListener("click", () => {
+    filters.forEach(b => b.setAttribute("aria-pressed", b === btn));
+    const f = btn.dataset.f;
+    projects.forEach(p => { p.hidden = f !== "all" && !p.dataset.cat.split(" ").includes(f); });
+    fitPreviews();
+  }));
+
+  // Scale the live preview to fill its box
+  function fitPreviews() {
+    document.querySelectorAll(".preview iframe").forEach(f => {
+      const box = f.parentElement;
+      f.style.transform = `scale(${Math.max(box.clientWidth / 1280, box.clientHeight / 800)})`;
+    });
+  }
+  addEventListener("resize", fitPreviews);
+  addEventListener("load", fitPreviews);
+  fitPreviews();
+
+  // Subtle reveal on scroll (skipped for reduced motion)
+  const els = document.querySelectorAll(".reveal");
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
+    els.forEach(e => e.classList.add("in"));
+  } else {
+    const io = new IntersectionObserver(entries => entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+    }), { rootMargin: "0px 0px -8% 0px" });
+    els.forEach(e => io.observe(e));
+  }
+
+  document.getElementById("year").textContent = new Date().getFullYear();
+
+  // Mark the section being read in the navigation
+  let here = "";
+  const navLinks = document.querySelectorAll('.nav-links a[href^="#"]');
+  function markSection() {
+    const line = innerHeight * .35;
+    here = "";
+    document.querySelectorAll("main > section").forEach(s => { if (s.getBoundingClientRect().top <= line) here = s.id; });
+    navLinks.forEach(a => a.hash === "#" + here ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
+  }
+  addEventListener("scroll", markSection, { passive: true });
+  markSection();
+</script>
+</body>
+</html>

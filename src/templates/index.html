@@ -1,25 +1,41 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ lang }}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Umar Malik – Materials Engineer</title>
 <meta name="description" content="Umar Malik, materials engineer and M.Sc. student in Ulm: lab characterisation of coatings, polymers and metals, simulation and data analysis.">
-<link rel="canonical" href="https://umalik7956.github.io/">
-<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/plex-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="canonical" href="{{ site }}{{ 'de/' if lang == 'de' }}">
+<link rel="alternate" hreflang="en" href="{{ site }}">
+<link rel="alternate" hreflang="de" href="{{ site }}de/">
+<link rel="alternate" hreflang="x-default" href="{{ site }}">
+<link rel="icon" href="{{ root }}assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="{{ root }}assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ root }}assets/fonts/newsreader-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ root }}assets/fonts/plex-sans.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#111215" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://umalik7956.github.io/">
+<meta property="og:locale" content="{{ 'de_DE' if lang == 'de' else 'en_GB' }}">
+<meta property="og:url" content="{{ site }}{{ 'de/' if lang == 'de' }}">
 <meta property="og:title" content="Umar Malik – Materials Engineer">
 <meta property="og:description" content="Materials engineer and M.Sc. student. Lab characterisation, simulation and data.">
-<meta property="og:image" content="https://umalik7956.github.io/assets/og.png">
+<meta property="og:image" content="{{ site }}assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Umar Malik, materials engineer. I test materials in the lab, model them in simulation and make the data hold up.">
 <meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{{ person }}</script>
+<script>
+  // Before the first paint, so a saved dark theme never flashes light
+  document.documentElement.classList.add("js");
+  try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+{% if lang == "en" %}
+  // Links from before the German page had its own address
+  if (new URLSearchParams(location.search).get("lang") === "de") location.replace("de/" + location.hash);
+{% endif %}
+</script>
 <style>
 {{ css }}
 </style>
@@ -31,32 +47,24 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
-  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
   <symbol id="i-in" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7"/></symbol>
   <symbol id="i-gh" viewBox="0 0 24 24"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></symbol>
   <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></symbol>
-  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></symbol>
-  <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7 15h10"/></symbol>
-  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
-  <symbol id="i-cube" viewBox="0 0 24 24"><path d="M21 16V8l-9-5-9 5v8l9 5z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></symbol>
-  <symbol id="i-code" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
-  <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 4 13c0-6 6-9 16-10-1 10-4 16-10 16"/><path d="M4 21c4-6 7-8 11-10"/></symbol>
-  <symbol id="i-clip" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11h6M9 15h4"/></symbol>
 </svg>
 
 <nav aria-label="Main">
   <div class="wrap">
-    <a class="brand" href="#top" aria-label="Umar Malik, back to top"><span class="mark">UM</span>Umar Malik</a>
+    <a class="brand" href="#top" aria-label="Umar Malik, back to top">Umar Malik</a>
     <div class="nav-links">
       <a href="#experience" class="hide-sm">Experience</a>
       <a href="#projects" class="hide-sm">Projects</a>
       <a href="#skills" class="hide-sm">Skills</a>
       <a href="#education" class="hide-sm">Education</a>
       <a href="#contact" class="keep">Contact</a>
-      <button class="icon-btn lang-btn" id="lang" type="button" lang="de" aria-label="Auf Deutsch anzeigen">DE</button>
+      <a class="icon-btn lang-btn" id="lang" href="{{ '../' if lang == 'de' else 'de/' }}" lang="{{ 'en' if lang == 'de' else 'de' }}" hreflang="{{ 'en' if lang == 'de' else 'de' }}" aria-label="{{ 'Show in English' if lang == 'de' else 'Auf Deutsch anzeigen' }}">{{ 'EN' if lang == 'de' else 'DE' }}</a>
       <button class="icon-btn" id="theme" type="button" aria-label="Switch between light and dark mode">
         <svg class="i sun"><use href="#i-sun"/></svg><svg class="i moon"><use href="#i-moon"/></svg>
       </button>
@@ -92,15 +100,15 @@
         </p>
         <div class="cta">
           <a class="btn primary" href="#projects">View projects</a>
-          <a class="btn" href="assets/Umar_Malik_CV.pdf" download="Umar_Malik_CV.pdf" data-cv><svg class="i"><use href="#i-down"/></svg>Download CV</a>
+          <a class="btn" href="{{ root }}assets/{{ cv }}" download="{{ cv }}"><svg class="i"><use href="#i-down"/></svg>Download CV</a>
           <a class="btn" href="#contact">Get in touch</a>
         </div>
       </div>
       <div class="visual">
-        <img class="portrait" src="assets/img/umar-malik.jpg" width="320" height="400" alt="Portrait of Umar Malik">
+        <img class="portrait" src="{{ root }}assets/img/umar-malik.jpg" width="320" height="400" alt="Portrait of Umar Malik">
         <figure class="micro" aria-hidden="true">
           <div class="frame"><svg id="grains" viewBox="0 0 600 600"></svg></div>
-          <figcaption><span>Fig. 1 · Grain structure, generated</span><span class="readout" id="readout">Hover to inspect a grain</span></figcaption>
+          <figcaption><span>Fig. 1 · Grain structure, generated</span><span class="readout" id="readout">Touch a grain to measure it</span></figcaption>
         </figure>
       </div>
     </div>
@@ -154,7 +162,7 @@
 
     <div class="filters" role="group" aria-label="Filter projects">
       {% for key, label in filters.items() %}
-      <button class="filter" type="button" data-f="{{ key }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ label }}</button>
+      <button class="filter" type="button" data-f="{{ key }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ label }} <span class="n">{{ counts[key] }}</span></button>
       {% endfor %}
     </div>
 
@@ -201,7 +209,7 @@
     <div class="skills reveal">
       {% for skill in skills %}
       <div class="skill">
-        <h3><svg class="i"><use href="#i-{{ skill.icon }}"/></svg>{{ skill.title }}</h3>
+        <h3>{{ skill.title }}</h3>
         <div class="tags">{% for tag in skill.tags %}<span class="tag">{{ tag }}</span>{% endfor %}</div>
         <details><summary>Show all</summary><p>{{ skill.more }}</p></details>
       </div>
@@ -253,7 +261,7 @@
     </div>
     <div class="contact-grid">
       <div class="reveal">
-        <h2 id="contact-h">Let's work together.</h2>
+        <h2 id="contact-h">Get in touch</h2>
         <p>I'm open to working student roles, thesis projects and graduate positions in materials, surface and thermal engineering, anywhere in Germany.</p>
         <a class="mail-big" href="mailto:umalik7956@gmail.com">umalik7956@gmail.com</a>
       </div>
@@ -264,7 +272,7 @@
         <a class="clink" href="https://github.com/umalik7956" target="_blank" rel="noopener">
           <svg class="i"><use href="#i-gh"/></svg><div><b>GitHub</b><span>github.com/umalik7956</span></div><svg class="i arrow"><use href="#i-arrow"/></svg>
         </a>
-        <a class="clink" href="assets/Umar_Malik_CV.pdf" download="Umar_Malik_CV.pdf" data-cv>
+        <a class="clink" href="{{ root }}assets/{{ cv }}" download="{{ cv }}">
           <svg class="i"><use href="#i-down"/></svg><div><b>CV</b><span>PDF, 2 pages</span></div><svg class="i arrow"><use href="#i-down"/></svg>
         </a>
         <div class="clink">
@@ -288,11 +296,6 @@
 
 <script>
 {{ site_js }}
-</script>
-
-<script>
-{{ german_js }}
-{{ language_js }}
 </script>
 </body>
 </html>
