@@ -228,6 +228,8 @@ TEXT = {
     "PDF, 2 pages": "PDF, 2 Seiten",
     "Location": "Standort",
     "Ulm, Germany": "Ulm, Deutschland",
+    "Legal notice": "Impressum",
+    "Privacy": "Datenschutz",
     "Back to top ↑": "Nach oben ↑",
 
     # document
