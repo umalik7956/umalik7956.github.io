@@ -37,6 +37,8 @@ def render():
     )
     return env.get_template("index.html").render(
         jobs=content.JOBS,
+        filters=content.FILTERS,
+        projects=content.PROJECTS,
         css=static("styles.css"),
         site_js=static("site.js"),
         language_js=static("language.js"),

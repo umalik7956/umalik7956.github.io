@@ -107,7 +107,7 @@
 
     <div class="facts">
       <div class="fact"><b>1.3</b><span>B.Sc. final grade (GPA 3.7/4.0)</span></div>
-      <div class="fact"><b id="proj-count">13</b><span>technical projects</span></div>
+      <div class="fact"><b id="proj-count">{{ projects | length }}</b><span>technical projects</span></div>
       <div class="fact"><b>5</b><span>roles in Germany &amp; Pakistan</span></div>
       <div class="fact"><b>3</b><span>languages: EN · DE · UR</span></div>
     </div>
@@ -153,151 +153,40 @@
     </div>
 
     <div class="filters" role="group" aria-label="Filter projects">
-      <button class="filter" type="button" data-f="all" aria-pressed="true">All</button>
-      <button class="filter" type="button" data-f="lab" aria-pressed="false">Lab &amp; materials</button>
-      <button class="filter" type="button" data-f="sim" aria-pressed="false">Simulation &amp; design</button>
-      <button class="filter" type="button" data-f="data" aria-pressed="false">Data &amp; software</button>
-      <button class="filter" type="button" data-f="pm" aria-pressed="false">Process &amp; projects</button>
-      <button class="filter" type="button" data-f="eco" aria-pressed="false">Sustainability</button>
+      {% for key, label in filters.items() %}
+      <button class="filter" type="button" data-f="{{ key }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ label }}</button>
+      {% endfor %}
     </div>
 
     <div class="grid">
-      <article class="proj feature reveal" data-cat="data sim">
-        <a class="preview" href="heat-pump-estimator/index.html" target="_blank" rel="noopener" aria-label="Open the heat pump estimator in a new tab">
-          <iframe src="heat-pump-estimator/index.html" loading="lazy" tabindex="-1" title="Heat pump estimator preview" aria-hidden="true"></iframe>
-          <span class="live"><span class="dot"></span>Live tool</span>
-        </a>
+      {% for p in projects %}
+      {% if p.feature is defined %}
+      <article class="proj feature{{ ' flip' if loop.index is even }} reveal" data-cat="{{ p.areas | join(' ') }}">
+{% include "features/" ~ p.feature ~ "-preview.html" %}
         <div class="body">
-          <div class="top"><span class="cat">Web tool</span><span>2026</span></div>
-          <h3>Industrial heat pump COP &amp; payback estimator</h3>
-          <p>A browser tool for first-pass screening of industrial heat pumps against a gas boiler, from thermodynamics to business case. It runs offline in a single HTML file.</p>
-          <div class="highlight">Carnot and Lorenz COP with temperature glide for R717, R744, R1234ze(E) and R1233zd(E), monthly profiles, NPV, IRR, LCOH and CO₂, plus A/B scenarios.</div>
-          <div class="tags"><span class="tag">JavaScript</span><span class="tag">Thermodynamics</span><span class="tag">Techno-economics</span></div>
+          <div class="top"><span class="cat">{{ p.label }}</span><span>{{ p.date }}</span></div>
+          <h3>{{ p.title }}</h3>
+          <p>{{ p.text }}</p>
+          <div class="highlight">{{ p.highlight }}</div>
+          <div class="tags">{% for tag in p.tags %}<span class="tag">{{ tag }}</span>{% endfor %}</div>
           <div class="links">
-            <a href="heat-pump-estimator/index.html" target="_blank" rel="noopener">Open tool <svg class="i"><use href="#i-arrow"/></svg></a>
-            <a href="https://github.com/umalik7956/umalik7956.github.io/blob/main/heat-pump-estimator/README.md" target="_blank" rel="noopener">Method notes <svg class="i"><use href="#i-arrow"/></svg></a>          </div>
-        </div>
-      </article>
-
-      <article class="proj feature flip reveal" data-cat="lab data">
-        <a class="preview figure" href="assets/img/friction-checks.jpg" target="_blank" rel="noopener" aria-label="Open the full-size figure in a new tab">
-          <img src="assets/img/friction-checks.jpg" width="1760" height="1200" loading="lazy" alt="Four plots: friction-to-microphone coherence separating squeal from drive tone, COF residual against disc angle showing runout, order-tracked envelope spectrum with a bearing-order peak, and a sawtooth stick-slip COF trace.">
-        </a>
-        <div class="body">
-          <div class="top"><span class="cat">Lab &amp; materials</span><span>2026</span></div>
-          <h3>Elastomer–steel friction &amp; noise: finding the cause of every disturbance</h3>
-          <p>Pin-on-disc study of EPDM, NBR and PU pins on a 100Cr6 disc. FFT, order tracking, envelope and coherence analysis tell tribological noise (stick-slip, squeal, debris) apart from rig faults (disc runout, drive tone, bearing defect).</p>
-          <div class="highlight">On 1,512 physics-based simulated records, the systematic analysis assigned 92.9% of disturbances to the right cause, against 76.4% for a plain FFT look. On 187 measured timber and mortar friction tests (EPFL dataset), the friction pipeline matched the original authors' values with r = 0.99.</div>
-          <div class="tags"><span class="tag">Python</span><span class="tag">SciPy</span><span class="tag">FFT</span><span class="tag">Order tracking</span><span class="tag">Tribology</span></div>
-          <div class="links">
-            <a href="assets/img/friction-checks.jpg" target="_blank" rel="noopener">Full-size figure <svg class="i"><use href="#i-arrow"/></svg></a>
+{% include "features/" ~ p.feature ~ "-links.html" %}
           </div>
         </div>
       </article>
-
-      <article class="proj reveal" data-cat="lab">
-        <div class="top"><span class="cat">Lab &amp; materials</span><span>2025 – 2026</span></div>
-        <h3>Chemical degradation of PU and ORMOCER protective coatings</h3>
-        <p>FTIR and colorimetry on coatings taken from historic pipework at Zollverein and Henrichshütte after 27 years of outdoor weathering.</p>
-        <div class="highlight">Near-complete loss of carbonyl and amide II bands showed chain scission and photooxidation. PU held better colour uniformity (mean ΔE*ab 4.38–4.62 vs 6.37–7.22).</div>
-        <div class="tags"><span class="tag">FTIR</span><span class="tag">CIE Lab</span><span class="tag">OriginLab</span><span class="tag">Excel</span></div>
+      {% else %}
+      <article class="proj reveal" data-cat="{{ p.areas | join(' ') }}">
+        <div class="top"><span class="cat">{{ p.label }}</span><span>{{ p.date }}</span></div>
+        <h3>{{ p.title }}</h3>
+        <p>{{ p.text }}</p>
+        <div class="highlight">{{ p.highlight }}</div>
+        <div class="tags">{% for tag in p.tags %}<span class="tag">{{ tag }}</span>{% endfor %}</div>
       </article>
+      {% endif %}
+      {% if not loop.last %}
 
-      <article class="proj reveal" data-cat="lab">
-        <div class="top"><span class="cat">Lab &amp; materials</span><span>Summer 2026</span></div>
-        <h3>Corrosion survey of the Blast Furnace 3 cooling boxes, Henrichshütte</h3>
-        <p>Condition survey to EN 16096 of the historic cooling boxes on every furnace level, with a positional code so each result traces back to its box. Team coursework with a fellow student.</p>
-        <div class="highlight">My part: the inventory strategy, the choice of 9 representative boxes, the site exposure assessment and the investigation plan (XRF, SEM-EDS, ion chromatography) for corrosion products and pollutant salts.</div>
-        <div class="tags"><span class="tag">EN 16096</span><span class="tag">Corrosion</span><span class="tag">Heritage conservation</span><span class="tag">Investigation plan</span></div>
-      </article>
-
-      <article class="proj reveal" data-cat="lab">
-        <div class="top"><span class="cat">Lab &amp; materials</span><span>Winter 2025</span></div>
-        <h3>Ageing of HDPE drinking water pipes in soil</h3>
-        <p>Autoxidation path of HDPE pipes and the synergistic effect of chlorine dioxide on antioxidant depletion.</p>
-        <div class="highlight">Proposed a 3×3 factorial artificial-ageing protocol using OIT and FTIR carbonyl index, with Arrhenius modelling for service-life prediction.</div>
-        <div class="tags"><span class="tag">OIT</span><span class="tag">FTIR carbonyl index</span><span class="tag">Arrhenius</span><span class="tag">ISO 1167</span></div>
-      </article>
-
-      <article class="proj reveal" data-cat="lab">
-        <div class="top"><span class="cat">Lab &amp; materials</span><span>2026</span></div>
-        <h3>Electrochemical testing &amp; zinc deposition on S235JR steel</h3>
-        <p>Wrote SOP EC 01 for zinc electrodeposition and corrosion testing in a three-electrode cell, fixing every controllable variable.</p>
-        <div class="highlight">Cyclic voltammetry, galvanostatic deposition, gravimetry vs Faraday's law and Tafel extrapolation (ASTM G102) in one evaluation workflow.</div>
-        <div class="tags"><span class="tag">Potentiostat</span><span class="tag">CV</span><span class="tag">EIS</span><span class="tag">ASTM G102</span></div>
-      </article>
-
-      <article class="proj reveal" data-cat="sim">
-        <div class="top"><span class="cat">Simulation &amp; design</span><span>2026</span></div>
-        <h3>Protective packaging for an 18 kg bench instrument</h3>
-        <p>Three packaging concepts modelled in SolidWorks and compared in ANSYS Explicit Dynamics under ASTM D4169 load cases.</p>
-        <div class="highlight">Selected a decoupled two-stage concept: modelled peak acceleration about 15% lower with 74% less cushioning foam.</div>
-        <div class="tags"><span class="tag">SolidWorks</span><span class="tag">ANSYS Explicit</span><span class="tag">Crushable foam</span><span class="tag">ASTM D3332</span></div>
-      </article>
-
-      <article class="proj reveal" data-cat="sim">
-        <div class="top"><span class="cat">Simulation &amp; design</span><span>Jan – Apr 2025</span></div>
-        <h3>Laboratory test rig with measurement technology</h3>
-        <p>Built an adaptable test rig end to end: fabricated fixtures, configured sensor arrays and routed wiring for reliable data acquisition.</p>
-        <div class="highlight">Custom fixtures designed in SolidWorks as test conditions changed; acoustic measurements with calibrated, documented instrumentation.</div>
-        <div class="tags"><span class="tag">SolidWorks</span><span class="tag">Sensors</span><span class="tag">Acoustics</span><span class="tag">Calibration</span></div>
-      </article>
-
-      <article class="proj reveal" data-cat="sim data">
-        <div class="top"><span class="cat">Simulation &amp; design</span><span>2021 – 2022</span></div>
-        <h3>Storm sewer design with cross-validated peak flow models</h3>
-        <p>Validated one design three independent ways (hydrodynamic model, script and workbook) so no result rests on a single tool.</p>
-        <div class="highlight">DWA-A 118 design hyetograph with dynamic wave routing; closed the mass balance and compared the rational method against hydrodynamic routing.</div>
-        <div class="tags"><span class="tag">EPA SWMM5</span><span class="tag">pyswmm</span><span class="tag">GNU Octave</span><span class="tag">Excel</span></div>
-      </article>
-
-      <article class="proj reveal" data-cat="data">
-        <div class="top"><span class="cat">Data &amp; software</span><span>2019 – 2020</span></div>
-        <h3>Data screening of a large geotechnical measured series</h3>
-        <p>Python pipeline that flagged gaps, duplicates, unit mix-ups and malformed entries, separating real anomalies from recording artefacts.</p>
-        <div class="highlight">Machine-readable changelog, trend validation in MATLAB and an Excel QA dashboard where every figure traces to its source reading.</div>
-        <div class="tags"><span class="tag">Python</span><span class="tag">pandas</span><span class="tag">MATLAB</span><span class="tag">Excel</span></div>
-      </article>
-
-      <article class="proj reveal" data-cat="lab data">
-        <div class="top"><span class="cat">Lab &amp; materials</span><span>2019</span></div>
-        <h3>Concrete testing &amp; quality control</h3>
-        <p>30 cube specimens in 5 batches tested to DIN EN 12390, with batch statistics screened for outliers by Z-score.</p>
-        <div class="highlight">Traced an outlier to a cube removed early from curing and introduced a countersigned curing log as the corrective action.</div>
-        <div class="tags"><span class="tag">DIN EN 12390</span><span class="tag">Slump test</span><span class="tag">Statistics</span></div>
-      </article>
-
-      <article class="proj reveal" data-cat="eco">
-        <div class="top"><span class="cat">Sustainability</span><span>2020 – 2021</span></div>
-        <h3>EIA &amp; life cycle assessment of construction materials</h3>
-        <p>Environmental impact assessment of emission and resource indicators across the material life cycle, with mitigation and reuse measures.</p>
-        <div class="highlight">Simplified LCA in GaBi identified about 10% CO₂ savings potential through material substitution.</div>
-        <div class="tags"><span class="tag">GaBi</span><span class="tag">LCA</span><span class="tag">Excel</span></div>
-      </article>
-
-      <article class="proj reveal" data-cat="pm">
-        <div class="top"><span class="cat">Process &amp; projects</span><span>2021 – 2022</span></div>
-        <h3>Construction scheduling &amp; cost estimation</h3>
-        <p>Full project plan with timeline, resource allocation, milestones and a quantity-based cost estimate, rebuilt in MS Project with an earned value baseline.</p>
-        <div class="highlight">Critical path analysis and resequencing shortened the planned duration by about 8% at constant resource use.</div>
-        <div class="tags"><span class="tag">MS Project</span><span class="tag">CPM</span><span class="tag">Earned value</span></div>
-      </article>
-
-      <article class="proj reveal" data-cat="pm">
-        <div class="top"><span class="cat">Process &amp; projects</span><span>2026</span></div>
-        <h3>Redesign of a seminar organisation process</h3>
-        <p>Audited a multi-city event guideline against three tests: a named owner, a deadline and a defined fallback decision.</p>
-        <div class="highlight">Found 9 points where work lost its owner. Rewrote them into a responsibility table with a go/no-go checkpoint 4 weeks out.</div>
-        <div class="tags"><span class="tag">Process audit</span><span class="tag">RACI</span><span class="tag">Word</span><span class="tag">Excel</span></div>
-      </article>
-
-      <article class="proj reveal" data-cat="pm data">
-        <div class="top"><span class="cat">Process &amp; projects</span><span>2021 – 2023</span></div>
-        <h3>Counterparty verification in supplier onboarding</h3>
-        <p>One verification checklist and one tracking database, so every case is documented the same way and can be handed over without losing its history.</p>
-        <div class="highlight">Live-formula reporting on turnaround, rejection rate by jurisdiction and bottleneck reason, straight from the case rows.</div>
-        <div class="tags"><span class="tag">Excel</span><span class="tag">Process design</span><span class="tag">Reporting</span></div>
-      </article>
+      {% endif %}
+      {% endfor %}
     </div>
   </div>
 </section>
