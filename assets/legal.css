@@ -21,7 +21,7 @@ header { border-bottom: 1px solid var(--rule); }
 header .wrap { display: flex; justify-content: space-between; align-items: center; height: 62px; gap: 16px; }
 .brand { font-family: var(--serif); font-size: 1.28rem; text-decoration: none; }
 .back { font-size: .9rem; color: var(--muted); text-decoration: none; }
-main { padding: 64px 24px 96px; }
+main.wrap { padding-top: 64px; padding-bottom: 72px; }
 .kicker { font: .74rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0; }
 h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(2.6rem, 7vw, 4rem); letter-spacing: -.03em; line-height: 1; margin: 18px 0 18px; }
 .langs { font: .8rem var(--mono); color: var(--muted); margin: 0 0 48px; }
