@@ -35,7 +35,7 @@ def person():
         "name": "Umar Malik",
         "jobTitle": "Materials Engineer",
         "url": SITE,
-        "image": SITE + "assets/img/umar-malik.jpg",
+        "image": SITE + "assets/img/portrait.jpg",
         "address": {"@type": "PostalAddress", "addressLocality": "Ulm", "addressCountry": "DE"},
         "alumniOf": {"@type": "CollegeOrUniversity", "name": "Indus University, Karachi"},
         "affiliation": {"@type": "CollegeOrUniversity", "name": "Technische Hochschule Georg Agricola, Bochum"},

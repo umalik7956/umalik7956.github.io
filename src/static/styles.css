@@ -122,30 +122,12 @@
   }
   .btn.primary:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 
-  /* Micrograph: a generated grain structure with scale bar and live readout */
-  /* Portrait pinned over the corner of the micrograph, like a photo in a lab notebook */
-  .visual { position: relative; }
-  .visual .micro { width: 80%; margin-left: auto; }
-  .portrait {
-    position: absolute; z-index: 2; left: 0; top: 9%; width: 42%; height: auto; display: block;
-    padding: 8px; background: var(--bg); border: 1px solid var(--fg);
-  }
-  .micro { margin: 0; }
-  .micro .frame { position: relative; aspect-ratio: 1; border: 1px solid var(--fg); background: var(--bg); }
-  .micro .frame::before, .micro .frame::after {
-    content: ""; position: absolute; width: 14px; height: 14px; border: 1px solid var(--fg); pointer-events: none;
-  }
-  .micro .frame::before { top: -8px; left: -8px; border-right: 0; border-bottom: 0; }
-  .micro .frame::after { bottom: -8px; right: -8px; border-left: 0; border-top: 0; }
-  .micro svg { width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.2s var(--ease); }
-  .micro svg.ready { opacity: 1; }
-  .micro polygon { stroke: var(--fg); stroke-opacity: .55; stroke-width: 1.1; stroke-linejoin: round; fill: var(--fg); transition: fill .12s, fill-opacity .12s; }
-  .micro polygon.hot { fill: var(--accent); fill-opacity: .45 !important; }
-  .micro .bar rect { fill: var(--bg); }
-  .micro .bar line { stroke: var(--fg); stroke-width: 3; }
-  .micro .bar text { font: 500 15px var(--mono); fill: var(--fg); }
-  .micro figcaption { display: grid; gap: 4px; margin-top: 16px; font-family: var(--mono); font-size: .72rem; letter-spacing: .02em; color: var(--muted); }
-  .micro .readout { color: var(--accent); min-height: 1.6em; }
+  .portrait { position: relative; justify-self: end; width: 100%; max-width: 342px; border: 1px solid var(--fg); padding: 10px; background: var(--bg); }
+  .portrait img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
+  /* corner marks, as on a mounted print */
+  .portrait::before, .portrait::after { content: ""; position: absolute; width: 14px; height: 14px; border: 1px solid var(--fg); }
+  .portrait::before { top: -8px; left: -8px; border-right: 0; border-bottom: 0; }
+  .portrait::after { bottom: -8px; right: -8px; border-left: 0; border-top: 0; }
 
   .facts {
     display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 80px;
@@ -293,8 +275,8 @@
   /* ---------- Responsive ---------- */
   @media (max-width: 960px) {
     .wrap { padding: 0 24px; }
-    .hero-grid { grid-template-columns: 1fr; gap: 48px; }
-    .micro { max-width: 440px; }
+    .hero-grid { grid-template-columns: 1fr; gap: 32px; }
+    .portrait { order: -1; justify-self: start; max-width: 200px; padding: 7px; }
     .sec-head { grid-template-columns: 1fr; gap: 14px; }
     .sec-head p { justify-self: start; text-align: left; }
     .job { grid-template-columns: 1fr; gap: 6px; }
@@ -328,7 +310,7 @@
       --bg: #fff; --fg: #000; --muted: #444; --faint: #555; --rule: #ccc; --accent: #2a3f9e;
     }
     body { font-size: 10.5pt; }
-    nav, .filters, .preview, .cta, .visual, .hero::before, .skill summary, footer { display: none !important; }
+    nav, .filters, .preview, .cta, .portrait, .hero::before, .skill summary, footer { display: none !important; }
     .js .reveal { opacity: 1; transform: none; }
     .hero { padding-top: 0; }
     .hero-grid, .feature, .feature.flip { display: block; }

@@ -19,8 +19,6 @@ TEXT = {
     "Materials engineer · M.Sc. · Ulm, Germany": "Werkstoffingenieur · M.Sc. · Ulm, Deutschland",
     "I test materials in the lab, model them in simulation and make the": "Ich prüfe Werkstoffe im Labor, modelliere sie in der Simulation und sorge dafür, dass die",
     "data hold up": "Daten belastbar sind",
-    "Fig. 1 · Grain structure, generated": "Abb. 1 · Kornstruktur, generiert",
-    "Touch a grain to measure it": "Korn berühren, um es zu messen",
     "Portrait of Umar Malik": "Porträt von Umar Malik",
     "Nov 2026 – present": "11/2026 – heute",
     "Intern, Product Management & Process Technology": "Praktikant, Produktmanagement & Prozesstechnik",
