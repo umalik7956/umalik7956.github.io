@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hORy9UyUzfxdG/GRafCg/fBAYPsVWUbVkhzQc518cKY='; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Industrial Heat Pump – COP &amp; Payback Estimator | Umar Malik</title>
 <meta name="description" content="Screen an industrial heat pump against a gas boiler in the browser: COP, payback, NPV and CO₂. By Umar Malik.">
@@ -843,7 +844,7 @@ function applyState(obj) {
     if (src.escEnergy !== undefined) { src.escElec ??= src.escEnergy; src.escGas ??= src.escEnergy; }
     FIELDS.forEach(f => {
       if (src[f] === undefined) return;
-      if (f === "refrigerant") { if (REFRIGERANTS[src[f]]) sc[f] = src[f]; }
+      if (f === "refrigerant") { if (typeof src[f] === "string" && Object.hasOwn(REFRIGERANTS, src[f])) sc[f] = src[f]; }
       else if (f === "gasBasis") { if (src[f] === "LHV" || src[f] === "HHV") sc[f] = src[f]; }
       else if (f === "co2Applies") sc[f] = Number(src[f]) === 0 ? 0 : 1;
       else sc[f] = src[f] === null || src[f] === "" ? NaN : Number(src[f]);   // bad values are flagged by validate()
