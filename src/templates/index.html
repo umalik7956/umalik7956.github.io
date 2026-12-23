@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Umar Malik – Materials Engineer</title>
-<meta name="description" content="Umar Malik, materials engineer and M.Sc. student in Ulm: lab characterisation of coatings, polymers and metals, simulation and data analysis.">
+<title>Umar Malik – Materials Engineering</title>
+<meta name="description" content="Umar Malik, M.Sc. student in materials engineering, Ulm: lab characterisation of coatings, polymers and metals, simulation and data analysis.">
 <link rel="canonical" href="{{ site }}{{ 'de/' if lang == 'de' }}">
 <link rel="alternate" hreflang="en" href="{{ site }}">
 <link rel="alternate" hreflang="de" href="{{ site }}de/">
@@ -19,12 +19,12 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="{{ 'de_DE' if lang == 'de' else 'en_GB' }}">
 <meta property="og:url" content="{{ site }}{{ 'de/' if lang == 'de' }}">
-<meta property="og:title" content="Umar Malik – Materials Engineer">
-<meta property="og:description" content="Materials engineer and M.Sc. student. Lab characterisation, simulation and data.">
+<meta property="og:title" content="Umar Malik – Materials Engineering">
+<meta property="og:description" content="M.Sc. student in materials engineering. Lab characterisation, simulation and data.">
 <meta property="og:image" content="{{ site }}assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Umar Malik, materials engineer. I test materials in the lab, model them in simulation and make the data hold up.">
+<meta property="og:image:alt" content="Umar Malik, M.Sc. student in materials engineering. I test materials in the lab, model them in simulation and make the data hold up.">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{{ person }}</script>
 <script>
@@ -90,17 +90,14 @@
   <div class="wrap">
     <div class="hero-grid">
       <div>
-        <p class="overline">Materials engineer · M.Sc. · Ulm, Germany</p>
+        <p class="overline">M.Sc. student · Materials engineering · Ulm, Germany</p>
         <h1>Umar Malik</h1>
         <p class="tagline">I test materials in the lab, model them in simulation and make the <em>data hold up</em>.</p>
-        <p class="lead">
-          M.Sc. Material Engineering student with a civil engineering foundation. I combine laboratory
-          characterisation of coatings, polymers and metals with simulation, data analysis and applied AI,
-          and I check every result against its source.
-        </p>
+        <p class="lead">I have a degree in civil engineering, work with coatings, polymers and metals in the lab, and evaluate the results with Python and simulation.</p>
+        <p class="wanted"><b>Looking for</b> <span>Working student roles, thesis projects and graduate positions anywhere in Germany</span></p>
         <div class="cta">
-          <a class="btn primary" href="#projects">View projects</a>
-          <a class="btn" href="{{ root }}assets/{{ cv }}" download="{{ cv }}"><svg class="i"><use href="#i-down"/></svg>Download CV</a>
+          <a class="btn primary" href="{{ root }}assets/{{ cv }}" download="{{ cv }}"><svg class="i"><use href="#i-down"/></svg>Download CV</a>
+          <a class="btn" href="#projects">View projects</a>
           <a class="btn" href="#contact">Get in touch</a>
         </div>
       </div>
@@ -109,9 +106,9 @@
 
     <div class="facts">
       <div class="fact"><b>1.3</b><span>B.Sc. final grade (GPA 3.7/4.0)</span></div>
-      <div class="fact"><b id="proj-count">{{ projects | length }}</b><span>technical projects</span></div>
+      <div class="fact"><b id="proj-count">{{ projects | length }}</b><span>projects</span></div>
       <div class="fact"><b>5</b><span>roles in Germany &amp; Pakistan</span></div>
-      <div class="fact"><b>3</b><span>languages: EN · DE · UR</span></div>
+      <div class="fact"><b>3</b><span>languages: EN C1 · DE B1 · UR</span></div>
     </div>
   </div>
 </header>
@@ -168,6 +165,7 @@
         <div class="body">
           <div class="top"><span class="cat">{{ p.label }}</span><span>{{ p.date }}</span></div>
           <h3>{{ p.title }}</h3>
+          <p class="context">{{ p.context }}</p>
           <p>{{ p.text }}</p>
           <div class="highlight">{{ p.highlight }}</div>
           <div class="tags">{% for tag in p.tags %}<span class="tag">{{ tag }}</span>{% endfor %}</div>
@@ -177,9 +175,10 @@
         </div>
       </article>
       {% else %}
-      <article class="proj reveal" data-cat="{{ p.areas | join(' ') }}">
+      <article class="proj{{ " more" if loop.index > main_projects }} reveal" data-cat="{{ p.areas | join(' ') }}">
         <div class="top"><span class="cat">{{ p.label }}</span><span>{{ p.date }}</span></div>
         <h3>{{ p.title }}</h3>
+        <p class="context">{{ p.context }}</p>
         <p>{{ p.text }}</p>
         <div class="highlight">{{ p.highlight }}</div>
         <div class="tags">{% for tag in p.tags %}<span class="tag">{{ tag }}</span>{% endfor %}</div>
@@ -190,6 +189,7 @@
       {% endif %}
       {% endfor %}
     </div>
+    <button class="btn show-all" id="show-all" type="button">Show all projects</button>
   </div>
 </section>
 
@@ -205,7 +205,7 @@
       <div class="skill">
         <h3>{{ skill.title }}</h3>
         <div class="tags">{% for tag in skill.tags %}<span class="tag">{{ tag }}</span>{% endfor %}</div>
-        <details><summary>Show all</summary><p>{{ skill.more }}</p></details>
+        <details><summary>Show all<span class="vh"> {{ skill.title }}</span></summary><p>{{ skill.more }}</p></details>
       </div>
       {% endfor %}
     </div>

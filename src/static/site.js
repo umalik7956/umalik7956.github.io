@@ -40,9 +40,24 @@
   // Project filters
   const filters = document.querySelectorAll(".filter");
   const projects = document.querySelectorAll(".proj");
+  const grid = document.querySelector(".grid");
+  const showAll = document.getElementById("show-all");
+  let expanded = false;
+  showAll.addEventListener("click", () => {
+    expanded = true;
+    grid.classList.add("all");
+    showAll.hidden = true;
+    // Keep keyboard users where they were: at the first project that just appeared
+    const first = grid.querySelector(".more h3");
+    first.tabIndex = -1;
+    first.focus({ preventScroll: true });
+  });
   filters.forEach(btn => btn.addEventListener("click", () => {
     filters.forEach(b => b.setAttribute("aria-pressed", b === btn));
     const f = btn.dataset.f;
+    // A filter shows every match, also projects that start out collapsed
+    grid.classList.toggle("all", f !== "all" || expanded);
+    showAll.hidden = f !== "all" || expanded;
     projects.forEach(p => { p.hidden = f !== "all" && !p.dataset.cat.split(" ").includes(f); });
     fitPreviews();
   }));
