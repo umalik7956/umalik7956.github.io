@@ -33,7 +33,7 @@ def person():
         "@context": "https://schema.org",
         "@type": "Person",
         "name": "Umar Malik",
-        "jobTitle": "Materials Engineer",
+        "description": "M.Sc. student in materials engineering",
         "url": SITE,
         "image": SITE + "assets/img/portrait.jpg",
         "address": {"@type": "PostalAddress", "addressLocality": "Ulm", "addressCountry": "DE"},
@@ -57,7 +57,7 @@ def render(lang):
     html = env.get_template("index.html").render(
         lang=lang, root=root, site=SITE, person=person(), counts=counts,
         cv="Umar_Malik_Lebenslauf.pdf" if lang == "de" else "Umar_Malik_CV.pdf",
-        jobs=content.JOBS, filters=content.FILTERS, projects=content.PROJECTS,
+        jobs=content.JOBS, filters=content.FILTERS, projects=content.PROJECTS, main_projects=content.MAIN_PROJECTS,
         skills=content.SKILLS, education=content.EDUCATION, extras=content.EXTRAS,
         css=static("styles.css", root), site_js=static("site.js"),
     )

@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Umar Malik – Werkstoffingenieur</title>
-<meta name="description" content="Umar Malik, Werkstoffingenieur und M.Sc.-Student in Ulm: Laborcharakterisierung von Beschichtungen, Polymeren und Metallen, Simulation und Datenanalyse.">
+<title>Umar Malik – Werkstofftechnik</title>
+<meta name="description" content="Umar Malik, Masterstudent der Werkstofftechnik in Ulm: Laborcharakterisierung von Beschichtungen, Polymeren und Metallen, Simulation und Datenanalyse.">
 <link rel="canonical" href="https://umalik7956.github.io/de/">
 <link rel="alternate" hreflang="en" href="https://umalik7956.github.io/">
 <link rel="alternate" hreflang="de" href="https://umalik7956.github.io/de/">
@@ -19,14 +19,14 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="de_DE">
 <meta property="og:url" content="https://umalik7956.github.io/de/">
-<meta property="og:title" content="Umar Malik – Werkstoffingenieur">
-<meta property="og:description" content="Werkstoffingenieur und M.Sc.-Student. Laborcharakterisierung, Simulation und Daten.">
+<meta property="og:title" content="Umar Malik – Werkstofftechnik">
+<meta property="og:description" content="Masterstudent der Werkstofftechnik. Laborcharakterisierung, Simulation und Daten.">
 <meta property="og:image" content="https://umalik7956.github.io/assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Umar Malik, Werkstoffingenieur. Ich prüfe Werkstoffe im Labor, modelliere sie in der Simulation und sorge dafür, dass die Daten belastbar sind.">
+<meta property="og:image:alt" content="Umar Malik, Masterstudent der Werkstofftechnik. Ich prüfe Werkstoffe im Labor, modelliere sie in der Simulation und sorge dafür, dass die Daten belastbar sind.">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Umar Malik", "jobTitle": "Materials Engineer", "url": "https://umalik7956.github.io/", "image": "https://umalik7956.github.io/assets/img/portrait.jpg", "address": {"@type": "PostalAddress", "addressLocality": "Ulm", "addressCountry": "DE"}, "alumniOf": {"@type": "CollegeOrUniversity", "name": "Indus University, Karachi"}, "affiliation": {"@type": "CollegeOrUniversity", "name": "Technische Hochschule Georg Agricola, Bochum"}, "knowsAbout": ["Materials testing", "Electrochemistry & surfaces", "Simulation & CAD", "Programming, data & AI", "Sustainability & LCA", "Quality & operations"], "sameAs": ["https://www.linkedin.com/in/umar-malik-5676221b0", "https://github.com/umalik7956"]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Umar Malik", "description": "M.Sc. student in materials engineering", "url": "https://umalik7956.github.io/", "image": "https://umalik7956.github.io/assets/img/portrait.jpg", "address": {"@type": "PostalAddress", "addressLocality": "Ulm", "addressCountry": "DE"}, "alumniOf": {"@type": "CollegeOrUniversity", "name": "Indus University, Karachi"}, "affiliation": {"@type": "CollegeOrUniversity", "name": "Technische Hochschule Georg Agricola, Bochum"}, "knowsAbout": ["Materials testing", "Electrochemistry & surfaces", "Simulation & CAD", "Programming, data & AI", "Sustainability & LCA", "Quality & operations"], "sameAs": ["https://www.linkedin.com/in/umar-malik-5676221b0", "https://github.com/umalik7956"]}</script>
 <script>
   // Before the first paint, so a saved dark theme never flashes light
   document.documentElement.classList.add("js");
@@ -68,6 +68,8 @@
       --rule: #2c2d31; --grid: rgb(236 232 223 / .035);
       --accent: #9fb1ff; --accent-soft: rgb(159 177 255 / .1); --on-accent: #111215;
     }
+    :root:not([data-theme="light"]) .sun { display: none; }
+    :root:not([data-theme="light"]) .moon { display: block; }
   }
 
   * { box-sizing: border-box; }
@@ -83,6 +85,7 @@
   .wrap { max-width: 1180px; margin: 0 auto; padding: 0 32px; }
   .skip { position: absolute; left: -9999px; }
   .skip:focus { left: 16px; top: 12px; z-index: 99; background: var(--bg); padding: 8px 12px; border: 1px solid var(--fg); }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   svg.i { width: 17px; height: 17px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
   .mono, .kicker, .when, .cat { font-family: var(--mono); }
 
@@ -117,7 +120,7 @@
   .mnav a { text-decoration: none; font-family: var(--serif); font-size: 1.35rem; padding: 10px 0; border-bottom: 1px solid var(--rule); }
   .mnav a:last-child { border-bottom: 0; }
   .mnav a:hover { color: var(--accent); }
-  .moon { display: none; }
+  :where(.moon) { display: none; }
   :root[data-theme="dark"] .sun { display: none; }
   :root[data-theme="dark"] .moon { display: block; }
 
@@ -143,7 +146,9 @@
     line-height: 1.28; letter-spacing: -.01em; margin: 0 0 22px; max-width: 30ch; color: var(--fg);
   }
   .tagline em { font-style: normal; color: var(--accent); }
-  .lead { font-size: 1.02rem; color: var(--muted); max-width: 56ch; margin: 0 0 34px; }
+  .lead { font-size: 1.02rem; color: var(--muted); max-width: 56ch; margin: 0 0 20px; }
+  .wanted { margin: 0 0 30px; max-width: 56ch; border-left: 2px solid var(--accent); padding-left: 16px; }
+  .wanted b { display: block; font: 500 .72rem/1.8 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
   .cta { display: flex; flex-wrap: wrap; gap: 10px 26px; align-items: center; }
   .btn {
     display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 2px;
@@ -219,6 +224,10 @@
   .proj .cat { color: var(--accent); }
   .proj h3 { margin: 0; font-size: 1.55rem; line-height: 1.18; max-width: 28ch; }
   .proj p { margin: 0; color: var(--muted); max-width: 62ch; }
+  .proj .context { font-size: .9rem; color: var(--faint); margin-top: -6px; }
+  .js .grid:not(.all) .more { display: none; }
+  .show-all { background: none; border-width: 0 0 1px; font-family: inherit; margin-top: 8px; }
+  html:not(.js) .show-all { display: none; }
   .highlight { border-left: 2px solid var(--accent); padding: 2px 0 2px 16px; color: var(--fg); max-width: 62ch; }
   .tags { display: block; margin-top: auto; padding-top: 8px; font-family: var(--mono); font-size: .74rem; line-height: 1.9; color: var(--muted); }
   .tag { display: inline; }
@@ -233,6 +242,7 @@
   .feature h3 { font-size: 2.1rem; max-width: 22ch; }
   .preview { position: relative; overflow: hidden; background: var(--paper-2); aspect-ratio: 16 / 10; border: 1px solid var(--fg); display: block; }
   .preview iframe { position: absolute; top: 0; left: 0; width: 1280px; height: 800px; border: 0; transform-origin: 0 0; pointer-events: none; background: #fff; }
+  .cover { position: absolute; inset: 0; z-index: 2; }
   .live {
     position: absolute; left: 0; bottom: 0; z-index: 1; display: inline-flex; align-items: center; gap: 8px;
     font-family: var(--mono); font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; padding: 7px 12px;
@@ -310,8 +320,8 @@
   /* ---------- Responsive ---------- */
   @media (max-width: 960px) {
     .wrap { padding: 0 24px; }
-    .hero-grid { grid-template-columns: 1fr; gap: 32px; }
-    .portrait { order: -1; justify-self: start; max-width: 200px; padding: 7px; }
+    .hero-grid { grid-template-columns: minmax(0, 1fr) 210px; gap: 36px; align-items: start; }
+    .portrait { padding: 7px; margin-top: 8px; }
     .sec-head { grid-template-columns: 1fr; gap: 14px; }
     .sec-head p { justify-self: start; text-align: left; }
     .job { grid-template-columns: 1fr; gap: 6px; }
@@ -327,7 +337,17 @@
   @media (max-width: 640px) {
     body { font-size: 16px; }
     .wrap { padding: 0 20px; }
-    .hero { padding-top: 48px; }
+    .hero { padding-top: 32px; }
+    .hero-grid { display: block; }
+    .portrait { position: absolute; top: 0; right: 20px; width: 112px; margin: 0; padding: 5px; }
+    .portrait::before, .portrait::after { width: 9px; height: 9px; }
+    .portrait::before { top: -6px; left: -6px; }
+    .portrait::after { bottom: -6px; right: -6px; }
+    .overline { padding-right: 132px; font-size: .68rem; min-height: 3.6em; }
+    h1 { font-size: 3.1rem; margin: 10px 0 18px; max-width: 5ch; }
+    .tagline { font-size: 1.3rem; margin-bottom: 14px; }
+    .lead { font-size: .97rem; line-height: 1.5; margin-bottom: 14px; }
+    .wanted { font-size: .97rem; line-height: 1.45; margin-bottom: 18px; }
     section { padding-top: 80px; }
     main > section:last-of-type { padding-bottom: 80px; }
     .facts { grid-template-columns: 1fr 1fr; margin-top: 56px; }
@@ -346,8 +366,9 @@
     }
     html { font-size: 10.5px; }
     body { font-size: 8.8pt; line-height: 1.45; }
-    nav, .filters, .preview, .cta, .portrait, .hero::before, .skill summary, footer { display: none !important; }
+    nav, .filters, .preview, .cta, .portrait, .hero::before, .skill summary, .show-all, footer { display: none !important; }
     .js .reveal { opacity: 1; transform: none; }
+    .js .grid:not(.all) .more { display: flex; }
     .hero { padding-top: 0; }
     .hero-grid, .feature, .feature.flip { display: block; }
     h1 { font-size: 34pt; margin: 8px 0 10px; }
@@ -415,15 +436,14 @@
   <div class="wrap">
     <div class="hero-grid">
       <div>
-        <p class="overline">Werkstoffingenieur · M.Sc. · Ulm, Deutschland</p>
+        <p class="overline">Masterstudent · Werkstofftechnik · Ulm</p>
         <h1>Umar Malik</h1>
         <p class="tagline">Ich prüfe Werkstoffe im Labor, modelliere sie in der Simulation und sorge dafür, dass die <em>Daten belastbar sind</em>.</p>
-        <p class="lead">
-          M.Sc.-Student der Werkstofftechnik mit Hintergrund im Bauingenieurwesen. Ich verbinde die Laborcharakterisierung von Beschichtungen, Polymeren und Metallen mit Simulation, Datenanalyse und angewandter KI und gleiche jedes Ergebnis mit seiner Quelle ab.
-        </p>
+        <p class="lead">Mit einem Bachelor im Bauingenieurwesen untersuche ich im Labor Beschichtungen, Polymere und Metalle und werte die Ergebnisse mit Python und Simulation aus.</p>
+        <p class="wanted"><b>Ich suche</b> <span>Werkstudentenstelle, Abschlussarbeit oder Berufseinstieg, deutschlandweit</span></p>
         <div class="cta">
-          <a class="btn primary" href="#projects">Projekte ansehen</a>
-          <a class="btn" href="../assets/Umar_Malik_Lebenslauf.pdf" download="Umar_Malik_Lebenslauf.pdf"><svg class="i"><use href="#i-down"/></svg>Lebenslauf herunterladen</a>
+          <a class="btn primary" href="../assets/Umar_Malik_Lebenslauf.pdf" download="Umar_Malik_Lebenslauf.pdf"><svg class="i"><use href="#i-down"/></svg>Lebenslauf herunterladen</a>
+          <a class="btn" href="#projects">Projekte ansehen</a>
           <a class="btn" href="#contact">Kontakt aufnehmen</a>
         </div>
       </div>
@@ -432,9 +452,9 @@
 
     <div class="facts">
       <div class="fact"><b>1,3</b><span>B.Sc.-Abschlussnote (GPA 3,7/4,0)</span></div>
-      <div class="fact"><b id="proj-count">15</b><span>technische Projekte</span></div>
+      <div class="fact"><b id="proj-count">15</b><span>Projekte</span></div>
       <div class="fact"><b>5</b><span>Stationen in Deutschland &amp; Pakistan</span></div>
-      <div class="fact"><b>3</b><span>Sprachen: EN · DE · UR</span></div>
+      <div class="fact"><b>3</b><span>Sprachen: EN C1 · DE B1 · UR</span></div>
     </div>
   </div>
 </header>
@@ -451,7 +471,7 @@
       <li class="job reveal">
         <div class="when">11/2026 – heute<span class="where">Ulm, Deutschland</span></div>
         <div>
-          <h3>Praktikant, Produktmanagement &amp; Prozesstechnik</h3><span class="org">Wieland-Werke AG</span>
+          <h3>Praktikant, Product Management and Process Technology</h3><span class="org">Wieland-Werke AG</span>
           <ul>
             <li>Validierung korrosionssicherer Einsatzgrenzen von Rohrwerkstoffen (Kupfer, Kupfer-Nickel-Legierungen, Edelstahl, Titan) in verschiedenen Medien und Strukturierung widersprüchlicher Werkstoffdaten aus mehreren Quellen.</li>
             <li>Bewertung der Wieland-eigenen Auslegungssoftware ThermalX und Arbeit mit HTRI zur Wärmeübertragung in Rohren und Wärmeübertragern.</li>
@@ -461,11 +481,11 @@
       <li class="job reveal">
         <div class="when">07/2025 – 12/2025<span class="where">Lünen, Deutschland</span></div>
         <div>
-          <h3>Produktionsmitarbeiter</h3><span class="org">TAROX AG</span>
+          <h3>Production Assistant</h3><span class="org">TAROX AG</span>
           <ul>
             <li>Montage und Konfiguration von Mainboards, CPUs, RAM und SSDs zu Systemen nach Arbeitsanweisung, im Wechselschichtbetrieb in internationalen Teams.</li>
-            <li>Funktionsprüfungen und Qualitätskontrollen in der Serienfertigung; Dokumentation fehlerhafter Einheiten für Nacharbeit, Reparatur oder Rücksendung.</li>
-            <li>Standardisierung der Prüfdokumentation, sodass jedes Ergebnis auf seine Einheit rückverfolgbar blieb <span class="metric">−15 % Dokumentationsfehler</span></li>
+            <li>Funktionsprüfungen und Qualitätskontrollen in der Serienfertigung; Dokumentation fehlerhafter Geräte für Nacharbeit, Reparatur oder Rücksendung.</li>
+            <li>Standardisierung der Prüfdokumentation, sodass jedes Ergebnis dem geprüften Gerät eindeutig zugeordnet blieb <span class="metric">rund −15 % Dokumentationsfehler</span></li>
           </ul>
         </div>
       </li>
@@ -477,7 +497,7 @@
             <li>Koordination von Lieferanten, Technikern und Gewerken auf mehreren Baustellen, inklusive Terminplanung und täglichem Einkauf.</li>
             <li>Wareneingangsprüfung gegen Spezifikationen und Erstellung von Sonderfreigabeanträgen für abweichende Lieferungen.</li>
             <li>Vergleich von Materialalternativen nach Ressourcen- und Umweltwirkung sowie Kosten als Grundlage für Spezifikationsentscheidungen.</li>
-            <li>Einführung erweiterter Sicherheitsprotokolle auf mehreren Baustellen <span class="metric">−18 % Sicherheitsvorfälle</span></li>
+            <li>Einführung zusätzlicher Arbeitsschutzmaßnahmen auf mehreren Baustellen <span class="metric">rund −18 % Vorfälle auf der Baustelle</span></li>
           </ul>
         </div>
       </li>
@@ -486,7 +506,7 @@
         <div>
           <h3>Operations &amp; Marketing Manager</h3><span class="org">The Family Communication</span>
           <ul>
-            <li>Leitung des Operations-Teams und der Lieferantenkoordination, Durchführung von Marketingkampagnen von der Planung bis zur Auswertung sowie Test interner Tools nach schriftlichen Testprotokollen.</li>
+            <li>Leitung des Operations-Teams und der Lieferantenkoordination, Durchführung von Marketingkampagnen von der Planung bis zur Auswertung sowie Test interner Tools nach schriftlichen Prüfplänen.</li>
           </ul>
         </div>
       </li>
@@ -495,7 +515,7 @@
         <div>
           <h3>Praktikant, Hochbau</h3><span class="org">N. Hussain Engineering &amp; EMP Company</span>
           <ul>
-            <li>Pflichtpraktikum des B.Sc. an einem mehrgeschossigen Gebäude: Schalungsausführung, Layoutplanung sowie Baufortschritts- und Bestandsdokumentation.</li>
+            <li>Pflichtpraktikum des B.Sc. an einem mehrgeschossigen Gebäude: Schalungsausführung, Absteckung sowie Baufortschritts- und Bestandsdokumentation.</li>
           </ul>
         </div>
       </li>
@@ -522,19 +542,21 @@
 
     <div class="grid">
       <article class="proj feature reveal" data-cat="data sim">
-        <a class="preview" href="../heat-pump-estimator/index.html" target="_blank" rel="noopener" aria-label="Wärmepumpen-Rechner in neuem Tab öffnen">
+        <div class="preview">
           <iframe src="../heat-pump-estimator/index.html" loading="lazy" scrolling="no" tabindex="-1" title="Vorschau des Wärmepumpen-Rechners" aria-hidden="true"></iframe>
           <span class="live"><span class="dot"></span>Live-Tool</span>
-        </a>
+          <a class="cover" href="../heat-pump-estimator/index.html" target="_blank" rel="noopener" aria-label="Wärmepumpen-Rechner in neuem Tab öffnen"></a>
+        </div>
         <div class="body">
           <div class="top"><span class="cat">Web-Tool</span><span>2026</span></div>
           <h3>Rechner für COP und Amortisation industrieller Wärmepumpen</h3>
+          <p class="context">Eigenes Projekt</p>
           <p>Ein Browser-Tool für die Erstbewertung industrieller Wärmepumpen im Vergleich zum Gaskessel, von der Thermodynamik bis zum Business Case. Es läuft offline in einer einzigen HTML-Datei.</p>
-          <div class="highlight">COP nach Carnot und Lorenz mit Temperaturgleit für R717, R744, R1234ze(E) und R1233zd(E), Monatsprofile, Kapitalwert, IRR, LCOH und CO₂ sowie A/B-Szenarien.</div>
+          <div class="highlight">COP nach Carnot für R717, R1234ze(E) und R1233zd(E), nach Lorenz mit Temperaturgleit auf der Senkenseite für transkritisches R744, Monatsprofile, Kapitalwert, IRR, LCOH und CO₂ sowie A/B-Szenarien.</div>
           <div class="tags"><span class="tag">JavaScript</span><span class="tag">Thermodynamik</span><span class="tag">Wirtschaftlichkeit</span></div>
           <div class="links">
-            <a href="../heat-pump-estimator/index.html" target="_blank" rel="noopener">Tool öffnen <svg class="i"><use href="#i-arrow"/></svg></a>
-            <a href="https://github.com/umalik7956/umalik7956.github.io/blob/main/heat-pump-estimator/README.md" target="_blank" rel="noopener">Methodik <svg class="i"><use href="#i-arrow"/></svg></a>
+            <a href="../heat-pump-estimator/index.html" target="_blank" rel="noopener">Tool öffnen (Englisch) <svg class="i"><use href="#i-arrow"/></svg></a>
+            <a href="https://github.com/umalik7956/umalik7956.github.io/blob/main/heat-pump-estimator/README.md" target="_blank" rel="noopener">Methodik (Englisch) <svg class="i"><use href="#i-arrow"/></svg></a>
           </div>
         </div>
       </article>
@@ -546,7 +568,8 @@
         <div class="body">
           <div class="top"><span class="cat">Labor &amp; Werkstoffe</span><span>2026</span></div>
           <h3>Reibung &amp; Geräusche Elastomer–Stahl: jede Störung ihrer Ursache zuordnen</h3>
-          <p>Pin-on-Disc-Studie mit Stiften aus EPDM, NBR und PU auf einer 100Cr6-Scheibe. FFT, Ordnungsanalyse, Hüllkurven- und Kohärenzanalyse trennen tribologische Geräusche (Stick-Slip, Quietschen, Verschleißpartikel) von Prüfstandsfehlern (Planlaufabweichung der Scheibe, Antriebston, Lagerschaden).</p>
+          <p class="context">Eigenes Projekt</p>
+          <p>Auswertemethode für Pin-on-Disc-Versuche (EPDM, NBR und PU auf 100Cr6), entwickelt an simulierten Datensätzen. FFT, Ordnungsanalyse, Hüllkurven- und Kohärenzanalyse trennen tribologische Geräusche (Stick-Slip, Quietschen, Verschleißpartikel) von Prüfstandsfehlern (Planlaufabweichung der Scheibe, Antriebston, Lagerschaden).</p>
           <div class="highlight">An 1.512 physikbasiert simulierten Datensätzen ordnete die systematische Analyse 92,9 % der Störungen der richtigen Ursache zu, gegenüber 76,4 % bei einer reinen FFT-Betrachtung. An 187 gemessenen Reibversuchen mit Holz und Mörtel (EPFL-Datensatz) stimmte die Auswertung mit den Werten der ursprünglichen Autoren überein (r = 0,99).</div>
           <div class="tags"><span class="tag">Python</span><span class="tag">SciPy</span><span class="tag">FFT</span><span class="tag">Ordnungsanalyse</span><span class="tag">Tribologie</span></div>
           <div class="links">
@@ -558,14 +581,16 @@
       <article class="proj reveal" data-cat="lab">
         <div class="top"><span class="cat">Labor &amp; Werkstoffe</span><span>2025 – 2026</span></div>
         <h3>Chemischer Abbau von PU- und ORMOCER-Schutzbeschichtungen</h3>
+        <p class="context">TH Georg Agricola, Bochum</p>
         <p>FTIR und Farbmetrik an Beschichtungen historischer Rohrleitungen auf Zollverein und der Henrichshütte nach 27 Jahren Freibewitterung.</p>
-        <div class="highlight">Der nahezu vollständige Verlust der Carbonyl- und Amid-II-Banden belegte Kettenspaltung und Photooxidation. PU blieb farblich gleichmäßiger (mittleres ΔE*ab 4,38–4,62 gegenüber 6,37–7,22).</div>
+        <div class="highlight">Der nahezu vollständige Verlust der Carbonyl- und Amid-II-Banden deutet auf Kettenspaltung und Photooxidation hin. PU blieb zwischen besonnten und verschatteten Bereichen farblich gleichmäßiger als ORMOCER (mittleres ΔE*ab 4,38–4,62 gegenüber 6,37–7,22).</div>
         <div class="tags"><span class="tag">FTIR</span><span class="tag">CIE Lab</span><span class="tag">OriginLab</span><span class="tag">Excel</span></div>
       </article>
 
       <article class="proj reveal" data-cat="lab">
         <div class="top"><span class="cat">Labor &amp; Werkstoffe</span><span>Sommer 2026</span></div>
         <h3>Zustands- und Korrosionserfassung der Kühlkästen am Hochofen 3, Henrichshütte</h3>
+        <p class="context">TH Georg Agricola, Bochum</p>
         <p>Zustandserfassung nach EN 16096 der historischen Kühlkästen auf allen Ofenebenen, mit einem Positionscode, damit jedes Ergebnis seinem Kühlkasten zugeordnet bleibt. Studienarbeit im Zweierteam.</p>
         <div class="highlight">Mein Anteil: Inventarisierungsstrategie, Auswahl von 9 repräsentativen Kühlkästen, Bewertung der Umgebungsbelastung am Standort und Untersuchungsplan (RFA, REM-EDX, Ionenchromatographie) für Korrosionsprodukte und Schadsalze.</div>
         <div class="tags"><span class="tag">EN 16096</span><span class="tag">Korrosion</span><span class="tag">Denkmalpflege</span><span class="tag">Untersuchungsplan</span></div>
@@ -574,6 +599,7 @@
       <article class="proj reveal" data-cat="lab">
         <div class="top"><span class="cat">Labor &amp; Werkstoffe</span><span>Winter 2025</span></div>
         <h3>Alterung von HDPE-Trinkwasserrohren im Erdreich</h3>
+        <p class="context">TH Georg Agricola, Bochum</p>
         <p>Autoxidationspfad von HDPE-Rohren und die synergistische Wirkung von Chlordioxid auf den Abbau der Antioxidantien.</p>
         <div class="highlight">Vorschlag eines 3×3-faktoriellen Protokolls zur künstlichen Alterung mit OIT und FTIR-Carbonylindex sowie Arrhenius-Modellierung zur Lebensdauerprognose.</div>
         <div class="tags"><span class="tag">OIT</span><span class="tag">FTIR-Carbonylindex</span><span class="tag">Arrhenius</span><span class="tag">ISO 1167</span></div>
@@ -582,6 +608,7 @@
       <article class="proj reveal" data-cat="lab">
         <div class="top"><span class="cat">Labor &amp; Werkstoffe</span><span>2026</span></div>
         <h3>Elektrochemische Prüfung &amp; Zinkabscheidung auf S235JR-Stahl</h3>
+        <p class="context">TH Georg Agricola, Bochum</p>
         <p>SOP EC 01 für galvanische Zinkabscheidung und Korrosionsprüfung in der Dreielektrodenzelle verfasst, mit Festlegung aller steuerbaren Variablen.</p>
         <div class="highlight">Zyklovoltammetrie, galvanostatische Abscheidung, Gravimetrie gegen das Faradaysche Gesetz und Tafel-Extrapolation (ASTM G102) in einem Auswerteablauf.</div>
         <div class="tags"><span class="tag">Potentiostat</span><span class="tag">CV</span><span class="tag">EIS</span><span class="tag">ASTM G102</span></div>
@@ -590,75 +617,85 @@
       <article class="proj reveal" data-cat="sim">
         <div class="top"><span class="cat">Simulation &amp; Konstruktion</span><span>2026</span></div>
         <h3>Schutzverpackung für ein 18-kg-Tischgerät</h3>
+        <p class="context">TH Georg Agricola, Bochum</p>
         <p>Drei Verpackungskonzepte in SolidWorks modelliert und in ANSYS Explicit Dynamics unter Lastfällen nach ASTM D4169 verglichen.</p>
-        <div class="highlight">Auswahl eines entkoppelten zweistufigen Konzepts: rund 15 % geringere modellierte Spitzenbeschleunigung bei 74 % weniger Polsterschaum.</div>
+        <div class="highlight">Auswahl eines entkoppelten zweistufigen Konzepts: rund 15 % geringere modellierte Spitzenbeschleunigung als beim Ausgangskonzept, bei 74 % weniger Polsterschaum.</div>
         <div class="tags"><span class="tag">SolidWorks</span><span class="tag">ANSYS Explicit</span><span class="tag">Crushable foam</span><span class="tag">ASTM D3332</span></div>
       </article>
 
       <article class="proj reveal" data-cat="sim">
         <div class="top"><span class="cat">Simulation &amp; Konstruktion</span><span>01/2025 – 04/2025</span></div>
         <h3>Laborprüfstand mit Messtechnik</h3>
+        <p class="context">Eigenes Projekt</p>
         <p>Anpassbaren Prüfstand komplett aufgebaut: Vorrichtungen gefertigt, Sensorik konfiguriert und Verkabelung für eine zuverlässige Datenerfassung verlegt.</p>
         <div class="highlight">Eigene Vorrichtungen in SolidWorks bei wechselnden Versuchsbedingungen konstruiert; akustische Messungen mit kalibrierter, dokumentierter Messtechnik.</div>
         <div class="tags"><span class="tag">SolidWorks</span><span class="tag">Sensorik</span><span class="tag">Akustik</span><span class="tag">Kalibrierung</span></div>
       </article>
 
-      <article class="proj reveal" data-cat="sim data">
+      <article class="proj more reveal" data-cat="sim data">
         <div class="top"><span class="cat">Simulation &amp; Konstruktion</span><span>2021 – 2022</span></div>
         <h3>Regenwasserkanal-Bemessung mit gegengeprüften Spitzenabflussmodellen</h3>
-        <p>Eine Bemessung auf drei unabhängigen Wegen geprüft (hydrodynamisches Modell, Skript und Arbeitsmappe), damit kein Ergebnis von einem einzigen Werkzeug abhängt.</p>
+        <p class="context">Eigenes Projekt</p>
+        <p>Eine Bemessung für ein Beispielgebiet auf drei unabhängigen Wegen geprüft (hydrodynamisches Modell, Skript und Arbeitsmappe), damit kein Ergebnis von einem einzigen Werkzeug abhängt.</p>
         <div class="highlight">Bemessungsregen nach DWA-A 118 mit dynamischer Wellenberechnung; Massenbilanz geschlossen und Fließzeitverfahren mit hydrodynamischer Berechnung verglichen.</div>
         <div class="tags"><span class="tag">EPA SWMM5</span><span class="tag">pyswmm</span><span class="tag">GNU Octave</span><span class="tag">Excel</span></div>
       </article>
 
-      <article class="proj reveal" data-cat="data">
+      <article class="proj more reveal" data-cat="data">
         <div class="top"><span class="cat">Daten &amp; Software</span><span>2019 – 2020</span></div>
-        <h3>Datenprüfung einer großen geotechnischen Messreihe</h3>
-        <p>Python-Pipeline, die Lücken, Duplikate, Einheitenverwechslungen und fehlerhafte Einträge markierte und echte Anomalien von Aufzeichnungsartefakten trennte.</p>
+        <h3>Datenprüfung für eine geotechnische Messreihe</h3>
+        <p class="context">Studienarbeit, Indus University</p>
+        <p>Python-Pipeline, entwickelt an einem synthetischen Datensatz zu Setzungen und Porenwasserdruck. Sie markiert Lücken, Duplikate, Einheitenverwechslungen und fehlerhafte Einträge und trennt echte Anomalien von Aufzeichnungsartefakten.</p>
         <div class="highlight">Maschinenlesbares Änderungsprotokoll, Trendvalidierung in MATLAB und ein Excel-QS-Dashboard, in dem jeder Wert auf seine Ursprungsmessung zurückführbar ist.</div>
         <div class="tags"><span class="tag">Python</span><span class="tag">pandas</span><span class="tag">MATLAB</span><span class="tag">Excel</span></div>
       </article>
 
-      <article class="proj reveal" data-cat="lab data">
+      <article class="proj more reveal" data-cat="lab data">
         <div class="top"><span class="cat">Labor &amp; Werkstoffe</span><span>2019</span></div>
         <h3>Betonprüfung &amp; Qualitätssicherung</h3>
+        <p class="context">Studienarbeit, Indus University</p>
         <p>30 Würfelproben aus 5 Chargen nach DIN EN 12390 geprüft; Chargenstatistik per Z-Score auf Ausreißer untersucht.</p>
         <div class="highlight">Einen Ausreißer auf einen zu früh aus der Nachbehandlung entnommenen Würfel zurückgeführt und als Korrekturmaßnahme ein gegengezeichnetes Nachbehandlungsprotokoll eingeführt.</div>
         <div class="tags"><span class="tag">DIN EN 12390</span><span class="tag">Setzmaß</span><span class="tag">Statistik</span></div>
       </article>
 
-      <article class="proj reveal" data-cat="eco">
+      <article class="proj more reveal" data-cat="eco">
         <div class="top"><span class="cat">Nachhaltigkeit</span><span>2020 – 2021</span></div>
         <h3>UVP &amp; Ökobilanz von Baustoffen</h3>
+        <p class="context">Studienarbeit, Indus University</p>
         <p>Umweltverträglichkeitsprüfung anhand von Emissions- und Ressourcenindikatoren über den Lebenszyklus der Baustoffe, mit Minderungs- und Wiederverwendungsmaßnahmen.</p>
         <div class="highlight">Eine vereinfachte Ökobilanz in GaBi zeigte rund 10 % CO₂-Einsparpotenzial durch Materialsubstitution.</div>
         <div class="tags"><span class="tag">GaBi</span><span class="tag">Ökobilanz</span><span class="tag">Excel</span></div>
       </article>
 
-      <article class="proj reveal" data-cat="pm">
+      <article class="proj more reveal" data-cat="pm">
         <div class="top"><span class="cat">Prozesse &amp; Projekte</span><span>2021 – 2022</span></div>
         <h3>Bauablaufplanung &amp; Kostenschätzung</h3>
+        <p class="context">Studienarbeit, Indus University</p>
         <p>Vollständiger Projektplan mit Zeitplan, Ressourcenzuordnung, Meilensteinen und mengenbasierter Kostenschätzung, nachgebaut in MS Project mit Earned-Value-Basisplan.</p>
         <div class="highlight">Analyse des kritischen Pfads und Umplanung der Abfolge verkürzten die geplante Dauer um rund 8 % bei gleichem Ressourceneinsatz.</div>
         <div class="tags"><span class="tag">MS Project</span><span class="tag">CPM</span><span class="tag">Earned Value</span></div>
       </article>
 
-      <article class="proj reveal" data-cat="pm">
+      <article class="proj more reveal" data-cat="pm">
         <div class="top"><span class="cat">Prozesse &amp; Projekte</span><span>2026</span></div>
         <h3>Neugestaltung eines Prozesses zur Seminarorganisation</h3>
-        <p>Leitfaden für eine Veranstaltungsreihe in mehreren Städten an drei Kriterien geprüft: benannte Verantwortung, Frist und festgelegte Rückfallentscheidung.</p>
+        <p class="context">Fallstudie</p>
+        <p>Leitfaden für eine Veranstaltungsreihe in mehreren Städten an drei Kriterien geprüft: benannte Verantwortung, Frist und festgelegte Ausweichlösung.</p>
         <div class="highlight">9 Stellen identifiziert, an denen Aufgaben ihre Verantwortlichen verloren, und diese in eine Verantwortungsmatrix mit Go/No-Go-Prüfpunkt 4 Wochen vor dem Termin überführt.</div>
         <div class="tags"><span class="tag">Prozessaudit</span><span class="tag">RACI</span><span class="tag">Word</span><span class="tag">Excel</span></div>
       </article>
 
-      <article class="proj reveal" data-cat="pm data">
+      <article class="proj more reveal" data-cat="pm data">
         <div class="top"><span class="cat">Prozesse &amp; Projekte</span><span>2021 – 2023</span></div>
         <h3>Geschäftspartnerprüfung beim Lieferanten-Onboarding</h3>
+        <p class="context">The Family Communication, Karachi</p>
         <p>Eine Prüfcheckliste und eine Tracking-Datenbank, damit jeder Fall gleich dokumentiert ist und ohne Verlust seiner Historie übergeben werden kann.</p>
         <div class="highlight">Reporting mit Live-Formeln zu Durchlaufzeit, Ablehnungsquote nach Rechtsraum und Engpassursache, direkt aus den Falldaten.</div>
         <div class="tags"><span class="tag">Excel</span><span class="tag">Prozessdesign</span><span class="tag">Reporting</span></div>
       </article>
     </div>
+    <button class="btn show-all" id="show-all" type="button">Alle Projekte anzeigen</button>
   </div>
 </section>
 
@@ -672,33 +709,33 @@
     <div class="skills reveal">
       <div class="skill">
         <h3>Werkstoffprüfung</h3>
-        <div class="tags"><span class="tag">FTIR · Raman · XPS</span><span class="tag">SEM / EDX</span><span class="tag">Metallographie</span><span class="tag">DSC</span><span class="tag">Zug- &amp; Biegeversuch</span><span class="tag">Härteprüfung</span><span class="tag">CIE Lab</span><span class="tag">Schichthaftung</span></div>
-        <details><summary>Alle anzeigen</summary><p>Lichtmikroskopie, thermische Analyse, Oberflächenrauheit, Kontaktwinkel, Rheometer und Viskosimeter (Grundlagen), Gitterschnitt (ISO 2409), Schäl- und Verbundfestigkeit, Wasch-, Abrieb- und Alterungsprüfungen, Reibung und Verschleiß, Elastomerprüfung, Betonprüfung (DIN EN 12390).</p></details>
+        <div class="tags"><span class="tag">FTIR · Raman · XPS</span><span class="tag">REM / EDX</span><span class="tag">Metallographie</span><span class="tag">DSC</span><span class="tag">Zug- &amp; Biegeversuch</span><span class="tag">Härteprüfung</span><span class="tag">CIE Lab</span><span class="tag">Schichthaftung</span></div>
+        <details><summary>Alle anzeigen<span class="vh"> Werkstoffprüfung</span></summary><p>Lichtmikroskopie, thermische Analyse, Oberflächenrauheit, Kontaktwinkel, Rheometer und Viskosimeter (Grundlagen), Gitterschnitt (ISO 2409), Schäl- und Verbundfestigkeit, Wasch-, Abrieb- und Alterungsprüfungen, Reibung und Verschleiß, Elastomerprüfung, Betonprüfung (DIN EN 12390).</p></details>
       </div>
       <div class="skill">
         <h3>Elektrochemie &amp; Oberflächen</h3>
         <div class="tags"><span class="tag">Potentiostat</span><span class="tag">CV · EIS</span><span class="tag">Polarisationskurven</span><span class="tag">Galvanische Abscheidung</span><span class="tag">Korrosionsprüfung</span><span class="tag">Dünnschichten</span></div>
-        <details><summary>Alle anzeigen</summary><p>Dreielektroden- und Korrosionszellen, CVD, Sputtern, Aufdampfen, Spin-Coating, Nass- und Trockenätzen, Photolithographie und Aluminium-Vorbehandlung (Laborpraktika), Mahlen in Kugel- und Planetenkugelmühlen, Feuchtekonditionierung, gravimetrische Wasseraufnahme. Dazu Labormesstechnik: Prüfstände, Sensorik, Thermoelemente, Kalibrierung, Gage R&amp;R, Oszilloskop, Zyklentests an Batteriezellen, Vector CANoe/CANalyzer, HV-Schulung.</p></details>
+        <details><summary>Alle anzeigen<span class="vh"> Elektrochemie &amp; Oberflächen</span></summary><p>Dreielektroden- und Korrosionszellen, CVD, Sputtern, Aufdampfen, Spin-Coating, Nass- und Trockenätzen, Photolithographie und Aluminium-Vorbehandlung (Laborpraktika), Mahlen in Kugel- und Planetenkugelmühlen, Feuchtekonditionierung, gravimetrische Wasseraufnahme. Dazu Labormesstechnik: Prüfstände, Sensorik, Thermoelemente, Kalibrierung, Gage R&amp;R, Oszilloskop, Zyklentests an Batteriezellen, Vector CANoe/CANalyzer, HV-Schulung.</p></details>
       </div>
       <div class="skill">
         <h3>Simulation &amp; CAD</h3>
         <div class="tags"><span class="tag">ANSYS</span><span class="tag">COMSOL</span><span class="tag">OpenFOAM</span><span class="tag">SolidWorks</span><span class="tag">HTRI</span><span class="tag">AutoCAD</span><span class="tag">Revit</span></div>
-        <details><summary>Alle anzeigen</summary><p>ANSYS Static Structural, Explicit Dynamics, Fluent und CFX; konjugierte Wärmeübertragung; Simulink und 1D-Systemmodellierung; LTspice; EPA SWMM5; Topologieoptimierung; Tekla Structures, STAAD.Pro, ETABS, SAP2000, BIM und IFC; Creo und Siemens NX (Studium).</p></details>
+        <details><summary>Alle anzeigen<span class="vh"> Simulation &amp; CAD</span></summary><p>ANSYS Static Structural, Explicit Dynamics, Fluent und CFX; konjugierte Wärmeübertragung; Simulink und 1D-Systemmodellierung; LTspice; EPA SWMM5; Topologieoptimierung; Tekla Structures, STAAD.Pro, ETABS, SAP2000, BIM und IFC; Creo und Siemens NX (Studium).</p></details>
       </div>
       <div class="skill">
         <h3>Programmierung, Daten &amp; KI</h3>
         <div class="tags"><span class="tag">Python</span><span class="tag">pandas · NumPy</span><span class="tag">scikit-learn</span><span class="tag">MATLAB</span><span class="tag">SQL</span><span class="tag">Excel VBA</span><span class="tag">LLM-Pipelines</span></div>
-        <details><summary>Alle anzeigen</summary><p>Matplotlib, TensorFlow, Gerätesteuerung, GNU Octave, Power Query, Git, C# (Studium), Statistik und DoE (Minitab), Zeitreihenprognose, Fine-Tuning für Computer Vision, Speech-to-Text, NLP, FFT-Signalverarbeitung, an Messdaten angepasste physikalische Modelle.</p></details>
+        <details><summary>Alle anzeigen<span class="vh"> Programmierung, Daten &amp; KI</span></summary><p>Matplotlib, TensorFlow, Gerätesteuerung, GNU Octave, Power Query, Git, C# (Studium), Statistik und DoE (Minitab), Zeitreihenprognose, Fine-Tuning für Computer Vision, Speech-to-Text, NLP, FFT-Signalverarbeitung, an Messdaten angepasste physikalische Modelle.</p></details>
       </div>
       <div class="skill">
         <h3>Nachhaltigkeit &amp; Ökobilanz</h3>
         <div class="tags"><span class="tag">ISO 14040/44</span><span class="tag">openLCA</span><span class="tag">GaBi</span><span class="tag">ecoinvent</span><span class="tag">CO₂e · Scope 3</span><span class="tag">Ökodesign</span></div>
-        <details><summary>Alle anzeigen</summary><p>Lebenszykluskosten, Erhebung von Umweltdaten bei Lieferanten und Standorten, Stücklisten, R-Strategien und Demontagebewertung, multikriterielle Analyse. Selbststudium: GHG Protocol, CSRD, ESRS, SBTi.</p></details>
+        <details><summary>Alle anzeigen<span class="vh"> Nachhaltigkeit &amp; Ökobilanz</span></summary><p>Lebenszykluskosten, Erhebung von Umweltdaten bei Lieferanten und Standorten, Stücklisten, R-Strategien und Demontagebewertung, multikriterielle Analyse. Selbststudium: GHG Protocol, CSRD, ESRS, SBTi.</p></details>
       </div>
       <div class="skill">
         <h3>Qualität &amp; Betrieb</h3>
         <div class="tags"><span class="tag">SOPs</span><span class="tag">Wareneingangsprüfung</span><span class="tag">FMEA</span><span class="tag">Fehlerbaumanalyse</span><span class="tag">RACI</span><span class="tag">MS Project</span><span class="tag">Power BI</span></div>
-        <details><summary>Alle anzeigen</summary><p>Sonderfreigabeanträge, Gap-Analyse gegen eine Norm, Auditunterstützung, Anforderungsdokumentation, Prozesslandkarten, kritischer Pfad und Earned Value, Leistungsverzeichnisse, Ausschreibungsunterlagen, Workshop-Moderation, Microsoft 365, SharePoint, Power Apps, Power Automate, Notion, Salesforce, Adobe (Grundlagen).</p></details>
+        <details><summary>Alle anzeigen<span class="vh"> Qualität &amp; Betrieb</span></summary><p>Sonderfreigabeanträge, Gap-Analyse gegen eine Norm, Auditunterstützung, Anforderungsdokumentation, Prozesslandkarten, kritischer Pfad und Earned Value, Leistungsverzeichnisse, Ausschreibungsunterlagen, Workshop-Moderation, Microsoft 365, SharePoint, Power Apps, Power Automate, Notion, Salesforce, Adobe (Grundlagen).</p></details>
       </div>
     </div>
   </div>
@@ -714,7 +751,7 @@
     <div class="edu">
       <div class="edu-card reveal">
         <span class="when">03/2024 – heute · bis 03/2028</span>
-        <h3>M.Sc. Werkstofftechnik &amp; Industriekultur</h3>
+        <h3>M.Sc. Material Engineering and Industrial Heritage Conservation (Werkstofftechnik)</h3>
         <span class="org">Technische Hochschule Georg Agricola, Bochum</span>
         <p>Oberflächentechnik, Korrosion und Tribologie von Metallen und Nichtmetallen, Alterungssimulation, Pulvermetallurgie, additive Fertigung, Baustoffe sowie Denkmalpflege mit Praxis auf Zollverein. Unterrichtssprache Englisch.</p>
       </div>
@@ -746,7 +783,7 @@
       <div class="extra reveal">
         <h3>Engagement</h3>
         <ul>
-          <li>Stellvertretender Sprecher (Vice President) <small>AKAFÖ-Wohnheim, Bochum · 01/2025 – 08/2026</small></li>
+          <li>Vizepräsident (stellvertretender Sprecher) <small>AKAFÖ-Wohnheim, Bochum · 01/2025 – 08/2026</small></li>
           <li><small>Leitung von Bewohnerversammlungen in einer internationalen Gemeinschaft, Organisation von Workshops und Integrationsveranstaltungen sowie formelle Übergabe an die Nachfolge.</small></li>
         </ul>
       </div>
@@ -838,9 +875,24 @@
   // Project filters
   const filters = document.querySelectorAll(".filter");
   const projects = document.querySelectorAll(".proj");
+  const grid = document.querySelector(".grid");
+  const showAll = document.getElementById("show-all");
+  let expanded = false;
+  showAll.addEventListener("click", () => {
+    expanded = true;
+    grid.classList.add("all");
+    showAll.hidden = true;
+    // Keep keyboard users where they were: at the first project that just appeared
+    const first = grid.querySelector(".more h3");
+    first.tabIndex = -1;
+    first.focus({ preventScroll: true });
+  });
   filters.forEach(btn => btn.addEventListener("click", () => {
     filters.forEach(b => b.setAttribute("aria-pressed", b === btn));
     const f = btn.dataset.f;
+    // A filter shows every match, also projects that start out collapsed
+    grid.classList.toggle("all", f !== "all" || expanded);
+    showAll.hidden = f !== "all" || expanded;
     projects.forEach(p => { p.hidden = f !== "all" && !p.dataset.cat.split(" ").includes(f); });
     fitPreviews();
   }));
