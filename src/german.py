@@ -19,7 +19,6 @@ TEXT = {
     "Switch between light and dark mode": "Zwischen hellem und dunklem Modus wechseln",
     "Open menu": "Menü öffnen",
     "Close menu": "Menü schließen",
-    "Grain structure · generated": "Kornstruktur · generiert",
     "Materials engineer · M.Sc. · Ulm, Germany": "Werkstoffingenieur · M.Sc. · Ulm, Deutschland",
     "I test materials in the lab, model them in simulation and make the": "Ich prüfe Werkstoffe im Labor, modelliere sie in der Simulation und sorge dafür, dass die",
     "data hold up": "Daten belastbar sind",
@@ -31,9 +30,6 @@ TEXT = {
     "I'm open to working student roles, thesis projects and graduate positions in materials, surface and thermal engineering, anywhere in Germany.":
       "Ich bin offen für Werkstudentenstellen, Abschlussarbeiten und Einstiegspositionen in der Werkstoff-, Oberflächen- und Wärmetechnik, deutschlandweit.",
     "Set in Newsreader & IBM Plex": "Gesetzt in Newsreader & IBM Plex",
-    "Intern at Wieland-Werke AG · Ulm, Germany": "Praktikant bei der Wieland-Werke AG · Ulm",
-    "Materials engineer in training.": "Angehender Werkstoffingenieur.",
-    "Lab, simulation & data.": "Labor, Simulation & Daten.",
     "M.Sc. Material Engineering student with a civil engineering foundation. I combine laboratory characterisation of coatings, polymers and metals with simulation, data analysis and applied AI, and I check every result against its source.":
       "M.Sc.-Student der Werkstofftechnik mit Hintergrund im Bauingenieurwesen. Ich verbinde die Laborcharakterisierung von Beschichtungen, Polymeren und Metallen mit Simulation, Datenanalyse und angewandter KI und gleiche jedes Ergebnis mit seiner Quelle ab.",
     "View projects": "Projekte ansehen",
@@ -46,23 +42,12 @@ TEXT = {
     "languages: EN · DE · UR": "Sprachen: EN · DE · UR",
 
     # now
-    "01 · Now": "01 · Aktuell",
-    "Current role": "Aktuelle Position",
-    "Product Management and Process Technology in the Thermal Solutions business unit.": "Produktmanagement und Prozesstechnik im Geschäftsbereich Thermal Solutions.",
-    "Since Nov 2026": "Seit 11/2026",
-    "Product Management & Process Technology Intern": "Praktikant Produktmanagement & Prozesstechnik",
-    "Business Unit Thermal Solutions · Ulm": "Geschäftsbereich Thermal Solutions · Ulm",
     "Validating corrosion-safe operating limits of tube materials (copper, copper-nickel alloys, stainless steel, titanium) in different media, and structuring conflicting material data from several sources.":
       "Validierung korrosionssicherer Einsatzgrenzen von Rohrwerkstoffen (Kupfer, Kupfer-Nickel-Legierungen, Edelstahl, Titan) in verschiedenen Medien und Strukturierung widersprüchlicher Werkstoffdaten aus mehreren Quellen.",
     "Evaluating Wieland's own design software ThermalX and working with HTRI on heat transfer in tubes and heat exchangers.":
       "Bewertung der Wieland-eigenen Auslegungssoftware ThermalX und Arbeit mit HTRI zur Wärmeübertragung in Rohren und Wärmeübertragern.",
-    "Following the production workflow of special finned tubes and supporting technical questions on material compatibility and thermal design.":
-      "Begleitung des Fertigungsablaufs von Sonderrippenrohren und Unterstützung bei technischen Fragen zu Werkstoffverträglichkeit und thermischer Auslegung.",
-    "Planned rotation into R&D on metal-oxide surface coatings for heat exchangers.":
-      "Geplanter Wechsel in die F&E zu metalloxidbasierten Oberflächenbeschichtungen für Wärmeübertrager.",
 
     # experience
-    "02 · Experience": "02 · Erfahrung",
     "Where I've worked": "Berufserfahrung",
     "From construction sites in Karachi to series production and thermal engineering in Germany.": "Von Baustellen in Karachi bis zur Serienfertigung und Wärmetechnik in Deutschland.",
     "Jul 2025 – Dec 2025": "07/2025 – 12/2025",
@@ -94,7 +79,6 @@ TEXT = {
       "Pflichtpraktikum des B.Sc. an einem mehrgeschossigen Gebäude: Schalungsausführung, Layoutplanung sowie Baufortschritts- und Bestandsdokumentation.",
 
     # projects
-    "03 · Projects": "03 · Projekte",
     "Selected work": "Ausgewählte Arbeiten",
     "University research, personal builds and applied case studies. Filter by area.": "Hochschulprojekte, eigene Entwicklungen und angewandte Fallstudien. Nach Bereich filtern.",
     "Filter projects": "Projekte filtern",
@@ -193,7 +177,6 @@ TEXT = {
       "Reporting mit Live-Formeln zu Durchlaufzeit, Ablehnungsquote nach Rechtsraum und Engpassursache, direkt aus den Falldaten.",
 
     # skills
-    "04 · Skills": "04 · Kenntnisse",
     "Toolkit": "Werkzeugkasten",
     "At home in the lab, at the computer and on site.": "Zu Hause im Labor, am Rechner und auf der Baustelle.",
     "Materials testing": "Werkstoffprüfung",
@@ -216,7 +199,6 @@ TEXT = {
       "Sonderfreigabeanträge, Gap-Analyse gegen eine Norm, Auditunterstützung, Anforderungsdokumentation, Prozesslandkarten, kritischer Pfad und Earned Value, Leistungsverzeichnisse, Ausschreibungsunterlagen, Workshop-Moderation, Microsoft 365, SharePoint, Power Apps, Power Automate, Notion, Salesforce, Adobe (Grundlagen).",
 
     # education
-    "05 · Education": "05 · Ausbildung",
     "Education & more": "Ausbildung & mehr",
     "Materials science on a civil engineering foundation.": "Werkstofftechnik mit Wurzeln im Bauingenieurwesen.",
     "Mar 2024 – present · until Mar 2028": "03/2024 – heute · bis 03/2028",
@@ -242,11 +224,7 @@ TEXT = {
       "Leitung von Bewohnerversammlungen in einer internationalen Gemeinschaft, Organisation von Workshops und Integrationsveranstaltungen sowie formelle Übergabe an die Nachfolge.",
 
     # contact and footer
-    "06 · Contact": "06 · Kontakt",
     "Let's work together.": "Lassen Sie uns zusammenarbeiten.",
-    "I'm open to working student roles, thesis projects and graduate positions in materials, surface and thermal engineering. I'm based in Ulm.":
-      "Ich bin offen für Werkstudentenstellen, Abschlussarbeiten und Einstiegspositionen in Werkstoff-, Oberflächen- und Wärmetechnik. Ich wohne in Ulm.",
-    "Email": "E-Mail",
     "CV": "Lebenslauf",
     "PDF, 2 pages": "PDF, 2 Seiten",
     "Location": "Standort",

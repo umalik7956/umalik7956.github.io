@@ -16,6 +16,7 @@ SRC = ROOT / "src"
 sys.path.insert(0, str(SRC))
 import content  # noqa: E402  (src/content.py)
 import german   # noqa: E402  (src/german.py)
+from check import check  # noqa: E402  (src/check.py)
 
 
 def escape(value):
@@ -65,5 +66,8 @@ def render():
 
 if __name__ == "__main__":
     page = render()
+    problems = check(page, ROOT)
+    if problems:
+        sys.exit("Not built:\n  " + "\n  ".join(problems))
     (ROOT / "index.html").write_text(page, encoding="utf-8", newline="\n")
-    print(f"Built index.html ({len(page.encode('utf-8')) / 1024:.0f} KB)")
+    print(f"Built index.html ({len(page.encode('utf-8')) / 1024:.0f} KB), all checks passed")
