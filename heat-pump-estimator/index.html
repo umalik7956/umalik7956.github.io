@@ -180,7 +180,8 @@
     .no-print, details.more, .tooltip, .toast, input.slider { display: none !important; }
     .print-only { display: block; }
     main { display: block; margin: 0; padding: 0 8px; }
-    #inputs { position: static; max-height: none; overflow: visible; }
+    #inputs { position: static; max-height: none; overflow: visible; break-inside: auto; }
+    .group { break-inside: avoid; }
     .group summary::after { display: none; }
     .tab-panel { display: block !important; animation: none; }
     .card { break-inside: avoid; border-color: #ccc; box-shadow: none; }
