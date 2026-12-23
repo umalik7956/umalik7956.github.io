@@ -23,9 +23,10 @@ nowhere or a file is missing.
 
 | Path | What it is |
 | --- | --- |
-| `build.py` | Builds `index.html`, `de/index.html` and `sitemap.xml` |
+| `build.py` | Builds `index.html`, `de/index.html` and `sitemap.xml`, and renews the security policy of the hand-written pages |
 | `src/content.py` | Experience, projects, skills and education |
 | `src/german.py` | German wording |
 | `src/translate.py`, `src/check.py` | Translation and the build checks |
+| `src/lock.py` | Security policy: browsers run only the scripts in these files |
 | `src/templates/`, `src/static/` | Page layout, styles and scripts |
 | `heat-pump-estimator/` | Industrial heat pump COP & payback estimator, a separate tool |

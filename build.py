@@ -2,7 +2,8 @@
 
 Text is in src/content.py and its German in src/german.py. The build writes the
 files GitHub Pages serves: index.html (English), de/index.html (German) and
-sitemap.xml. Never edit those by hand.
+sitemap.xml. Never edit those by hand. The pages in LOCKED are written by hand;
+the build only renews their security policy, so run it after changing them too.
 """
 import json
 import sys
@@ -18,7 +19,10 @@ SITE = "https://umalik7956.github.io/"   # change this if you get your own domai
 sys.path.insert(0, str(SRC))
 import content  # noqa: E402  (src/content.py)
 from check import check  # noqa: E402  (src/check.py)
+from lock import lock, unsafe  # noqa: E402  (src/lock.py)
 from translate import escape, to_german  # noqa: E402  (src/translate.py)
+
+LOCKED = ("heat-pump-estimator/index.html", "impressum.html", "datenschutz.html")
 
 
 def static(name, root=""):
@@ -75,9 +79,11 @@ def sitemap():
 
 
 if __name__ == "__main__":
-    pages = {"index.html": render("en"), "de/index.html": render("de"), "sitemap.xml": sitemap()}
+    pages = {"index.html": lock(render("en")), "de/index.html": lock(render("de")), "sitemap.xml": sitemap()}
+    pages |= {name: lock((ROOT / name).read_text(encoding="utf-8")) for name in LOCKED}
     (ROOT / "de").mkdir(exist_ok=True)
     problems = check(pages["index.html"], ROOT)
+    problems += [f"{name}: {p}" for name, text in pages.items() if name.endswith(".html") for p in unsafe(text)]
     if problems:
         sys.exit("Not built:\n  " + "\n  ".join(problems))
     for name, text in pages.items():
