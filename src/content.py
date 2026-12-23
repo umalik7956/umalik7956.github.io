@@ -214,3 +214,79 @@ PROJECTS = [
         "tags": ["Excel", "Process design", "Reporting"],
     },
 ]
+
+# ---------- Skills ----------
+# "tags" are always visible, "more" opens with Show all
+SKILLS = [
+    {
+        "title": "Materials testing",
+        "icon": "flask",
+        "tags": ["FTIR · Raman · XPS", "SEM / EDX", "Metallography", "DSC", "Tensile & bending", "Hardness", "CIE Lab", "Coating adhesion"],
+        "more": "Optical microscopy, thermal analysis, surface roughness, contact angle, rheometer and viscometer (basic), cross-cut adhesion (ISO 2409), peel and bond strength, wash, abrasion and ageing tests, friction and wear, elastomer testing, concrete testing (DIN EN 12390).",
+    },
+    {
+        "title": "Electrochemistry & surfaces",
+        "icon": "bolt",
+        "tags": ["Potentiostat", "CV · EIS", "Polarisation curves", "Electrodeposition", "Corrosion testing", "Thin films"],
+        "more": "Three-electrode and corrosion cells, CVD, sputtering, evaporation, spin coating, wet and dry etching, photolithography and aluminium pretreatment (lab practicals), ball and planetary milling, humidity conditioning, gravimetric water uptake. Plus lab measurement: test rigs, sensors, thermocouples, calibration, Gage R&R, oscilloscope, battery cell cycling, Vector CANoe/CANalyzer, HV training.",
+    },
+    {
+        "title": "Simulation & CAD",
+        "icon": "cube",
+        "tags": ["ANSYS", "COMSOL", "OpenFOAM", "SolidWorks", "HTRI", "AutoCAD", "Revit"],
+        "more": "ANSYS Static Structural, Explicit Dynamics, Fluent and CFX; conjugate heat transfer; Simulink and 1D system modelling; LTspice; EPA SWMM5; topology optimisation; Tekla Structures, STAAD.Pro, ETABS, SAP2000, BIM and IFC; Creo and Siemens NX (coursework).",
+    },
+    {
+        "title": "Programming, data & AI",
+        "icon": "code",
+        "tags": ["Python", "pandas · NumPy", "scikit-learn", "MATLAB", "SQL", "Excel VBA", "LLM pipelines"],
+        "more": "Matplotlib, TensorFlow, instrument control, GNU Octave, Power Query, Git, C# (coursework), statistics and DoE (Minitab), time-series forecasting, computer vision fine-tuning, speech-to-text, NLP, FFT signal processing, physical models fitted to measured data.",
+    },
+    {
+        "title": "Sustainability & LCA",
+        "icon": "leaf",
+        "tags": ["ISO 14040/44", "openLCA", "GaBi", "ecoinvent", "CO₂e · Scope 3", "Eco design"],
+        "more": "Life cycle costing, environmental data collection from suppliers and sites, bills of materials, R-strategies and disassembly assessment, multi-criteria analysis. Self-study: GHG Protocol, CSRD, ESRS, SBTi.",
+    },
+    {
+        "title": "Quality & operations",
+        "icon": "clip",
+        "tags": ["SOPs", "Incoming inspection", "FMEA", "Fault tree analysis", "RACI", "MS Project", "Power BI"],
+        "more": "Concession requests, gap analysis against a standard, audit support, requirements writing, process maps, critical path and earned value, bills of quantities, tender documents, workshop moderation, Microsoft 365, SharePoint, Power Apps, Power Automate, Notion, Salesforce, Adobe (basic).",
+    },
+]
+
+# ---------- Education ----------
+EDUCATION = [
+    {
+        "when": "Mar 2024 – present · until Mar 2028",
+        "title": "M.Sc. Material Engineering & Industrial Heritage Conservation",
+        "school": "Technische Hochschule Georg Agricola, Bochum",
+        "text": "Surface technologies, metal and non-metal corrosion and tribology, ageing simulation, powder metallurgy, additive manufacturing, building materials, and heritage conservation with practice at Zollverein. Taught in English.",
+    },
+    {
+        "when": "Oct 2018 – Oct 2022",
+        "title": "B.Sc. Civil Engineering",
+        "school": "Indus University, Karachi",
+        "text": "Concrete technology, construction materials, mechanics of solids, fluid mechanics, hydrology, water and wastewater, environmental and project management, quantity surveying.",
+        "grade": "Final grade 1.3 · GPA 3.7 / 4.0",
+    },
+]
+
+# Each entry: name, level and note are all optional
+EXTRAS = {
+    "Languages": [
+        {"name": "English", "level": "C1", "note": "English-taught schooling and degrees"},
+        {"name": "German", "level": "B1", "note": "telc B2 exam April 2027"},
+        {"name": "Urdu", "level": "Native"},
+    ],
+    "Certifications": [
+        {"name": "Lean Six Sigma White Belt", "note": "GoLeanSixSigma · 2026"},
+        {"name": "Introduction to Generative AI", "note": "Google Skills · 2026"},
+        {"name": "Applying Artificial Intelligence", "note": "IBM SkillsBuild · 2026"},
+    ],
+    "Leadership": [
+        {"name": "Vice President (Vice Speaker)", "note": "AKAFÖ Dormitory, Bochum · Jan 2025 – Aug 2026"},
+        {"note": "Chaired resident meetings in an international community, organised workshops and integration events, and ran a formal handover to the successor."},
+    ],
+}

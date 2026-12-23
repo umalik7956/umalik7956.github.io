@@ -199,36 +199,13 @@
       <p>At home in the lab, at the computer and on site.</p>
     </div>
     <div class="skills reveal">
+      {% for skill in skills %}
       <div class="skill">
-        <h3><svg class="i"><use href="#i-flask"/></svg>Materials testing</h3>
-        <div class="tags"><span class="tag">FTIR · Raman · XPS</span><span class="tag">SEM / EDX</span><span class="tag">Metallography</span><span class="tag">DSC</span><span class="tag">Tensile &amp; bending</span><span class="tag">Hardness</span><span class="tag">CIE Lab</span><span class="tag">Coating adhesion</span></div>
-        <details><summary>Show all</summary><p>Optical microscopy, thermal analysis, surface roughness, contact angle, rheometer and viscometer (basic), cross-cut adhesion (ISO 2409), peel and bond strength, wash, abrasion and ageing tests, friction and wear, elastomer testing, concrete testing (DIN EN 12390).</p></details>
+        <h3><svg class="i"><use href="#i-{{ skill.icon }}"/></svg>{{ skill.title }}</h3>
+        <div class="tags">{% for tag in skill.tags %}<span class="tag">{{ tag }}</span>{% endfor %}</div>
+        <details><summary>Show all</summary><p>{{ skill.more }}</p></details>
       </div>
-      <div class="skill">
-        <h3><svg class="i"><use href="#i-bolt"/></svg>Electrochemistry &amp; surfaces</h3>
-        <div class="tags"><span class="tag">Potentiostat</span><span class="tag">CV · EIS</span><span class="tag">Polarisation curves</span><span class="tag">Electrodeposition</span><span class="tag">Corrosion testing</span><span class="tag">Thin films</span></div>
-        <details><summary>Show all</summary><p>Three-electrode and corrosion cells, CVD, sputtering, evaporation, spin coating, wet and dry etching, photolithography and aluminium pretreatment (lab practicals), ball and planetary milling, humidity conditioning, gravimetric water uptake. Plus lab measurement: test rigs, sensors, thermocouples, calibration, Gage R&amp;R, oscilloscope, battery cell cycling, Vector CANoe/CANalyzer, HV training.</p></details>
-      </div>
-      <div class="skill">
-        <h3><svg class="i"><use href="#i-cube"/></svg>Simulation &amp; CAD</h3>
-        <div class="tags"><span class="tag">ANSYS</span><span class="tag">COMSOL</span><span class="tag">OpenFOAM</span><span class="tag">SolidWorks</span><span class="tag">HTRI</span><span class="tag">AutoCAD</span><span class="tag">Revit</span></div>
-        <details><summary>Show all</summary><p>ANSYS Static Structural, Explicit Dynamics, Fluent and CFX; conjugate heat transfer; Simulink and 1D system modelling; LTspice; EPA SWMM5; topology optimisation; Tekla Structures, STAAD.Pro, ETABS, SAP2000, BIM and IFC; Creo and Siemens NX (coursework).</p></details>
-      </div>
-      <div class="skill">
-        <h3><svg class="i"><use href="#i-code"/></svg>Programming, data &amp; AI</h3>
-        <div class="tags"><span class="tag">Python</span><span class="tag">pandas · NumPy</span><span class="tag">scikit-learn</span><span class="tag">MATLAB</span><span class="tag">SQL</span><span class="tag">Excel VBA</span><span class="tag">LLM pipelines</span></div>
-        <details><summary>Show all</summary><p>Matplotlib, TensorFlow, instrument control, GNU Octave, Power Query, Git, C# (coursework), statistics and DoE (Minitab), time-series forecasting, computer vision fine-tuning, speech-to-text, NLP, FFT signal processing, physical models fitted to measured data.</p></details>
-      </div>
-      <div class="skill">
-        <h3><svg class="i"><use href="#i-leaf"/></svg>Sustainability &amp; LCA</h3>
-        <div class="tags"><span class="tag">ISO 14040/44</span><span class="tag">openLCA</span><span class="tag">GaBi</span><span class="tag">ecoinvent</span><span class="tag">CO₂e · Scope 3</span><span class="tag">Eco design</span></div>
-        <details><summary>Show all</summary><p>Life cycle costing, environmental data collection from suppliers and sites, bills of materials, R-strategies and disassembly assessment, multi-criteria analysis. Self-study: GHG Protocol, CSRD, ESRS, SBTi.</p></details>
-      </div>
-      <div class="skill">
-        <h3><svg class="i"><use href="#i-clip"/></svg>Quality &amp; operations</h3>
-        <div class="tags"><span class="tag">SOPs</span><span class="tag">Incoming inspection</span><span class="tag">FMEA</span><span class="tag">Fault tree analysis</span><span class="tag">RACI</span><span class="tag">MS Project</span><span class="tag">Power BI</span></div>
-        <details><summary>Show all</summary><p>Concession requests, gap analysis against a standard, audit support, requirements writing, process maps, critical path and earned value, bills of quantities, tender documents, workshop moderation, Microsoft 365, SharePoint, Power Apps, Power Automate, Notion, Salesforce, Adobe (basic).</p></details>
-      </div>
+      {% endfor %}
     </div>
   </div>
 </section>
@@ -241,44 +218,29 @@
       <p>Materials science on a civil engineering foundation.</p>
     </div>
     <div class="edu">
+      {% for e in education %}
       <div class="edu-card reveal">
-        <span class="when">Mar 2024 – present · until Mar 2028</span>
-        <h3>M.Sc. Material Engineering &amp; Industrial Heritage Conservation</h3>
-        <span class="org">Technische Hochschule Georg Agricola, Bochum</span>
-        <p>Surface technologies, metal and non-metal corrosion and tribology, ageing simulation, powder metallurgy, additive manufacturing, building materials, and heritage conservation with practice at Zollverein. Taught in English.</p>
+        <span class="when">{{ e.when }}</span>
+        <h3>{{ e.title }}</h3>
+        <span class="org">{{ e.school }}</span>
+        <p>{{ e.text }}</p>
+        {% if e.grade is defined %}
+        <span class="grade">{{ e.grade }}</span>
+        {% endif %}
       </div>
-      <div class="edu-card reveal">
-        <span class="when">Oct 2018 – Oct 2022</span>
-        <h3>B.Sc. Civil Engineering</h3>
-        <span class="org">Indus University, Karachi</span>
-        <p>Concrete technology, construction materials, mechanics of solids, fluid mechanics, hydrology, water and wastewater, environmental and project management, quantity surveying.</p>
-        <span class="grade">Final grade 1.3 · GPA 3.7 / 4.0</span>
-      </div>
+      {% endfor %}
     </div>
     <div class="extras">
+      {% for heading, entries in extras.items() %}
       <div class="extra reveal">
-        <h3>Languages</h3>
+        <h3>{{ heading }}</h3>
         <ul>
-          <li>English <span class="lvl">C1</span> <small>English-taught schooling and degrees</small></li>
-          <li>German <span class="lvl">B1</span> <small>telc B2 exam April 2027</small></li>
-          <li>Urdu <span class="lvl">Native</span></li>
+          {% for x in entries %}
+          <li>{{ x.name if x.name is defined }}{% if x.level is defined %} <span class="lvl">{{ x.level }}</span>{% endif %}{% if x.note is defined %}{{ ' ' if x.name is defined }}<small>{{ x.note }}</small>{% endif %}</li>
+          {% endfor %}
         </ul>
       </div>
-      <div class="extra reveal">
-        <h3>Certifications</h3>
-        <ul>
-          <li>Lean Six Sigma White Belt <small>GoLeanSixSigma · 2026</small></li>
-          <li>Introduction to Generative AI <small>Google Skills · 2026</small></li>
-          <li>Applying Artificial Intelligence <small>IBM SkillsBuild · 2026</small></li>
-        </ul>
-      </div>
-      <div class="extra reveal">
-        <h3>Leadership</h3>
-        <ul>
-          <li>Vice President (Vice Speaker) <small>AKAFÖ Dormitory, Bochum · Jan 2025 – Aug 2026</small></li>
-          <li><small>Chaired resident meetings in an international community, organised workshops and integration events, and ran a formal handover to the successor.</small></li>
-        </ul>
-      </div>
+      {% endfor %}
     </div>
   </div>
 </section>
