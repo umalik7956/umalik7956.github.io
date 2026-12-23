@@ -1,0 +1,37 @@
+/* Shared style for the Impressum and Datenschutz pages, matching the main site */
+@font-face { font-family: "Newsreader"; src: url(fonts/newsreader.woff2) format("woff2"); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans"; src: url(fonts/plex-sans.woff2) format("woff2"); font-weight: 100 700; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url(fonts/plex-mono-400.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+
+:root {
+  --bg: #f4f1ea; --fg: #17181c; --muted: #5d5d61; --rule: #d6d0c3; --accent: #2a3f9e;
+  --serif: "Newsreader", Georgia, serif; --sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+:root[data-theme="dark"] { --bg: #111215; --fg: #ece8df; --muted: #a6a29a; --rule: #2c2d31; --accent: #9fb1ff; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #111215; --fg: #ece8df; --muted: #a6a29a; --rule: #2c2d31; --accent: #9fb1ff; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16.5px/1.65 var(--sans); -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-underline-offset: 3px; }
+a:hover { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.wrap { max-width: 760px; margin: 0 auto; padding: 0 24px; }
+header { border-bottom: 1px solid var(--rule); }
+header .wrap { display: flex; justify-content: space-between; align-items: center; height: 62px; gap: 16px; }
+.brand { font-family: var(--serif); font-size: 1.28rem; text-decoration: none; }
+.back { font-size: .9rem; color: var(--muted); text-decoration: none; }
+main { padding: 64px 24px 96px; }
+.kicker { font: .74rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0; }
+h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(2.6rem, 7vw, 4rem); letter-spacing: -.03em; line-height: 1; margin: 18px 0 18px; }
+.langs { font: .8rem var(--mono); color: var(--muted); margin: 0 0 48px; }
+section { border-top: 1px solid var(--fg); padding-top: 8px; margin-bottom: 56px; }
+h2 { font-family: var(--serif); font-weight: 500; font-size: 1.35rem; letter-spacing: -.01em; margin: 32px 0 8px; }
+h2.sub { font-size: 1.8rem; font-weight: 400; }
+p, li { max-width: 66ch; }
+ul { padding-left: 20px; }
+li { margin-bottom: 6px; }
+.note { color: var(--muted); font-size: .92rem; }
+footer { padding: 0 0 40px; font: .72rem var(--mono); letter-spacing: .04em; color: var(--muted); }
+footer .wrap { border-top: 1px solid var(--fg); padding-top: 16px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+footer a { text-decoration: none; }
