@@ -309,17 +309,22 @@
     :root, :root[data-theme], :root:not([data-theme="light"]) {
       --bg: #fff; --fg: #000; --muted: #444; --faint: #555; --rule: #ccc; --accent: #2a3f9e;
     }
-    body { font-size: 10.5pt; }
+    html { font-size: 10.5px; }
+    body { font-size: 8.8pt; line-height: 1.45; }
     nav, .filters, .preview, .cta, .portrait, .hero::before, .skill summary, footer { display: none !important; }
     .js .reveal { opacity: 1; transform: none; }
     .hero { padding-top: 0; }
     .hero-grid, .feature, .feature.flip { display: block; }
-    h1 { font-size: 44pt; }
+    h1 { font-size: 34pt; margin: 8px 0 10px; }
     .facts { margin-top: 24px; }
     section { padding: 28px 0 0; }
     main > section:last-of-type { padding-bottom: 0; }
     .sec-head { margin-bottom: 20px; break-after: avoid; }
     .job { padding: 14px 0; }
-    .proj { padding: 14px 0 18px; }
+    .proj { padding: 10px 0 12px; gap: 6px; }
+    .grid { column-gap: 32px; }
+    .proj .links { display: none; }
+    .contact-grid { gap: 12px; }
+    .clink { min-height: 0; padding: 6px 0; }
     .job, .proj, .skill, .edu-card, .extra { break-inside: avoid; }
   }
