@@ -3,6 +3,7 @@
 Fills src/templates/index.html and writes the finished page to index.html,
 which is the file GitHub Pages serves. Never edit index.html by hand.
 """
+import json
 import sys
 from pathlib import Path
 
@@ -14,6 +15,7 @@ SRC = ROOT / "src"
 
 sys.path.insert(0, str(SRC))
 import content  # noqa: E402  (src/content.py)
+import german   # noqa: E402  (src/german.py)
 
 
 def escape(value):
@@ -27,6 +29,18 @@ def escape(value):
 def static(name):
     """Read a CSS or JS file that is placed inside the page."""
     return Markup((SRC / "static" / name).read_text(encoding="utf-8").rstrip("\n"))
+
+
+def german_js():
+    """Hand the German wording to the language switch in src/static/language.js."""
+    def const(name, value):
+        data = json.dumps(value, ensure_ascii=False, indent=2).replace("</", "<\\/")
+        return f"const {name} = {data};"
+    return Markup("\n".join([
+        const("DE", german.TEXT),
+        const("TAGS", german.TAGS),
+        const("descDe", german.DESCRIPTION),
+    ]))
 
 
 def render():
@@ -44,6 +58,7 @@ def render():
         extras=content.EXTRAS,
         css=static("styles.css"),
         site_js=static("site.js"),
+        german_js=german_js(),
         language_js=static("language.js"),
     )
 
