@@ -3,6 +3,7 @@
 Fills src/templates/index.html and writes the finished page to index.html,
 which is the file GitHub Pages serves. Never edit index.html by hand.
 """
+import sys
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
@@ -10,6 +11,9 @@ from markupsafe import Markup
 
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "src"
+
+sys.path.insert(0, str(SRC))
+import content  # noqa: E402  (src/content.py)
 
 
 def escape(value):
@@ -32,6 +36,7 @@ def render():
         trim_blocks=True, lstrip_blocks=True, keep_trailing_newline=True,
     )
     return env.get_template("index.html").render(
+        jobs=content.JOBS,
         css=static("styles.css"),
         site_js=static("site.js"),
         language_js=static("language.js"),

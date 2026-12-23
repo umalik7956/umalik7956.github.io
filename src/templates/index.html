@@ -123,57 +123,23 @@
       <p>From construction sites in Karachi to series production and thermal engineering in Germany.</p>
     </div>
     <ol class="timeline">
+      {% for job in jobs %}
       <li class="job reveal">
-        <div class="when">Nov 2026 – present<span class="where">Ulm, Germany</span></div>
+        <div class="when">{{ job.when }}<span class="where">{{ job.where }}</span></div>
         <div>
-          <h3>Intern, Product Management &amp; Process Technology</h3><span class="org">Wieland-Werke AG</span>
+          <h3>{{ job.title }}</h3><span class="org">{{ job.org }}</span>
           <ul>
-            <li>Validating corrosion-safe operating limits of tube materials (copper, copper-nickel alloys, stainless steel, titanium) in different media, and structuring conflicting material data from several sources.</li>
-            <li>Evaluating Wieland's own design software ThermalX and working with HTRI on heat transfer in tubes and heat exchangers.</li>
+            {% for point in job.points %}
+            {% if point is string %}
+            <li>{{ point }}</li>
+            {% else %}
+            <li>{{ point[0] }} <span class="metric">{{ point[1] }}</span></li>
+            {% endif %}
+            {% endfor %}
           </ul>
         </div>
       </li>
-      <li class="job reveal">
-        <div class="when">Jul 2025 – Dec 2025<span class="where">Lünen, Germany</span></div>
-        <div>
-          <h3>Production Assistant</h3><span class="org">TAROX AG</span>
-          <ul>
-            <li>Assembled and configured mainboards, CPUs, RAM and SSDs into systems to defined work instructions across rotating shifts in international teams.</li>
-            <li>Ran functional tests and quality inspections in series production and documented defective units for rework, repair or return.</li>
-            <li>Standardised the test documentation so every result stayed traceable to its unit <span class="metric">−15% documentation errors</span></li>
-          </ul>
-        </div>
-      </li>
-      <li class="job reveal">
-        <div class="when">Oct 2022 – May 2023<span class="where">Karachi, Pakistan</span></div>
-        <div>
-          <h3>Site Supervisor (Operations Manager)</h3><span class="org">N. Hussain Engineering &amp; EMP Company</span>
-          <ul>
-            <li>Coordinated suppliers, technicians and trades across several sites, including scheduling and day-to-day purchasing.</li>
-            <li>Inspected incoming deliveries against specifications and prepared concession requests for out-of-spec deliveries.</li>
-            <li>Compared material alternatives on resource and environmental impact alongside cost for specification decisions.</li>
-            <li>Implemented extended safety protocols across several sites <span class="metric">−18% site incidents</span></li>
-          </ul>
-        </div>
-      </li>
-      <li class="job reveal">
-        <div class="when">Jun 2021 – Aug 2023<span class="where">Karachi, Pakistan · part time</span></div>
-        <div>
-          <h3>Operations &amp; Marketing Manager</h3><span class="org">The Family Communication</span>
-          <ul>
-            <li>Led the operations team and supplier coordination, ran marketing campaigns end to end, and tested internal tools against written test protocols.</li>
-          </ul>
-        </div>
-      </li>
-      <li class="job reveal">
-        <div class="when">Sep 2021 – Oct 2022<span class="where">Karachi, Pakistan</span></div>
-        <div>
-          <h3>Intern, Civil Construction</h3><span class="org">N. Hussain Engineering &amp; EMP Company</span>
-          <ul>
-            <li>B.Sc. industrial training on a multistorey building: formwork execution, layout planning, and progress and as-built documentation.</li>
-          </ul>
-        </div>
-      </li>
+      {% endfor %}
     </ol>
   </div>
 </section>
