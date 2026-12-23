@@ -12,9 +12,21 @@ SAME = {
     "Wieland-Werke AG", "TAROX AG", "N. Hussain Engineering & EMP Company",
     "The Family Communication", "Karachi, Pakistan", "Operations & Marketing Manager",
     "Technische Hochschule Georg Agricola, Bochum", "Indus University, Karachi",
+    "TH Georg Agricola, Bochum", "The Family Communication, Karachi",
     "Simulation & CAD", "Winter 2025", "Urdu", "Lean Six Sigma White Belt",
     "Introduction to Generative AI", "Applying Artificial Intelligence",
     "GoLeanSixSigma · 2026", "Google Skills · 2026", "IBM SkillsBuild · 2026",
+}
+# Tags that are the same in both languages
+SAME_TAGS = {
+    "ANSYS", "ANSYS Explicit", "ASTM D3332", "ASTM G102", "Arrhenius", "AutoCAD", "CIE Lab",
+    "COMSOL", "CO₂e · Scope 3", "CPM", "CV", "CV · EIS", "Crushable foam", "DIN EN 12390",
+    "DSC", "EIS", "EN 16096", "EPA SWMM5", "Excel", "Excel VBA", "FFT", "FMEA", "FTIR",
+    "FTIR · Raman · XPS", "GNU Octave", "GaBi", "HTRI", "ISO 1167", "ISO 14040/44",
+    "JavaScript", "MATLAB", "MS Project", "OIT", "OpenFOAM", "OriginLab", "Potentiostat",
+    "Power BI", "Python", "RACI", "Reporting", "Revit", "SOPs", "SQL", "SciPy",
+    "SolidWorks", "Word", "ecoinvent", "openLCA", "pandas", "pandas · NumPy", "pyswmm",
+    "scikit-learn",
 }
 # HTML elements without a closing tag
 VOID = {"meta", "link", "img", "br", "input", "hr"}
@@ -72,6 +84,8 @@ def check(html, folder: Path):
     for text in sorted(page.texts - german.TEXT.keys() - SAME):
         if re.search(r"[A-Za-z]{2}", text):
             problems.append(f"No German text for: {text!r}")
+    for text in sorted(page.tags - german.TAGS.keys() - SAME_TAGS):
+        problems.append(f"No German text for tag: {text!r} (or add it to SAME_TAGS in src/check.py)")
     for text in sorted(german.TEXT.keys() - page.texts):
         problems.append(f"German text no longer used: {text!r}")
     for text in sorted(german.TAGS.keys() - page.tags):
