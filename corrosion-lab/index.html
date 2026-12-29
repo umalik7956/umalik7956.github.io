@@ -1,0 +1,1848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zTXZ672i+xvt2ZFcvJgdF+Qvt1VrH7Bg86Ahdwi5z8Q=' 'sha256-6oPrgqAxVM13u2WjpC+j6JKOnsznqnE82H04kpnSyZs=' 'sha256-uQI51sZSe3Zf+tLbluJgZRQetLorHK87AHpn/UhaFBI='; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corrosion Lab – Virtual Polarization Tests | Umar Malik</title>
+<meta name="description" content="Put a metal in a solution, run a polarization test and see how fast it corrodes. Tafel fits, galvanic couples and stability maps in the browser. By Umar Malik.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<style>
+  /* Same paper, ink and type as the portfolio; without its font files the page falls back to system fonts */
+  @font-face { font-family: "Newsreader"; src: url(../assets/fonts/newsreader.woff2) format("woff2"); font-weight: 400 500; font-display: swap; }
+  @font-face { font-family: "IBM Plex Sans"; src: url(../assets/fonts/plex-sans.woff2) format("woff2"); font-weight: 400 500; font-display: swap; }
+  :root {
+    color-scheme: light;
+    --serif: "Newsreader", Georgia, serif; --sans: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --page: #f4f1ea; --surface: #faf8f3; --surface-2: #f4f1ea; --ink: #17181c; --ink-2: #5d5d61;
+    --grid: #e6e1d6; --border: #d6d0c3; --on-ink: #f4f1ea; --accent: #2a3f9e; --accent-soft: color-mix(in srgb, #2a3f9e 10%, transparent);
+    /* Checked for colour-blind readers in both themes: cathodic or protected, anodic or corroding, passive */
+    --cath: #3d55c0; --anod: #a8324f; --pass: #1e9c8f;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #111215; --surface: #18191d; --surface-2: #111215; --ink: #ece8df; --ink-2: #a6a29a;
+    --grid: #28292d; --border: #35363b; --on-ink: #111215; --accent: #9fb1ff; --accent-soft: color-mix(in srgb, #9fb1ff 14%, transparent);
+    --cath: #6f86ea; --anod: #d4506e; --pass: #44b0a0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --page: #111215; --surface: #18191d; --surface-2: #111215; --ink: #ece8df; --ink-2: #a6a29a;
+      --grid: #28292d; --border: #35363b; --on-ink: #111215; --accent: #9fb1ff; --accent-soft: color-mix(in srgb, #9fb1ff 14%, transparent);
+      --cath: #6f86ea; --anod: #d4506e; --pass: #44b0a0;
+    }
+  }
+  * { box-sizing: border-box; font-synthesis: none; }
+  [hidden] { display: none !important; }
+  body { margin: 0; font-family: var(--sans); background: var(--page); color: var(--ink); -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; }
+  button { font: inherit; color: inherit; touch-action: manipulation; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* ---------- Header and tabs ---------- */
+  .top { max-width: 1400px; margin: 0 auto; padding: 22px 32px 16px; display: flex; justify-content: space-between; align-items: flex-end; gap: 14px 24px; flex-wrap: wrap; }
+  .eyebrow { font-size: .85rem; color: var(--ink-2); }
+  .eyebrow a { color: var(--accent); text-underline-offset: 3px; }
+  h1 { font-family: var(--serif); font-size: 2.3rem; line-height: 1.1; margin: 6px 0; font-weight: 400; letter-spacing: -.025em; }
+  .top p { margin: 0; color: var(--ink-2); max-width: 760px; line-height: 1.45; }
+  .tools { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; background: transparent; border: 1px solid var(--border); border-radius: 2px; color: var(--ink); min-height: 38px; padding: 6px 13px; font-size: .9rem; white-space: nowrap; font-weight: 500; text-decoration: none; cursor: pointer; }
+  .btn:hover { border-color: var(--ink); }
+  .btn.solid { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+  .btn.solid:hover { background: var(--accent); border-color: var(--accent); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .tabbar { border-bottom: 1px solid var(--ink); }
+  .tabs { max-width: 1400px; margin: 0 auto; padding: 0 32px; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 11px 16px; font-weight: 500; font-size: .95rem; color: var(--ink-2); cursor: pointer; white-space: nowrap; }
+  .tabs button:first-child { padding-left: 0; }
+  .tabs button:hover { color: var(--ink); }
+  .tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+
+  /* ---------- Layout ---------- */
+  main { max-width: 1400px; margin: 0 auto; padding: 18px 32px 40px; display: grid; grid-template-columns: 272px minmax(0, 1fr); gap: 18px; align-items: start; }
+  main[data-tab="method"] { grid-template-columns: minmax(0, 1fr); }
+  main[data-tab="method"] aside { display: none; }
+  .panel { min-width: 0; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 2px; padding: 16px 18px; margin-bottom: 16px; min-width: 0; }
+  h2 { font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-2); margin: 0 0 10px; font-weight: 500; }
+  .bench { display: grid; grid-template-columns: minmax(0, 1fr) 312px; gap: 16px; align-items: start; }
+  .note { font-size: .84rem; color: var(--ink-2); line-height: 1.5; margin: 0; }
+
+  /* ---------- Controls ---------- */
+  aside { position: sticky; top: 14px; }
+  .metals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .metal { display: flex; align-items: center; gap: 7px; min-height: 48px; padding: 5px 6px; border: 1px solid var(--border); border-radius: 2px; background: var(--surface-2); cursor: pointer; text-align: left; font-size: .85rem; line-height: 1.2; }
+  .metal small { display: block; color: var(--ink-2); font-size: .72rem; }
+  .metal:hover, .liquid:hover { border-color: var(--ink-2); }
+  [aria-pressed="true"].metal, [aria-pressed="true"].liquid { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); background: var(--surface); }
+  .coin { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgb(0 0 0 / .28); display: grid; place-items: center; font: 500 .68rem/1 var(--sans); color: #17181c;
+    background: radial-gradient(circle at 32% 28%, color-mix(in srgb, var(--m) 35%, #fff), var(--m) 60%, color-mix(in srgb, var(--m) 72%, #000)); }
+  .liquids { display: grid; gap: 6px; }
+  .liquid { display: flex; justify-content: space-between; gap: 10px; align-items: center; min-height: 40px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 2px; background: var(--surface-2); cursor: pointer; text-align: left; font-size: .87rem; line-height: 1.2; }
+  .liquid small { color: var(--ink-2); font-size: .74rem; text-align: right; }
+  .note.small { font-size: .78rem; margin-top: 2px; }
+  .adjust summary { cursor: pointer; font-size: .87rem; font-weight: 500; padding: 12px 0 4px; list-style: none; display: flex; justify-content: space-between; }
+  .adjust summary::-webkit-details-marker { display: none; }
+  .adjust summary::after { content: "+"; color: var(--ink-2); }
+  .adjust[open] summary::after { content: "−"; }
+  .slide { display: grid; grid-template-columns: 1fr auto; font-size: .85rem; margin-top: 8px; }
+  .slide output { font-variant-numeric: tabular-nums; color: var(--ink-2); }
+  input[type="range"] { grid-column: 1 / -1; width: 100%; height: 28px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+  select { padding: 5px 6px; border: 1px solid var(--border); border-radius: 2px; background: var(--surface-2); color: var(--ink); font: inherit; font-size: .84rem; min-height: 32px; }
+
+  /* ---------- Chart card ---------- */
+  .bar { display: flex; justify-content: space-between; align-items: center; gap: 8px 14px; flex-wrap: wrap; margin-bottom: 6px; }
+  .bar h3 { font-family: var(--serif); font-weight: 500; font-size: 1.28rem; letter-spacing: -.01em; margin: 0; }
+  .seg { display: inline-flex; border: 1px solid var(--ink); border-radius: 2px; }
+  .seg button { border: 0; background: transparent; padding: 7px 12px; font-size: .86rem; font-weight: 500; cursor: pointer; min-height: 36px; }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
+  .plot { position: relative; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  .plot svg { display: block; width: 100%; }
+  .plot text { font-family: var(--sans); font-size: 12px; fill: var(--ink-2); }
+  .plot text.strong { fill: var(--ink); font-weight: 500; }
+  .plot text.halo { paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+  .grid line { stroke: var(--grid); } .axis { stroke: var(--ink-2); stroke-width: 1; }
+  .curve { fill: none; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+  .an { stroke: var(--anod); } .ca { stroke: var(--cath); } .old { stroke: var(--ink-2); opacity: .5; stroke-width: 1.4; }
+  .part { fill: none; stroke-width: 1.5; stroke-dasharray: 5 4; opacity: .85; } .part.h { stroke-dasharray: 1.5 4; stroke-linecap: round; }
+  .dash2 { stroke-dasharray: 7 5; stroke-linecap: butt; }
+  .rule { stroke: var(--ink-2); stroke-dasharray: 3 4; }
+  .tafel { stroke: var(--ink); stroke-width: 1.5; }
+  .handle { cursor: ew-resize; }
+  .handle:focus { outline: none; } .handle:focus-visible .grip { stroke: var(--accent); stroke-width: 3; }
+  .tip { position: absolute; top: 0; left: 0; pointer-events: none; background: var(--surface); border: 1px solid var(--border); border-radius: 2px; padding: 7px 10px; font-size: .8rem; line-height: 1.45; box-shadow: 0 8px 24px rgba(0,0,0,.16); white-space: nowrap; z-index: 3; }
+  .tip b { font-weight: 500; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: .84rem; color: var(--ink-2); align-items: center; margin-top: 6px; }
+  .legend span, .legend label { display: inline-flex; align-items: center; min-height: 32px; }
+  .legend i { display: inline-block; width: 16px; border-top: 2.4px solid var(--c); margin-right: 7px; }
+  .legend i.dashed { border-top-style: dashed; }
+  .legend input { width: 17px; height: 17px; margin: 0 7px 0 0; accent-color: var(--accent); }
+  .legend .right { margin-left: auto; gap: 8px; }
+
+  .fit { border-top: 1px solid var(--border); margin-top: 10px; padding-top: 12px; }
+  .fitgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(138px, 1fr)); gap: 10px 14px; margin-bottom: 12px; }
+  .fitgrid div span { display: block; font-size: .76rem; color: var(--ink-2); line-height: 1.3; }
+  .fitgrid div b { font-weight: 500; font-variant-numeric: tabular-nums; font-size: .98rem; }
+  .fit .state { margin: 0 0 10px; }
+  .fit .row { display: flex; gap: 12px; align-items: center; }
+
+  .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+  #tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tiles .card { margin: 0; padding: 13px 15px; }
+  .tiles .label { font-size: .8rem; color: var(--ink-2); font-weight: 500; }
+  .tiles .value { font-family: var(--serif); font-size: 1.72rem; line-height: 1.15; margin-top: 6px; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+  .tiles .value small { font-family: var(--sans); font-size: .8rem; letter-spacing: 0; color: var(--ink-2); }
+  .tiles .sub { font-size: .77rem; color: var(--ink-2); margin-top: 4px; line-height: 1.4; }
+
+  /* ---------- Specimen ---------- */
+  .card.specimen { padding: 0; overflow: hidden; }
+  .specimen canvas { display: block; width: 100%; aspect-ratio: 16 / 10; background: #b0b2b6; }
+  .specimen .below { padding: 12px 16px 14px; }
+  .state { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+  .state i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); flex: none; }
+  .state output { margin-left: auto; font-size: .82rem; font-weight: 400; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  #happens { min-height: 4.6em; margin: 6px 0 8px; font-size: .87rem; line-height: 1.5; }
+  .insight p { margin: 0 0 10px; font-size: .92rem; line-height: 1.5; }
+  .insight .delta { font-weight: 500; }
+  .insight .row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .guess { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
+  .guess .btn { white-space: normal; padding: 4px; font-size: .8rem; line-height: 1.15; min-height: 42px; }
+
+  /* ---------- Couple ---------- */
+  .pairs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+  .verdict { font-family: var(--serif); font-size: 1.35rem; line-height: 1.35; margin: 0 0 4px; }
+  .mini { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin-bottom: 12px; }
+  .mini .metal { flex-direction: column; justify-content: center; gap: 3px; padding: 5px 0; font-size: .7rem; text-align: center; min-height: 52px; }
+  .field { font-size: .85rem; font-weight: 500; margin: 0 0 6px; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: .85rem; font-variant-numeric: tabular-nums; }
+  th, td { padding: 7px 9px; border-bottom: 1px solid var(--grid); text-align: right; }
+  th { font-weight: 500; color: var(--ink-2); font-size: .8rem; }
+  th:first-child, td:first-child { text-align: left; }
+  .matrix { border-collapse: separate; border-spacing: 2px; table-layout: fixed; }
+  .matrix th, .matrix td { border: 0; padding: 0; text-align: center; }
+  .matrix th { padding: 4px 2px; line-height: 1.2; }
+  .matrix tbody th { text-align: left; width: 104px; }
+  .matrix .narrow { display: none; }
+  .matrix button { width: 100%; min-height: 40px; border: 1px solid transparent; border-radius: 2px; cursor: pointer; font-size: .84rem; background: var(--cell, var(--surface-2)); color: var(--ink); }
+  .matrix button:hover, .matrix button[aria-pressed="true"] { border-color: var(--ink); }
+  .scale { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: .8rem; color: var(--ink-2); margin-top: 8px; }
+  .scale i { width: 88px; height: 10px; border-radius: 2px; background: linear-gradient(90deg, color-mix(in srgb, var(--cath) 42%, var(--surface)), var(--surface-2), color-mix(in srgb, var(--anod) 52%, var(--surface))); }
+
+  /* ---------- Map ---------- */
+  .atlas { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
+  .zone { stroke: var(--surface); stroke-width: 1.5; }
+  .zone.metal { fill: color-mix(in srgb, var(--cath) 24%, var(--surface)); }
+  .zone.solid { fill: color-mix(in srgb, var(--pass) 26%, var(--surface)); }
+  .zone.ion { fill: color-mix(in srgb, var(--anod) 22%, var(--surface)); }
+  .zone.on { stroke: var(--ink); stroke-width: 2; }
+  .swatch { display: inline-block; width: 13px; height: 13px; border-radius: 2px; margin-right: 7px; }
+  #atlas { cursor: crosshair; } #mapPoint, #mapPoint circle { touch-action: none; cursor: grab; }
+  .plot text.name { paint-order: stroke; stroke-width: 4px; stroke-linejoin: round; }
+  .name.metal { stroke: color-mix(in srgb, var(--cath) 24%, var(--surface)); } .name.solid { stroke: color-mix(in srgb, var(--pass) 26%, var(--surface)); } .name.ion { stroke: color-mix(in srgb, var(--anod) 22%, var(--surface)); }
+  .ways { padding-left: 18px; margin: 8px 0 0; font-size: .9rem; line-height: 1.5; }
+
+  /* ---------- Method ---------- */
+  .prose { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 48px; font-size: .95rem; line-height: 1.65; color: var(--ink-2); }
+  .prose h3 { font-family: var(--serif); font-weight: 500; font-size: 1.35rem; color: var(--ink); margin: 26px 0 6px; }
+  .prose h3:first-child { margin-top: 0; }
+  .prose p, .prose ul { margin: 0 0 10px; } .prose table { line-height: 1.4; } .prose th, .prose td { padding: 7px 6px; } .prose td { white-space: nowrap; } .prose td:first-child { white-space: normal; }
+  .prose ul { padding-left: 20px; }
+  .prose a, .legal a { color: inherit; text-underline-offset: 3px; }
+  .prose strong { color: var(--ink); font-weight: 500; }
+  .eq { font-family: var(--serif); font-size: 1.1rem; color: var(--ink); margin: 8px 0 12px; overflow-x: auto; }
+  .foot { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-top: 8px; }
+  .foot details { flex: 1; min-width: 0; }
+  details.more summary { cursor: pointer; color: var(--ink-2); font-size: .85rem; padding: 8px 0 2px; }
+  .legal { max-width: 1400px; margin: 0 auto; padding: 0 32px 28px; font-size: .85rem; color: var(--ink-2); }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: var(--on-ink); padding: 10px 18px; border-radius: 2px; font-size: .88rem; z-index: 50; max-width: 90vw; }
+  .toast:empty { display: none; }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  @media (max-width: 1180px) {
+    .bench, .atlas, .prose { grid-template-columns: minmax(0, 1fr); } .prose > div + div h3:first-child { margin-top: 26px; }
+    .side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+    .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 860px) {
+    main { grid-template-columns: minmax(0, 1fr); padding: 14px 14px 28px; gap: 0; }
+    aside { position: static; }
+    .top { padding: 12px 14px 6px; position: relative; } h1 { font-size: 1.8rem; margin: 4px 0; } .top p { font-size: .93rem; }
+    .eyebrow { min-height: 34px; display: flex; align-items: center; gap: 4px; }
+    .tools { position: absolute; top: 12px; right: 14px; gap: 6px; } .tools .btn { min-height: 34px; padding: 4px 9px; font-size: .82rem; }
+    .tabs { padding: 0 14px; } .tabs button { padding: 11px 11px; font-size: .92rem; }
+    .legal { padding: 0 14px 24px; }
+    .card { padding: 14px; margin-bottom: 12px; }
+    aside .card { padding: 10px; } aside h2 { display: none; }
+    .pairs { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .metals, .mini { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
+    .metals .metal { flex-direction: column; justify-content: center; gap: 4px; padding: 6px 0; min-height: 56px; font-size: .7rem; text-align: center; }
+    .metals .metal small, .metal .long { display: none; }
+    .liquids { display: flex; overflow-x: auto; margin: 0 -10px; padding: 0 10px; scrollbar-width: none; }
+    .liquids::-webkit-scrollbar { display: none; }
+    .liquid { flex: none; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; min-height: 48px; }
+    .liquid small { text-align: left; }
+  }
+  @media (min-width: 861px) { .metal .short { display: none; } }
+  @media (max-width: 600px) {
+    .fit .row { flex-wrap: wrap-reverse; } .fit .row .note { flex: 1 0 100%; }
+    .side { grid-template-columns: minmax(0, 1fr); gap: 0; } .atlas { gap: 0; }
+    /* One column in reading order: curve, surface, numbers, explanation */
+    .bench { display: flex; flex-direction: column; align-items: stretch; gap: 0; } .bench > div, .bench .side { display: contents; }
+    .specimen { order: 1; } .tiles { order: 2; } .insight { order: 3; } .bare { order: 4; }
+    #happens { min-height: 3em; }
+    .tiles { gap: 10px; } .tiles .value { font-size: 1.5rem; }
+    .legend .right { margin-left: 0; }
+    .matrix tbody th { width: 28px; font-size: .74rem; } .matrix .wide { display: none; } .matrix .narrow { display: inline; }
+    .matrix button { font-size: .74rem; min-height: 38px; }
+  }
+  @media print {
+    aside, .tools, .tabbar, .seg, .insight .btn, .foot .btn, .fit .row { display: none !important; }
+    main { display: block; } .card { break-inside: avoid; }
+  }
+</style>
+<script>
+  // Before the first paint: the theme chosen on the portfolio, and the language in the address
+  try { const t = localStorage.getItem("theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+  if (new URLSearchParams(location.search).get("lang") === "de") document.documentElement.lang = "de";
+</script>
+</head>
+<body>
+<header class="top">
+  <div>
+    <div class="eyebrow"><span data-t="by">A tool by</span> <a href="../" id="home">Umar Malik</a></div>
+    <h1 data-t="title">Corrosion Lab</h1>
+    <p data-t="lead">Put a metal in a solution, run a polarization test and see how fast it corrodes.</p>
+  </div>
+  <div class="tools">
+    <a class="btn" id="lang" href="?lang=de" lang="de" hreflang="de">Deutsch</a>
+    <button class="btn" id="copy" type="button" data-t="copy">Copy link</button>
+  </div>
+</header>
+<div class="tabbar">
+  <div class="tabs" role="tablist" aria-label="Views" data-l="views">
+    <button role="tab" type="button" id="tab-bench" data-tab="bench" aria-controls="p-bench" data-t="tabBench">Test bench</button>
+    <button role="tab" type="button" id="tab-couple" data-tab="couple" aria-controls="p-couple" data-t="tabCouple">Join two metals</button>
+    <button role="tab" type="button" id="tab-map" data-tab="map" aria-controls="p-map" data-t="tabMap">Stability map</button>
+    <button role="tab" type="button" id="tab-method" data-tab="method" aria-controls="p-method" data-t="tabMethod">Method</button>
+  </div>
+</div>
+
+<main id="main" data-tab="bench">
+  <!-- ======================= CONTROLS ======================= -->
+  <aside>
+    <section class="card" data-for="bench map">
+      <h2 data-t="hMetal">Metal</h2>
+      <div class="metals" id="metals"></div>
+    </section>
+    <section class="card" data-for="couple">
+      <p class="field" data-t="first">First metal</p>
+      <div class="mini" id="metalsA"></div>
+      <p class="field" data-t="second">Second metal</p>
+      <div class="mini" id="metalsB"></div>
+      <div class="slide"><label for="ratio" data-t="area">Area, first to second</label><output id="ratioOut" for="ratio"></output><input type="range" id="ratio" min="-2" max="2" step="0.05"></div>
+      <p class="note" id="ratioNote"></p>
+      <div class="slide"><label for="gap" data-t="gap">Distance between the plates</label><output id="gapOut" for="gap"></output><input type="range" id="gap" min="-1" max="1.3" step="0.05"></div>
+      <p class="note" id="gapNote"></p>
+    </section>
+    <section class="card" data-for="bench couple">
+      <h2 data-t="hSolution">Solution</h2>
+      <div class="liquids" id="liquids"></div>
+      <details class="adjust" id="adjust">
+        <summary data-t="adjust">Adjust the solution</summary>
+        <div class="slide"><label for="T" data-t="temperature">Temperature</label><output id="TOut" for="T"></output><input type="range" id="T" min="5" max="80" step="1"></div>
+        <div class="slide"><label for="pH">pH</label><output id="pHOut" for="pH"></output><input type="range" id="pH" min="0" max="14" step="0.1"></div>
+        <div class="slide"><label for="cl" data-t="chloride">Chloride</label><output id="clOut" for="cl"></output><input type="range" id="cl" min="0" max="100" step="1"></div>
+        <div class="slide"><label for="o2" data-t="oxygen">Dissolved oxygen</label><output id="o2Out" for="o2"></output><input type="range" id="o2" min="0" max="13" step="0.1"></div>
+        <p class="note small" id="airNote"></p>
+        <div class="slide"><label for="rpm" data-t="stirring">Stirring</label><output id="rpmOut" for="rpm"></output><input type="range" id="rpm" min="0" max="2000" step="50"></div>
+      </details>
+    </section>
+    <section class="card" data-for="map">
+      <div class="slide" style="margin-top:0"><label for="ion" data-t="dissolved">Dissolved metal</label><output id="ionOut" for="ion"></output><input type="range" id="ion" min="-8" max="0" step="1"></div>
+      <p class="note" data-t="dissolvedNote">Corrosion maps usually use 10⁻⁶ mol/L: less than that counts as not corroding.</p>
+    </section>
+  </aside>
+
+  <!-- ======================= TEST BENCH ======================= -->
+  <div class="panel" id="p-bench" role="tabpanel" aria-labelledby="tab-bench">
+    <div class="bench">
+      <div>
+        <section class="card">
+          <div class="bar">
+            <h3 id="testName"></h3>
+            <div class="bar" style="margin:0">
+              <button class="btn solid" id="run" type="button"></button>
+              <div class="seg" role="group" aria-label="Chart view" data-l="chartView">
+                <button type="button" id="viewFull" data-t="full">Full curve</button>
+                <button type="button" id="viewFit" data-t="tafel">Tafel fit</button>
+              </div>
+            </div>
+          </div>
+          <div class="plot" id="plot" tabindex="0" role="slider" aria-label="Hold the potential" data-l="hold"></div>
+          <div class="legend">
+            <span><i style="--c: var(--cath)"></i><span data-t="cathodic">Cathodic: metal takes electrons</span></span>
+            <span><i style="--c: var(--anod)"></i><span data-t="anodic">Anodic: metal gives electrons</span></span>
+            <span id="oldKey" hidden><i style="--c: var(--ink-2)"></i><span id="oldName"></span></span>
+            <label><input type="checkbox" id="partial"><span data-t="partial">Show the single reactions</span></label>
+            <label class="right"><span data-t="versus">Volts against</span> <select id="ref"><option value="SCE">SCE</option><option value="AgAgCl">Ag/AgCl</option><option value="SHE">SHE</option></select></label>
+          </div>
+          <div class="fit" id="fit" hidden>
+            <p class="state" id="fitTrust"></p>
+            <div class="fitgrid" id="fitValues"></div>
+            <div class="row"><button class="btn" id="auto" type="button" data-t="auto">Auto fit</button><p class="note" id="fitNote"></p></div>
+          </div>
+          <div class="foot"><details class="more" id="curveTable"><summary data-t="table">Show as table</summary><div class="scroll"><table id="curveRows"></table></div></details><button class="btn" id="csv" type="button" data-t="csv">Download CSV</button></div>
+        </section>
+        <div class="tiles" id="tiles" aria-live="polite"></div>
+        <p class="note bare" data-t="bare">Values for bare metal in the first hours. Rust and other deposits usually slow the loss later.</p>
+      </div>
+      <div class="side">
+        <section class="card specimen">
+          <canvas id="surface" role="img" aria-label="Metal surface seen from above, schematic" data-l="surface"></canvas>
+          <div class="below">
+            <div class="state"><i id="stateDot"></i><span id="stateName"></span><output id="stateE"></output></div>
+            <p id="happens"></p>
+            <button class="btn" id="polish" type="button" data-t="polish">Fresh surface</button>
+          </div>
+        </section>
+        <section class="card insight" id="insight"></section>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= TWO METALS ======================= -->
+  <div class="panel" id="p-couple" role="tabpanel" aria-labelledby="tab-couple" hidden>
+    <section class="card">
+      <p class="verdict" id="coupleVerdict" aria-live="polite"></p>
+      <p class="note" id="coupleNote"></p>
+    </section>
+    <div class="pairs">
+      <section class="card"><h2 data-t="hScene">In the beaker</h2><div class="plot" id="scene"></div></section>
+      <section class="card"><h2 data-t="hEvans">Why: the currents must cancel</h2><div class="plot" id="evans" tabindex="0" role="img" aria-label="Currents of both metals against potential" data-l="evans"></div></section>
+    </div>
+    <div class="tiles" id="coupleTiles"></div>
+    <section class="card">
+      <h2 data-t="hMatrix">Every pair in this solution</h2>
+      <p class="note" style="margin-bottom:10px" data-t="matrixNote">How much faster the metal on the left corrodes once it is joined to the one on top, with equal areas and the chosen distance. Choose a cell to load the pair.</p>
+      <div class="scroll"><table class="matrix" id="matrix"></table></div>
+      <div class="scale"><span data-t="slower">protected</span><i></i><span data-t="faster">attacked faster</span><span data-t="signs">= no change, · loss below 0.02 mm per year either way</span></div>
+    </section>
+  </div>
+
+  <!-- ======================= MAP ======================= -->
+  <div class="panel" id="p-map" role="tabpanel" aria-labelledby="tab-map" hidden>
+    <div class="atlas">
+      <section class="card">
+        <div class="bar"><h3 id="mapName"></h3></div>
+        <div class="plot" id="atlas" tabindex="0" role="slider" aria-label="Point on the map" data-l="mapPoint"></div>
+        <div class="legend">
+          <span><i class="swatch" style="border:0;background:color-mix(in srgb, var(--cath) 34%, var(--surface))"></i><span data-t="zImmune">Metal is stable</span></span>
+          <span><i class="swatch" style="border:0;background:color-mix(in srgb, var(--pass) 36%, var(--surface))"></i><span data-t="zPassive">Oxide can protect</span></span>
+          <span><i class="swatch" style="border:0;background:color-mix(in srgb, var(--anod) 32%, var(--surface))"></i><span data-t="zActive">Metal dissolves</span></span>
+        </div>
+      </section>
+      <div class="side">
+        <section class="card" aria-live="polite">
+          <div class="state"><i id="mapDot"></i><span id="mapState"></span></div>
+          <p class="note" id="mapText" style="margin-top:8px"></p>
+          <div id="mapWays"></div>
+        </section>
+        <section class="card"><p class="note" id="mapNote"></p></section>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= METHOD ======================= -->
+  <div class="panel" id="p-method" role="tabpanel" aria-labelledby="tab-method" hidden>
+    <section class="card"><div class="prose" id="method"></div></section>
+  </div>
+</main>
+<footer class="legal"><a href="../impressum.html#en" id="imprint" data-t="imprint">Legal notice</a> · <a href="../datenschutz.html#en" id="privacy" data-t="privacy">Privacy</a></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+// ===================================================================
+//  Model: plain functions, no access to the page. model.test.mjs runs this block on its own.
+//  Potentials in V vs SHE, currents in A/cm², concentrations in mol/L, temperatures in °C.
+// ===================================================================
+const FARADAY = 96485;                       // C/mol
+const GAS = 8.314462, ZERO = 273.15;
+const nernst = T => GAS * (T + ZERO) / FARADAY * Math.LN10;
+const NERNST = nernst(25);                   // 0.0592 V per decade
+const DIFF_O2 = 2.0e-5, DIFF_H = 9.3e-5;     // diffusion coefficients at 25 °C, cm²/s
+const STILL = 0.04;                          // diffusion layer in still solution, cm
+const SALT_LIMIT = 0.3;                      // dissolution cannot get faster than this, A/cm²
+const O2_FULL = 8.26;                        // oxygen in air-saturated fresh water, mg/L
+const ION = -6;                              // dissolved metal, log10 of the activity (corrosion convention)
+
+// ---------- Temperature ----------
+// Energy barriers in kJ/mol: iron dissolution, oxygen and hydrogen from a published steel model (Method page, source 1).
+// The barrier for iron is also used for the other metals and for the current through oxide films.
+const BARRIER = { metal: 37.5, oxygen: 23.2, hydrogen: 30 };
+const faster = (kJ, T) => Math.exp(-kJ * 1000 / GAS * (1 / (T + ZERO) - 1 / (25 + ZERO)));   // 1 at 25 °C
+const thick = T => 1.002 * 10 ** ((1.3272 * (20 - T) - 0.001053 * (20 - T) ** 2) / (T + 105));   // viscosity of water, mPa·s
+const spread = T => (T + ZERO) / (25 + ZERO) * thick(25) / thick(T);                               // diffusion, Stokes-Einstein
+// Oxygen that fresh water takes up from air, mg/L
+const AIR = [[0, 14.6], [5, 12.8], [10, 11.3], [15, 10.1], [20, 9.1], [25, O2_FULL], [30, 7.56], [40, 6.4], [50, 5.5], [60, 4.7], [70, 3.8], [80, 2.8]];
+function airOxygen(T) {
+  const k = Math.max(1, AIR.findIndex(a => a[0] >= T)), [t0, c0] = AIR[k - 1], [t1, c1] = AIR[k];
+  return c0 + (c1 - c0) * (T - t0) / (t1 - t0);
+}
+
+// What each reference electrode reads on the SHE scale
+const REFS = { SHE: 0, SCE: 0.241, AgAgCl: 0.197 };
+
+// ---------- Thermodynamics: potential-pH diagrams ----------
+// Standard chemical potentials in kJ/mol as in Pourbaix's Atlas; [id, µ°, metal atoms, O, H, charge, kind]
+const WATER = -237.19;
+const SPECIES = {
+  Fe: [["Fe", 0, 1, 0, 0, 0, "metal"], ["Fe²⁺", -84.94, 1, 0, 0, 2, "ion"], ["Fe³⁺", -10.59, 1, 0, 0, 3, "ion"],
+    ["HFeO₂⁻", -379.18, 1, 2, 1, -1, "ion"], ["Fe₃O₄", -1014.20, 3, 4, 0, 0, "solid"], ["Fe₂O₃", -740.99, 2, 3, 0, 0, "solid"]],
+  Cr: [["Cr", 0, 1, 0, 0, 0, "metal"], ["Cr²⁺", -176.15, 1, 0, 0, 2, "ion"], ["Cr³⁺", -215.48, 1, 0, 0, 3, "ion"],
+    ["CrOH²⁺", -430.95, 1, 1, 1, 2, "ion"], ["CrO₂⁻", -535.93, 1, 2, 0, -1, "ion"], ["HCrO₄⁻", -773.62, 1, 4, 1, -1, "ion"],
+    ["CrO₄²⁻", -736.80, 1, 4, 0, -2, "ion"], ["Cr₂O₃", -1046.84, 2, 3, 0, 0, "solid"]],
+  Zn: [["Zn", 0, 1, 0, 0, 0, "metal"], ["Zn²⁺", -147.21, 1, 0, 0, 2, "ion"], ["HZnO₂⁻", -464.01, 1, 2, 1, -1, "ion"],
+    ["ZnO₂²⁻", -389.24, 1, 2, 0, -2, "ion"], ["ZnO", -320.5, 1, 1, 0, 0, "solid"]],
+  Al: [["Al", 0, 1, 0, 0, 0, "metal"], ["Al³⁺", -481.16, 1, 0, 0, 3, "ion"], ["AlO₂⁻", -839.77, 1, 2, 0, -1, "ion"],
+    ["Al₂O₃·3H₂O", -2320.45, 2, 6, 6, 0, "solid"]],
+  Cu: [["Cu", 0, 1, 0, 0, 0, "metal"], ["Cu⁺", 50.21, 1, 0, 0, 1, "ion"], ["Cu²⁺", 64.98, 1, 0, 0, 2, "ion"],
+    ["HCuO₂⁻", -256.98, 1, 2, 1, -1, "ion"], ["CuO₂²⁻", -182.00, 1, 2, 0, -2, "ion"],
+    ["Cu₂O", -146.36, 2, 1, 0, 0, "solid"], ["CuO", -127.19, 1, 1, 0, 0, "solid"]],
+  Ti: [["Ti", 0, 1, 0, 0, 0, "metal"], ["Ti²⁺", -314.22, 1, 0, 0, 2, "ion"], ["Ti³⁺", -349.78, 1, 0, 0, 3, "ion"],
+    ["TiO", -489.17, 1, 1, 0, 0, "solid"], ["Ti₂O₃", -1432.19, 2, 3, 0, 0, "solid"], ["TiO₂", -888.39, 1, 2, 0, 0, "solid"]],
+};
+
+// Free energy per metal atom of forming a species from metal and water is a plane over pH and E.
+// Returned as [constant, per pH, per volt] in volts (kJ/mol divided by F).
+// The free energies hold for 25 °C. slope lets a test at another temperature use its own Nernst slope.
+function plane([, mu, x, o, h, q, kind], logA, slope = NERNST) {
+  const protons = 2 * o - h, kF = FARADAY / 1000;
+  return [((mu - o * WATER) / kF + (kind === "ion" ? slope * logA : 0)) / x, -protons * slope / x, -(protons + q) / x];
+}
+const at = (p, pH, E) => p[0] + p[1] * pH + p[2] * E;
+
+// The species with the lowest free energy at one point of the diagram
+function stable(el, pH, E, logA = ION, slope = NERNST) {
+  let best = null, low = Infinity;
+  for (const s of SPECIES[el]) { const g = at(plane(s, logA, slope), pH, E); if (g < low) { low = g; best = s; } }
+  return best;
+}
+
+// Every stability region as an exact polygon: the plot area cut down by one straight line per rival species
+function regions(el, logA, box) {
+  const planes = SPECIES[el].map(s => plane(s, logA));
+  return SPECIES[el].map((s, i) => {
+    let poly = [[box.pH0, box.E0], [box.pH1, box.E0], [box.pH1, box.E1], [box.pH0, box.E1]];
+    planes.forEach((p, j) => {
+      if (j === i || !poly.length) return;
+      const d = pt => at(planes[i], pt[0], pt[1]) - at(p, pt[0], pt[1]);   // negative where species i wins
+      const out = [];
+      poly.forEach((a, k) => {
+        const b = poly[(k + 1) % poly.length], da = d(a), db = d(b);
+        if (da <= 0) out.push(a);
+        if ((da < 0 && db > 0) || (da > 0 && db < 0)) { const t = da / (da - db); out.push([a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]); }
+      });
+      poly = out;
+    });
+    return { id: s[0], kind: s[6], poly };
+  }).filter(r => r.poly.length > 2);
+}
+
+// Below this potential the metal cannot corrode at this pH
+function immunity(el, pH, logA = ION, slope = NERNST) {
+  let lo = -4, hi = 2;
+  for (let k = 0; k < 40; k++) { const mid = (lo + hi) / 2; stable(el, pH, mid, logA, slope)[6] === "metal" ? lo = mid : hi = mid; }
+  return (lo + hi) / 2;
+}
+
+// ---------- Metals ----------
+// ew, rho: equivalent weight and density (ASTM G102)
+// k, slope, order: active dissolution at 0 V and pH 0, its Tafel slope, and how it speeds up with pH
+// h: hydrogen exchange current, log10 A/cm²   o2: oxygen reduction at 0 V in air-saturated water
+// film: pH window of the passive film, lowest passive current (log10) and its rise per pH outside the window
+// flade: potential above which the film forms, at pH 0 and per pH
+// k, order, o2, film and flade are set so that the results land in published ranges; see the Method page
+const METALS = {
+  steel: { el: "Fe", ew: 27.92, rho: 7.87, k: 1.6, slope: 0.060, order: 0.343, h: -5.8, o2: 6e-6,
+    film: [10, 14, -7.0, 1.5, 1.0], flade: [0.50, -0.104], oer: 0.40 },
+  zinc: { el: "Zn", ew: 32.69, rho: 7.13, k: 1e15, slope: 0.040, order: 0, h: -10.5, o2: 1e-9,
+    film: [9, 12.5, -5.3, 1.2, 1.5], flade: [-0.35, -0.0592], oer: 0.9 },
+  aluminium: { el: "Al", ew: 8.99, rho: 2.70, k: 1e21, slope: 0.060, order: 0, h: -8.0, o2: 1e-11,
+    film: [4, 8.5, -6.5, 0.7, 0.9], flade: [-1.60, -0.0592], oer: 1.5 },
+  copper: { el: "Cu", ew: 31.77, rho: 8.94, k: 5e-13, slope: 0.040, order: 0, h: -7.4, o2: 4e-6,
+    film: [7, 12.5, -7.1, 0.8, 1.0], flade: [0.47, -0.0592], oer: 0.45 },
+  stainless: { el: "Cr", ew: 25.12, rho: 7.94, k: 1.6e-2, slope: 0.060, order: 0, h: -6.0, o2: 1.7e-6,
+    film: [2, 13, -6.5, 0.9, 0.5], flade: [-0.08, -0.0592], oer: 0.45 },
+  titanium: { el: "Ti", ew: 11.97, rho: 4.51, k: 1e2, slope: 0.060, order: 0, h: -6.9, o2: 8e-6,
+    film: [1, 12, -7.1, 0.6, 0.4], flade: [-0.55, -0.0592], oer: 1.5 },
+};
+
+// Copper dissolves as Cu(I) chloride complexes once there is enough chloride
+const weight = (m, env) => m === "copper" && env.cl > 0.01 ? 63.55 : METALS[m].ew;
+// ASTM G102: mm lost per year for each µA/cm²
+const penetration = (m, env) => 3.27e-3 * weight(m, env) / METALS[m].rho;
+
+// Potential where chloride breaks the film; Infinity if it does not
+function pitting(m, env) {
+  if (env.cl < 1e-4) return Infinity;
+  const c = Math.log10(env.cl);
+  if (m === "steel") return 0.05 - 0.5 * (c - (env.pH - 14) - Math.log10(0.6));   // chloride to hydroxide ratio, critical near 0.6
+  if (m === "stainless") return 0.44 - 0.09 * c - 0.6 * Math.max(0, 1 - env.pH) - 0.0043 * (env.T - 25);   // shift with temperature from source 8
+  if (m === "aluminium") return -0.515 - 0.063 * c;                      // slope from source 11
+  if (m === "zinc") return -0.80 - 0.08 * c;
+  return Infinity;
+}
+
+const both = (a, b) => a > 0 && b > 0 ? 1 / (1 / a + 1 / b) : 0;       // two steps in a row: the slower one rules
+const p10 = x => Math.pow(10, Math.max(-300, Math.min(300, x)));
+
+// Everything that depends on metal and solution but not on potential, worked out once per test
+function cell(m, env) {
+  const M = METALS[m], { pH, cl, o2, rpm, T } = env, n = nernst(T), D = spread(T), nu = thick(T) / 100;   // nu: cm²/s
+  const layer = D => 1 / (1 / STILL + Math.sqrt(rpm * 2 * Math.PI / 60) / (1.61 * Math.cbrt(D) * Math.pow(nu, 1 / 6)));   // Levich
+  const [p1, p2, base, below, above] = M.film;
+  let film = p10(base + below * Math.max(0, p1 - pH) + above * Math.max(0, pH - p2));
+  if (m === "copper") film = Math.min(2.4e-3, film * Math.pow(1 + cl / 0.01, 2.5));   // chloride spoils the oxide film
+  if (film > 2.5e-3) film = Infinity;                                    // too leaky to count as a film
+  film *= faster(BARRIER.metal, T);
+  let flade = M.flade[0] + M.flade[1] * pH * (T + ZERO) / (25 + ZERO);
+  if (m === "copper") flade += 0.10 * Math.log10(1 + cl / 0.01);
+  const h = M.h + Math.log10(faster(BARRIER.hydrogen, T)), dO = DIFF_O2 * D, dH = DIFF_H * D;
+  return {
+    m, M, env, film, n,
+    immune: immunity(M.el === "Cr" ? "Fe" : M.el, pH, ION, n),
+    flade, pit: Math.max(flade, pitting(m, env)),                        // no film, nothing to pit
+    speed: faster(BARRIER.metal, T),
+    active: M.k * p10(M.order * Math.min(pH, 9)) * faster(BARRIER.metal, T),
+    acid: p10(h - pH), acidLimit: FARADAY * dH * p10(-pH) * 1e-3 / layer(dH), water: p10(h - 6.2),
+    oxygen: M.o2 * o2 / O2_FULL * p10(0.3 * Math.max(0, 7 - pH)) * faster(BARRIER.oxygen, T),
+    oxygenLimit: 4 * FARADAY * dO * (o2 / 32000 * 1e-3) / layer(dO),
+    oxygenLine: 1.229 - 0.000846 * (T - 25) - n * pH,                    // O₂ and water in balance
+  };
+}
+
+// All partial currents at potential E, in A/cm²
+function currents(c, E) {
+  const { M, env, n } = c;
+  // Metal dissolution
+  let bare = 0;
+  if (E > c.immune) bare = c.active * p10(E / M.slope) * (1 - p10(-(E - c.immune) / (n / 2)));
+  if (c.m === "copper" && env.cl > 0) {                                  // Cu + 2 Cl⁻ → CuCl₂⁻ + e⁻
+    const start = 0.20 + n * ION - 2 * n * Math.log10(env.cl);
+    if (E > start) bare += 1.1e-5 * c.speed * env.cl ** 2 * p10(E / 0.060) * (1 - p10(-(E - start) / n));
+  }
+  bare = both(bare, SALT_LIMIT);
+  const covered = 1 / (1 + p10((c.flade - E) / 0.030));
+  const film = Math.min(c.film, bare);
+  const passive = covered > 0.5 && c.film < 2e-5 * c.speed;
+  const pits = c.pit === Infinity || c.film === Infinity ? 0 : both(film * covered * p10((E - c.pit) / 0.040), SALT_LIMIT);
+  const over = c.m === "stainless" ? both(p10(-5 + (E - (1.15 - n * env.pH)) / 0.060), SALT_LIMIT) : 0;   // chromium(VI) forms
+  const metal = Math.min(SALT_LIMIT, bare * (1 - covered) + film * covered + pits + over);
+  // Hydrogen: from acid (limited by diffusion) and from water
+  const eH = -n * env.pH, eO = c.oxygenLine;
+  const backH = E < eH ? 1 - p10((E - eH) / (n / 2)) : 0;
+  const hydrogen = (both(c.acid * p10(-E / 0.120), c.acidLimit) + c.water * p10(-E / 0.120)) * backH;
+  // Oxygen reduction, limited by diffusion, and oxygen evolution far above it
+  const oxygen = E < eO ? both(c.oxygen * p10(-E / 0.120), c.oxygenLimit) : 0;
+  const evolve = E > eO ? both(p10(-5 + (E - eO - M.oer) / 0.080), 1) : 0;
+  return { metal, pits: passive ? pits : 0, over, hydrogen, oxygen, evolve, net: metal + evolve - hydrogen - oxygen, passive };
+}
+
+// What happens to the metal at this potential
+function regime(c, E) {
+  const i = currents(c, E);
+  if (E <= c.immune && i.metal < 1e-9) return "immune";
+  if (i.over > (i.metal - i.over)) return "transpassive";
+  if (i.passive) return E > c.pit ? "pitting" : "passive";
+  return "active";
+}
+
+// Where a rising current crosses zero. With several solutions the metal keeps the film it had in air, so the highest one counts.
+const LOW = -2.4, HIGH = 1.8, GRID = 0.005;
+function settle0(f, a, b) {
+  for (let k = 0; k < 40; k++) { const mid = (a + b) / 2; f(mid) < 0 ? a = mid : b = mid; }
+  return (a + b) / 2;
+}
+function mixed(c) {
+  const f = E => currents(c, E).net;
+  for (let b = HIGH, fb = f(b); b > LOW; b -= GRID) {
+    const fa = f(b - GRID);
+    if (fa < 0 && fb >= 0) return settle0(f, b - GRID, b);
+    fb = fa;
+  }
+  return null;
+}
+
+// Free corrosion of one metal
+function rest(m, env) {
+  const c = cell(m, env), E = mixed(c), i = currents(c, E);
+  return { c, E, i: i.metal, rate: i.metal * 1e6 * penetration(m, env), regime: regime(c, E), parts: i };
+}
+
+// ---------- What the solution conducts ----------
+// Conductivity in S/cm. Ions at infinite dilution, S·cm²/mol, how much crowding slows them and how much 1 °C speeds them up
+const IONS = { H: [349.8, 0.25, 0.014], OH: [198.3, 0.35, 0.017], Na: [50.1, 0.47, 0.020], Cl: [76.3, 0.47, 0.020], SO4: [80, 1.2, 0.020] };
+const OTHER = 0.004;                         // salts every natural water carries besides chloride, mol/L
+function conductivity({ pH, cl, T }) {
+  const H = p10(-pH), OH = p10(pH - 14), acid = Math.max(0, H - cl);     // acid that chloride does not balance is sulfuric
+  const mol = { H, OH, Cl: cl + OTHER, SO4: acid, Na: Math.max(0, cl + OH + acid - H) + OTHER }, strength = Math.max(H + OTHER, OH + cl + OTHER);
+  return Object.entries(mol).reduce((sum, [ion, c]) => { const [free, slow, warm] = IONS[ion]; return sum + c / 1000 * free / (1 + slow * Math.sqrt(strength)) * (1 + warm * (T - 25)); }, 0);
+}
+// Ohms between two round plates that face each other, gap in cm: straight across, plus around the edges
+function resistance(env, areaA, areaB, gap) {
+  const a = Math.sqrt(areaA / Math.PI), b = Math.sqrt(areaB / Math.PI);
+  return 1 / (conductivity(env) * (Math.min(areaA, areaB) / gap + 8 * a * b / (a + b)));
+}
+
+// ---------- Two joined metals ----------
+// The wire holds both at one voltage, but the current I also has to cross the solution. That costs I·R, so
+// potential of B = potential of A + I·R, where I leaves A, and both currents add up to zero.
+// Each metal's curve is worked out once and read from a table; areaB is the area of B for every 1 cm² of A
+function curveOf(R) {
+  if (!R.table) { R.table = new Float64Array(Math.round((HIGH - LOW) / GRID) + 1); for (let k = 0; k < R.table.length; k++) R.table[k] = currents(R.c, LOW + k * GRID).net; }
+  return E => { const x = Math.max(0, Math.min(R.table.length - 1.001, (E - LOW) / GRID)), k = x | 0; return R.table[k] + (R.table[k + 1] - R.table[k]) * (x - k); };
+}
+function join2(A, B, areaB, ohm) {
+  const fa = curveOf(A), fb = curveOf(B), other = E => E + fa(E) * ohm, sum = E => fa(E) + areaB * fb(other(E));
+  const exact = E => { const i = currents(A.c, E).net; return i + areaB * currents(B.c, E + i * ohm).net; };
+  let best = null;
+  const look = (a, b) => {                                               // a crossing between a and b; keep the one with the highest potentials
+    const sa = sum(a), sb = sum(b);
+    if (sa < 0 && sb >= 0) { const E = settle0(sum, a, b), high = E + other(E); if (!best || high > best.high) best = { high, E }; }
+  };
+  for (let k = 0, a = LOW; a < HIGH - 1e-9; a = LOW + ++k * GRID) {
+    const b = a + GRID, ua = other(a), ub = other(b);
+    if (Math.max(ua, ub) < LOW || Math.min(ua, ub) > HIGH) continue;
+    // Where B's potential moves fast, take smaller steps so that no crossing is missed
+    const n = Math.min(4000, Math.max(1, Math.ceil(Math.abs(ub - ua) / GRID / 1.5)));
+    for (let q = 0; q < n; q++) look(a + GRID * q / n, a + GRID * (q + 1) / n);
+  }
+  if (!best) return null;
+  // The table is good to a few percent; finish with the exact curves, searching outwards from there
+  for (let d = 1e-5; d < 0.02; d *= 1.5) if (exact(best.E - d) < 0 && exact(best.E + d) >= 0) return settle0(exact, best.E - d, best.E + d);
+  return best.E;
+}
+function couple(a, b, env, areaB, gap = 2, A = rest(a, env), B = rest(b, env)) {
+  const ohm = resistance(env, 1, areaB, gap), EA = join2(A, B, areaB, ohm), EB = EA + currents(A.c, EA).net * ohm;
+  const side = (R, m, area, E) => {
+    const i = currents(R.c, E);
+    return { m, area, alone: R.rate, E0: R.E, E, rate: i.metal * 1e6 * penetration(m, env), regime: regime(R.c, E), parts: i, net: i.net * area, c: R.c };
+  };
+  return { ohm, drop: Math.abs(EB - EA), A: side(A, a, 1, EA), B: side(B, b, areaB, EB) };
+}
+
+// ---------- Tafel evaluation of a measured curve ----------
+const STEP = 0.005;                          // one reading every 5 mV
+// Straight line through log|i| against E in the window [from, to]
+function fitLine(points, from, to) {
+  const p = points.filter(q => q.E >= from && q.E <= to && Math.abs(q.i) > 0);
+  if (p.length < 4) return null;
+  const n = p.length, x = p.map(q => q.E), y = p.map(q => Math.log10(Math.abs(q.i)));
+  const mx = x.reduce((a, b) => a + b) / n, my = y.reduce((a, b) => a + b) / n;
+  let sxy = 0, sxx = 0;
+  x.forEach((v, k) => { sxy += (v - mx) * (y[k] - my); sxx += (v - mx) ** 2; });
+  const m = sxy / sxx;
+  const b = my - m * mx;
+  return { m, b, miss: Math.sqrt(x.reduce((s, v, k) => s + (y[k] - m * v - b) ** 2, 0) / n) };   // miss: typical distance from the line, in decades
+}
+// Where the two lines cross: corrosion potential and current
+function crossing(an, ca) {
+  if (!an || !ca || an.m - ca.m < 0.3) return null;
+  const E = (ca.b - an.b) / (an.m - ca.m);
+  return { E, i: p10(an.m * E + an.b) };
+}
+
+// If both lines are right, their difference has to reproduce the curve between the two ranges as well.
+// Returns the mean gap between the two, as a share of the currents involved: 0 is perfect
+function misfit(points, an, ca, from, to) {
+  let sum = 0, n = 0;
+  for (const q of points) if (q.E > from && q.E < to) { const a = p10(an.m * q.E + an.b), c = p10(ca.m * q.E + ca.b); sum += Math.min(3, Math.abs(q.i - a + c) / (a + c)); n++; }
+  return n ? sum / n : 0;
+}
+
+// 120 to 600 mV per decade on the anodic side: too flat for dissolution, too steep for a film, so the range covers a bend
+const halfway = f => f.m > 0 && 1 / f.m > 0.12 && 1 / f.m < 0.6;
+
+// Picks a straight stretch on each side. The best looking pairs then have to explain the curve in between
+function autoWindows(points, rest) {
+  const options = side => {
+    const out = [];
+    for (let gap = 0.05; gap <= 0.281; gap += 0.02) for (const width of [0.05, 0.07, 0.10, 0.13]) {
+      if (gap + width > 0.31) continue;                                            // the fit view shows 0.32 V on each side
+      const w = side > 0 ? [rest + gap, rest + gap + width] : [rest - gap - width, rest - gap];
+      const inside = points.filter(q => q.E >= w[0] && q.E <= w[1]);
+      if (inside.length < width / STEP - 2 || inside.some(q => Math.sign(q.i) !== side)) continue;
+      const line = fitLine(inside, -9, 9);
+      out.push({ w, line, y: line.m * rest + line.b, score: 3 * line.miss + 0.8 * Math.abs(gap - 0.12) - 0.15 * width + (line.m * side < -0.5 || side > 0 && halfway(line) ? 0.3 : 0) });
+    }
+    return out;
+  };
+  const pairs = [], ca = options(-1);
+  for (const a of options(1)) for (const c of ca) pairs.push({ a, c, score: a.score + c.score + 0.25 * Math.abs(a.y - c.y) });
+  pairs.sort((x, y) => x.score - y.score);
+  let best = null;
+  for (const p of pairs.slice(0, 80)) { p.score += 2 * misfit(points, p.a.line, p.c.line, p.c.w[1], p.a.w[0]); if (!best || p.score < best.score) best = p; }
+  return best ? { an: best.a.w, ca: best.c.w } : { an: null, ca: null };
+}
+
+// Can this evaluation be trusted? Uses only what a real measurement shows: the curve, the two ranges and where the current is zero.
+// How well this works is on the Method page.
+// trust: 2 good, 1 with care, 0 no. single: what the cathodic line alone reads at the rest potential, given only where it
+// beats the crossing in most cases
+function judge(points, win, rest) {
+  const an = fitLine(points, ...win.an), ca = fitLine(points, ...win.ca), x = crossing(an, ca);
+  if (!x) return { an, ca, x: null, trust: 0, why: ["miss"], film: false, single: null };
+  const shift = Math.abs(x.E - rest), off = misfit(points, an, ca, win.ca[1], win.an[0]), slope = f => Math.abs(1 / f.m);     // V per decade
+  const film = an.m < 0 || slope(an) >= 0.6, bend = ca.m < 0 && slope(ca) > 0.22 && slope(ca) < 1.5 || ca.miss > 0.015, why = [];
+  const trust = shift >= 0.025 || off >= 0.2 ? 0 : off >= 0.1 || halfway(an) ? 1 : 2;
+  if (trust < 2) {
+    if (shift >= 0.01) why.push("apart");
+    if (film) why.push("film"); else if (slope(an) > 0.075 || an.miss > 0.04) why.push("bentAn");
+    if (bend) why.push("bentCa");
+    if (!why.length || why[0] === "bentAn") why.push("between");
+  }
+  return { an, ca, x, shift, off, trust, why, film, single: trust === 0 && !bend && shift >= 0.01 ? p10(ca.m * rest + ca.b) : null };
+}
+
+// Small repeatable random numbers, so the same test always gives the same curve
+function random(seed) {
+  let s = seed >>> 0;
+  return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+
+// The curve a potentiostat would record: from below the rest potential upwards, with a little noise
+function sweep(m, env, seed = 7) {
+  const R = rest(m, env), rnd = random(seed), points = [];
+  const bell = () => (rnd() + rnd() + rnd() + rnd() - 2) * 1.7;           // close to normal, spread 1
+  const from = Math.max(-1.9, R.E - 0.45), to = 1.3;
+  for (let E = from; E <= to + 1e-9; E += STEP) {
+    const p = currents(R.c, E);
+    let i = p.net * (1 + 0.025 * bell()) + 1.5e-9 * bell();
+    if (p.passive && E > R.c.pit - 0.10 && E < R.c.pit && rnd() < 0.3) i += p.metal * rnd() * 1.5;   // short-lived pits
+    points.push({ E, i });
+    if (Math.abs(p.net) > 0.12 && E > R.E) break;
+  }
+  return { rest: R, points };
+}
+
+const PRESETS = {
+  salt: { pH: 7, cl: 0.6, o2: 6.8, rpm: 0, T: 25 },
+  hcl: { pH: 0, cl: 1, o2: 8, rpm: 0, T: 25 },
+  h2so4: { pH: 0.3, cl: 0, o2: 0, rpm: 0, T: 25 },
+  tap: { pH: 7.5, cl: 0.0014, o2: 8.2, rpm: 0, T: 25 },
+  pore: { pH: 12.6, cl: 0, o2: 8, rpm: 0, T: 25 },
+};
+</script>
+<script>
+// ===================================================================
+//  Words
+// ===================================================================
+const $ = id => document.getElementById(id);
+const de = () => document.documentElement.lang === "de";
+const L = (en, ger) => de() ? ger : en;
+const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+
+// German for everything written in the page itself; the English is what stands there
+const DE = {
+  by: "Ein Tool von", title: "Korrosionslabor", lead: "Metall in eine Lösung stellen, Polarisationskurve aufnehmen und sehen, wie schnell es korrodiert.",
+  copy: "Link kopieren", csv: "CSV herunterladen", tabBench: "Prüfstand", tabCouple: "Zwei Metalle verbinden", tabMap: "Stabilitätskarte", tabMethod: "Methode",
+  hMetal: "Metall", first: "Erstes Metall", second: "Zweites Metall", area: "Fläche, erstes zu zweitem",
+  gap: "Abstand der Platten", temperature: "Temperatur",
+  hSolution: "Lösung", adjust: "Lösung anpassen", chloride: "Chlorid", oxygen: "Gelöster Sauerstoff", stirring: "Rühren",
+  dissolved: "Gelöstes Metall", dissolvedNote: "Üblich sind 10⁻⁶ mol/L: Darunter gilt das Metall als nicht korrodierend.",
+  full: "Ganze Kurve", tafel: "Tafel-Fit", cathodic: "Kathodisch: Metall nimmt Elektronen auf", anodic: "Anodisch: Metall gibt Elektronen ab",
+  partial: "Einzelreaktionen zeigen", versus: "Volt gegen", auto: "Automatisch", table: "Als Tabelle zeigen",
+  bare: "Werte für blankes Metall in den ersten Stunden. Rost und andere Deckschichten bremsen den Abtrag später meist.",
+  polish: "Neue Oberfläche", hScene: "Im Becherglas", hEvans: "Warum: Die Ströme müssen sich aufheben", hMatrix: "Alle Paarungen in dieser Lösung",
+  matrixNote: "Wie viel schneller das Metall links korrodiert, wenn es mit dem Metall oben verbunden ist, bei gleichen Flächen und dem eingestellten Abstand. Ein Feld antippen, um das Paar zu laden.",
+  signs: "= keine Änderung, · Abtrag so oder so unter 0,02 mm pro Jahr", slower: "geschützt", faster: "stärker angegriffen", zImmune: "Metall ist stabil", zPassive: "Oxid kann schützen", zActive: "Metall löst sich auf",
+  imprint: "Impressum", privacy: "Datenschutz",
+};
+const DE_LABEL = { views: "Ansichten", chartView: "Diagrammansicht", hold: "Potential halten", surface: "Metalloberfläche von oben, schematisch",
+  evans: "Ströme beider Metalle über dem Potential", mapPoint: "Punkt auf der Karte" };
+
+const METAL = {
+  steel: { en: "Carbon steel", de: "Baustahl", mid: ["carbon steel", "Baustahl"], sub: "S235JR", sign: "Fe", short: ["Steel", "Stahl"], color: "#a9acb1" },
+  zinc: { en: "Zinc", de: "Zink", mid: ["zinc", "Zink"], sub: "Zn", sign: "Zn", short: ["Zinc", "Zink"], color: "#b4c0cc" },
+  aluminium: { en: "Aluminium", de: "Aluminium", mid: ["aluminium", "Aluminium"], sub: "Al 99.5", sign: "Al", short: ["Alu", "Alu"], color: "#cfd1d4" },
+  copper: { en: "Copper", de: "Kupfer", mid: ["copper", "Kupfer"], sub: "Cu", sign: "Cu", short: ["Copper", "Kupfer"], color: "#c78358" },
+  stainless: { en: "Stainless steel", de: "Edelstahl", mid: ["stainless steel", "Edelstahl"], sub: "AISI 304", sign: "SS", short: ["304", "304"], color: "#bfc0be" },
+  titanium: { en: "Titanium", de: "Titan", mid: ["titanium", "Titan"], sub: "Grade 2", sign: "Ti", short: ["Titanium", "Titan"], color: "#a29f9b" },
+};
+const nameOf = m => state.mystery ? L("Unknown metal", "Unbekanntes Metall") : METAL[m][de() ? "de" : "en"];
+const inText = m => METAL[m].mid[de() ? 1 : 0];                                   // inside a sentence
+const LIQUID = {
+  salt: ["Salt water", "Salzwasser", "3.5 % NaCl", "3,5 % NaCl"],
+  hcl: ["Hydrochloric acid", "Salzsäure", "1 M HCl", "1 M HCl"],
+  h2so4: ["Sulfuric acid, no air", "Schwefelsäure, ohne Luft", "0.5 M", "0,5 M"],
+  tap: ["Tap water", "Leitungswasser", "pH 7.5", "pH 7,5"],
+  pore: ["Concrete pore water", "Betonporenwasser", "pH 12.6", "pH 12,6"],
+};
+// The same solution at another temperature is still the same solution; the air just leaves less oxygen in it
+const inAir = (name, T) => PRESETS[name].o2 * airOxygen(T) / airOxygen(25);
+const presetOf = env => Object.keys(PRESETS).find(k => ["pH", "cl", "rpm"].every(p => Math.abs(PRESETS[k][p] - env[p]) < 1e-9) && Math.abs(inAir(k, env.T) - env.o2) < 0.055);
+const pour = name => Object.assign(state.env, PRESETS[name], { T: state.env.T, o2: inAir(name, state.env.T) });
+const liquidName = env => { const p = presetOf(env); return p ? LIQUID[p][de() ? 1 : 0] : L("your own solution", "eigener Lösung"); };
+const testTitle = (m, env) => `${nameOf(m)} in ${presetOf(env) && !de() ? liquidName(env).toLowerCase() : liquidName(env)}${env.T === 25 ? "" : `, ${env.T} °C`}`;
+
+// ---------- Numbers ----------
+const local = s => (de() ? s.replace(".", ",") : s).replace("-", "−");
+const fixed = (x, d) => local((Math.abs(x) < 0.5 * 10 ** -d ? 0 : x).toFixed(d));
+const sig = (x, n = 2) => x === 0 ? "0" : Math.abs(x) >= 1000 ? local(String(Number(x.toPrecision(n)))) : local(x.toFixed(Math.max(0, Math.min(6, n - 1 - Math.floor(Math.log10(Math.abs(x)) + 1e-9)))));
+const volts = (E, sign = true) => fixed(E - REFS[state.ref], 2) + (sign ? " V" : "");
+const refName = () => state.ref === "AgAgCl" ? "Ag/AgCl" : state.ref;
+function amps(i) {                                                                 // A/cm² in, readable text out
+  const u = Math.abs(i) * 1e6;
+  if (u < 0.001) return "< " + local("0.001") + " µA/cm²";
+  return u >= 1000 ? sig(u / 1000) + " mA/cm²" : sig(u) + " µA/cm²";
+}
+const loss = r => r <= 0 ? "0" : r < 0.001 ? "< " + local("0.001") : sig(r);
+function wall(rate) {
+  if (rate <= 1e-9) return [L("no loss", "kein Abtrag"), ""];
+  const y = 3 / rate;
+  if (y > 1000) return ["> 1000", L("years", "Jahre")];
+  if (y >= 1.95) return [sig(y, y < 10 ? 1 : 2), L("years", "Jahre")];
+  const mo = y * 12;
+  if (mo >= 1.95) return [mo.toFixed(0), L("months", "Monate")];
+  const d = Math.max(1, Math.round(y * 365));
+  return [String(d), d === 1 ? L("day", "Tag") : L("days", "Tage")];
+}
+const times = f => f >= 100 ? local(String(Number(f.toPrecision(2)))) : f >= 10 ? f.toFixed(0) : fixed(f, 1).replace(/[.,]0$/, "");
+
+// ===================================================================
+//  State, kept in the address so a link reopens the same test
+// ===================================================================
+const state = { tab: "bench", metal: "steel", env: { ...PRESETS.salt }, a: "steel", b: "copper", ratio: 1, gap: 2, ref: "SCE", view: "full", partial: false, ion: -6, point: { pH: 7, E: -0.42 }, mystery: null };
+const TABS = ["bench", "couple", "map", "method"];
+
+function readAddress() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const pick = (key, table, set) => { const v = q.get(key); if (v !== null && has(table, v)) set(v); };
+  const number = (key, lo, hi, set) => { const v = q.get(key); if (v === null || v.trim() === "") return; const n = Number(v); if (Number.isFinite(n)) set(Math.min(hi, Math.max(lo, n))); };
+  if (TABS.includes(q.get("tab"))) state.tab = q.get("tab");
+  pick("metal", METALS, v => state.metal = v); pick("a", METALS, v => state.a = v); pick("b", METALS, v => state.b = v); pick("ref", REFS, v => state.ref = v);
+  number("ph", 0, 14, v => state.env.pH = v); number("cl", 0, 2, v => state.env.cl = v < 1e-4 ? 0 : v); number("o2", 0, 13, v => state.env.o2 = v); number("rpm", 0, 2000, v => state.env.rpm = v);
+  if (q.has("ph")) state.env.T = 25;                                               // links from before there was a temperature
+  number("t", 5, 80, v => state.env.T = Math.round(v));
+  number("ratio", 0.01, 100, v => state.ratio = v); number("gap", 0.1, 20, v => state.gap = v); number("ion", -8, 0, v => state.ion = Math.round(v));
+  number("mph", -1, 15, v => state.point.pH = v); number("me", -2.6, 2, v => state.point.E = v);
+}
+function address() {
+  if (state.mystery) return "#guess=1";                                            // a riddle to share, without the answer
+  const e = state.env, r = (x, n = 4) => String(Number(x.toPrecision(n)));
+  const q = { tab: state.tab, metal: state.metal, ph: r(e.pH), cl: r(e.cl), o2: r(e.o2), rpm: r(e.rpm), t: r(e.T), ref: state.ref };
+  if (state.tab === "couple") Object.assign(q, { a: state.a, b: state.b, ratio: r(state.ratio), gap: r(state.gap) });
+  if (state.tab === "map") Object.assign(q, { ion: state.ion, mph: r(state.point.pH), me: r(state.point.E) });
+  return "#" + new URLSearchParams(q);
+}
+let saving = 0;
+const framed = window.self !== window.top;                                         // the preview on the portfolio
+function save() { clearTimeout(saving); if (framed || state.mystery) return; saving = setTimeout(() => { try { history.replaceState(null, "", address()); } catch (e) {} }, 250); }
+
+// ===================================================================
+//  One animation loop. It stops as soon as nothing moves.
+// ===================================================================
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const jobs = new Set();
+let frame = 0, last = 0;
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now;
+  for (const job of [...jobs]) if (job(dt, now) === false) jobs.delete(job);
+  frame = jobs.size ? requestAnimationFrame(loop) : 0;
+}
+function animate(job) { jobs.add(job); if (!frame) { last = performance.now(); frame = requestAnimationFrame(loop); } }
+
+// ===================================================================
+//  Metal surface under the microscope (schematic)
+// ===================================================================
+const surface = (() => {
+  const W = 256, H = 160, N = W * H, canvas = $("surface"), ctx = canvas.getContext("2d");
+  const small = document.createElement("canvas"); small.width = W; small.height = H;
+  const sctx = small.getContext("2d"), image = sctx.createImageData(W, H), px = image.data;
+  const tone = new Float32Array(N), edge = new Float32Array(N), relief = new Float32Array(N), patch = new Float32Array(N), scratch = new Float32Array(N), sheen = new Float32Array(N);
+  let etch = 0, cover = 0, pitDose = 0, pits = [], bubbles = [], rnd = random(1), base = [170, 172, 176], deposit = null, clean = true;
+
+  // Smooth noise with cells of the given size, 0..1
+  function noise(size, seed) {
+    const r = random(seed), gw = Math.ceil(W / size) + 2, gh = Math.ceil(H / size) + 2, g = Float32Array.from({ length: gw * gh }, r), out = new Float32Array(N);
+    const ease = t => t * t * (3 - 2 * t);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const gx = x / size, gy = y / size, ix = gx | 0, iy = gy | 0, fx = ease(gx - ix), fy = ease(gy - iy), k = iy * gw + ix;
+      out[y * W + x] = (g[k] * (1 - fx) + g[k + 1] * fx) * (1 - fy) + (g[k + gw] * (1 - fx) + g[k + gw + 1] * fx) * fy;
+    }
+    return out;
+  }
+  // Grains, scratches and where deposits start. Every specimen gets its own
+  function build(seed) {
+    rnd = random(seed);
+    const grains = Array.from({ length: 52 }, () => [rnd() * W, rnd() * H, rnd() * 2 - 1]);
+    const warp = noise(14, seed + 5), a = noise(34, seed + 1), b = noise(15, seed + 2), c = noise(6, seed + 3), fine = noise(3.2, seed + 4);
+    const lines = Float32Array.from({ length: W + H }, () => rnd() - 0.5);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = y * W + x, wx = x + (warp[i] - 0.5) * 9, wy = y + (warp[N - 1 - i] - 0.5) * 9;
+      let d1 = 1e9, d2 = 1e9, t = 0;
+      for (const g of grains) { const d = (g[0] - wx) ** 2 + (g[1] - wy) ** 2; if (d < d1) { d2 = d1; d1 = d; t = g[2]; } else if (d < d2) d2 = d; }
+      tone[i] = t; edge[i] = Math.max(0, 1 - (Math.sqrt(d2) - Math.sqrt(d1)) / 2.4);
+      patch[i] = a[i] * 0.5 + b[i] * 0.3 + c[i] * 0.2;
+      relief[i] = x && y ? (fine[i] - fine[i - 1] + fine[i] - fine[i - W]) * 1.1 + (c[i] - c[i - 1] + c[i] - c[i - W]) * 1.6 : 0;
+      scratch[i] = lines[(x * 0.22 + y * 0.97) | 0] * 0.7 + (rnd() - 0.5) * 0.3;
+      sheen[i] = 0.13 - 0.24 * ((x / W) * 0.55 + (y / H) * 0.45);
+    }
+    let lo = 1, hi = 0; for (const v of patch) { if (v < lo) lo = v; if (v > hi) hi = v; }
+    for (let i = 0; i < N; i++) patch[i] = (patch[i] - lo) / (hi - lo);
+  }
+  const rgb = hex => [1, 3, 5].map(k => parseInt(hex.slice(k, k + 2), 16));
+  // Rust, white rust or patina: [first colour, second colour], or null where products stay dissolved
+  function product(m, env) {
+    if (m === "steel" && env.pH > 5 && env.o2 > 0.3) return [[146, 70, 28], [201, 116, 48]];
+    if (m === "zinc" && env.pH > 6 && env.pH < 13) return [[236, 237, 233], [206, 210, 208]];
+    if (m === "aluminium" && env.pH > 4 && env.pH < 9.5) return [[232, 233, 230], [208, 210, 209]];
+    if (m === "copper" && env.pH > 4.5) return env.cl > 0.01 ? [[74, 134, 112], [128, 178, 152]] : [[92, 52, 34], [138, 78, 50]];
+    return null;
+  }
+  const level = i => { const v = Math.max(0, Math.min(1, (Math.log10(Math.max(i, 1e-12)) + 6) / 5)); return v * v; };   // 1 µA/cm² is invisible, 0.1 A/cm² is violent
+
+  return {
+    fresh(m, env, seed) {
+      if (seed) build(seed);
+      base = rgb(state.mystery ? "#b3b4b6" : METAL[m].color); deposit = state.mystery ? null : product(m, env);
+      etch = cover = pitDose = 0; pits = []; bubbles = []; clean = true;
+    },
+    // dt seconds at the given currents
+    step(dt, i) {
+      clean = false;
+      const even = Math.max(0, i.metal - i.pits);
+      etch = Math.min(3, etch + level(even) * dt * 0.55);
+      if (deposit) cover = Math.min(1, cover + level(even) * dt * 0.30);
+      if (i.pits > 2e-7) pitDose = Math.min(2.4, pitDose + (0.05 + level(i.pits)) * dt * 0.8);
+      while (pits.length < 26 && pitDose > pits.length * 0.045 + 0.02) pits.push({ x: 0.05 + rnd() * 0.9, y: 0.06 + rnd() * 0.88, from: pitDose, size: 0.5 + rnd() });
+      const gas = Math.max(i.hydrogen, i.evolve), rate = gas > 2e-7 ? 60 * Math.min(1, (Math.log10(gas) + 6.7) / 5) ** 2 : 0;
+      if (rnd() < rate * dt && bubbles.length < 70) bubbles.push({ x: rnd(), y: rnd(), r: 0, max: 0.006 + rnd() * rnd() * 0.034, v: 0.6 + rnd(), gone: 0 });
+      this.settle(dt);
+    },
+    // Bubbles already there keep growing and leave
+    settle(dt) {
+      for (const b of bubbles) { if (b.r < b.max) b.r += b.max * dt * b.v; else { b.gone += dt * 3; b.y -= dt * 0.12; } }
+      bubbles = bubbles.filter(b => b.gone < 1);
+      return bubbles.length > 0;
+    },
+    draw() {
+      const w = Math.round(canvas.clientWidth * Math.min(2, devicePixelRatio || 1)), h = Math.round(w * H / W);
+      if (!w) return;
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+      const e = Math.min(1, etch * 1.4), deep = Math.max(0, Math.min(1, (etch - 0.6) / 1.8)), polish = 1 - e, smut = 1 - deep * 0.30, grow = cover * 1.25;
+      const [r0, g0, b0] = base;
+      for (let i = 0, p = 0; i < N; i++, p += 4) {
+        const s = (1 + sheen[i] + tone[i] * 0.17 * e - edge[i] * 0.42 * e + relief[i] * (0.08 * e + 0.75 * deep) + scratch[i] * 0.10 * polish) * smut;
+        let r = r0 * s, g = g0 * s, b = b0 * s;
+        if (deposit && grow > 0) {
+          const c = Math.max(0, Math.min(1, (grow - patch[i]) * 6));
+          if (c > 0) {
+            const mix = Math.max(0, Math.min(1, 0.5 + relief[i] * 2.2 + (grow - patch[i] - 0.3))), k = c * 0.93, t = 1 + relief[i] * 0.55, [A, B] = deposit;
+            r = r * (1 - k) + (A[0] * mix + B[0] * (1 - mix)) * t * k; g = g * (1 - k) + (A[1] * mix + B[1] * (1 - mix)) * t * k; b = b * (1 - k) + (A[2] * mix + B[2] * (1 - mix)) * t * k;
+          }
+        }
+        px[p] = r; px[p + 1] = g; px[p + 2] = b; px[p + 3] = 255;
+      }
+      sctx.putImageData(image, 0, 0);
+      ctx.imageSmoothingQuality = "high"; ctx.drawImage(small, 0, 0, w, h);
+      for (const q of pits) {
+        const r = Math.min(0.055, 0.008 + 0.026 * Math.sqrt(Math.max(0, pitDose - q.from)) * q.size) * w, x = q.x * w, y = q.y * h;
+        const halo = ctx.createRadialGradient(x, y, r * 0.8, x, y, r * 1.9); halo.addColorStop(0, "rgba(40,30,24,.38)"); halo.addColorStop(1, "rgba(40,30,24,0)");
+        ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(x, y, r * 1.9, 0, 7); ctx.fill();
+        const hole = ctx.createRadialGradient(x - r * 0.25, y - r * 0.25, 0, x, y, r); hole.addColorStop(0, "#0d0c0d"); hole.addColorStop(0.75, "#241f1e"); hole.addColorStop(1, "#5c544e");
+        ctx.fillStyle = hole; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,.4)"; ctx.lineWidth = Math.max(1, r * 0.1); ctx.beginPath(); ctx.arc(x, y, r, 0.2, 1.7); ctx.stroke();
+      }
+      for (const b of bubbles) {
+        const r = Math.min(b.r, b.max) * w, x = b.x * w, y = b.y * h;
+        if (r < 0.6) continue;
+        ctx.globalAlpha = 1 - b.gone;
+        ctx.fillStyle = "rgba(255,255,255,.20)"; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+        ctx.strokeStyle = "rgba(20,24,34,.55)"; ctx.lineWidth = Math.max(1, r * 0.09); ctx.stroke();
+        ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.beginPath(); ctx.arc(x - r * 0.35, y - r * 0.38, Math.max(0.7, r * 0.2), 0, 7); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    },
+    // The end state of a whole test without playing it
+    expose(test) { const T = 8 / test.points.length * 4; for (let k = 0; k < test.points.length; k += 4) this.step(T, currents(test.rest.c, test.points[k].E)); bubbles = []; },
+    get clean() { return clean; },
+    get pitted() { return pits.length > 0; },
+  };
+})();
+
+// ===================================================================
+//  Words for what is going on
+// ===================================================================
+const REGIME = {
+  immune: ["--cath", "Protected", "Geschützt"], active: ["--anod", "Corroding", "Korrosion"], passive: ["--pass", "Passive", "Passiv"],
+  pitting: ["--anod", "Pitting", "Lochkorrosion"], transpassive: ["--anod", "Film dissolving", "Transpassiv"],
+};
+const regimeName = r => REGIME[r][de() ? 2 : 1];
+
+function reaction(m, env) {
+  if (state.mystery) return L("The metal dissolves.", "Das Metall löst sich auf.");
+  if (m === "aluminium" && env.pH > 8.5) return "Al + 2 H₂O → AlO₂⁻ + 4 H⁺ + 3 e⁻";
+  if (m === "zinc" && env.pH > 12.5) return "Zn + 2 H₂O → HZnO₂⁻ + 3 H⁺ + 2 e⁻";
+  if (m === "copper" && env.cl > 0.01) return "Cu + 2 Cl⁻ → CuCl₂⁻ + e⁻";
+  return { steel: "Fe → Fe²⁺ + 2 e⁻", stainless: "Fe → Fe²⁺ + 2 e⁻", zinc: "Zn → Zn²⁺ + 2 e⁻", aluminium: "Al → Al³⁺ + 3 e⁻", copper: "Cu → Cu²⁺ + 2 e⁻", titanium: "Ti → Ti³⁺ + 3 e⁻" }[m];
+}
+function describe(c, E) {
+  const i = currents(c, E), r = regime(c, E), out = [];
+  if (r === "immune") out.push(L("The metal cannot dissolve at this potential.", "Bei diesem Potential kann sich das Metall nicht auflösen."));
+  if (r === "active") out.push(reaction(c.m, c.env) + (state.mystery ? "" : "."));
+  if (r === "passive") out.push(L("An oxide film a few nanometres thick shields the metal.", "Ein wenige Nanometer dicker Oxidfilm schützt das Metall."));
+  if (r === "pitting") out.push(L("Chloride has broken the film. Pits grow while the rest of the surface looks untouched.", "Chlorid hat den Film durchbrochen. Löcher wachsen, während der Rest unberührt aussieht."));
+  if (r === "transpassive") out.push(state.mystery ? L("The protective film itself dissolves.", "Der schützende Film löst sich selbst auf.") : L("The protective film itself dissolves, as chromate.", "Der schützende Film löst sich selbst auf, als Chromat."));
+  if (i.evolve > Math.max(i.metal, i.oxygen, 1e-7)) out.push(L("Oxygen gas forms from water.", "Aus Wasser entsteht Sauerstoffgas."));
+  else if (i.hydrogen > i.oxygen && i.hydrogen > 1e-7) out.push(L("Hydrogen gas bubbles off.", "Wasserstoffgas steigt auf."));
+  else if (i.oxygen > 0.8 * c.oxygenLimit && i.oxygen > 1e-8) out.push(L("Oxygen is used up as fast as it can reach the metal.", "Sauerstoff wird so schnell verbraucht, wie er zum Metall gelangt."));
+  else if (i.oxygen > 1e-8) out.push(L("Oxygen from the water takes the electrons.", "Sauerstoff aus dem Wasser nimmt die Elektronen auf."));
+  return { r, i, text: out.join(" ") };
+}
+function showState(c, E) {
+  const d = describe(c, E);
+  $("stateDot").style.setProperty("--c", `var(${REGIME[d.r][0]})`);
+  $("stateName").textContent = regimeName(d.r); $("stateE").textContent = volts(E); $("happens").textContent = d.text;
+  return d;
+}
+
+// ===================================================================
+//  Test bench
+// ===================================================================
+let test = null, before = null, hold = null, holdUntil = 0, seed = 11, sweeping = false;
+const view = { E0: -1, E1: 0, y0: -3, y1: 6 };                                     // y: log10 of µA/cm²
+const box = { w: 600, h: 360, l: 54, r: 12, t: 12, b: 58 };
+const X = E => box.l + (E - view.E0) / (view.E1 - view.E0) * (box.w - box.l - box.r);
+const Y = y => box.h - box.b - (y - view.y0) / (view.y1 - view.y0) * (box.h - box.t - box.b);
+const unX = x => view.E0 + (x - box.l) / (box.w - box.l - box.r) * (view.E1 - view.E0);
+const lg = i => Math.log10(Math.max(Math.abs(i) * 1e6, 1e-9));
+
+function target() {
+  const E = test.rest.E;
+  if (state.view === "fit" && test.win) { const y = lg(test.rest.i); return { E0: E - 0.32, E1: E + 0.32, y0: Math.max(-3.5, y - 2), y1: Math.min(6, y + 3) }; }
+  const a = test.points[0].E - 0.03, b = test.points.at(-1).E + 0.04, pad = Math.max(0, (1 - (b - a)) / 2);
+  return { E0: a - pad, E1: b + pad, y0: -3, y1: 6 };
+}
+
+// animated: play the sweep. Otherwise show the finished curve at once
+function startTest(animated, keep = true) {
+  if (keep && test && test.done) before = { points: test.points, name: test.name, rate: test.rest.rate, id: test.id };
+  const id = state.metal + JSON.stringify(state.env) + (state.mystery || "");
+  if (before && before.id === id) before = null;
+  test = { ...sweep(state.metal, state.env, seed), id, name: testTitle(state.metal, state.env), shown: 0, done: false };
+  test.win = test.rest.i > 1e-9 ? autoWindows(test.points, test.rest.E) : null;
+  if (test.win && !(test.win.an && test.win.ca)) test.win = null;
+  if (!test.win && state.view === "fit") state.view = "full";
+  hold = null; surface.fresh(state.metal, state.env, surface.clean && seed !== 11 ? 0 : seed);
+  Object.assign(view, target());
+  if (animated && !calm.matches) { sweeping = true; drawBench(); animate(play); }
+  else { sweeping = false; finish(true); }
+  save();
+}
+function play(dt) {
+  if (!sweeping) return false;
+  test.shown = Math.min(test.points.length, test.shown + dt * test.points.length / 8);
+  const E = test.points[Math.max(0, Math.floor(test.shown) - 1)].E;
+  surface.step(dt, currents(test.rest.c, E)); surface.draw();
+  showState(test.rest.c, E); drawCurve();
+  if (test.shown >= test.points.length) { sweeping = false; finish(false); animate(settle); return false; }
+}
+const settle = dt => { const more = surface.settle(dt); surface.draw(); return more && !sweeping && hold === null; };
+function finish(instant) {
+  test.shown = test.points.length; test.done = true;
+  if (instant) { surface.expose(test); surface.draw(); }
+  drawBench();
+}
+function skip() { if (!sweeping) return; const left = test.points.slice(Math.floor(test.shown)); sweeping = false; surface.expose({ rest: test.rest, points: left.length > 4 ? left : test.points.slice(-5) }); surface.draw(); finish(false); }
+
+// Hold the potential where the reader points
+function holdAt(E) {
+  if (!test || !test.done) return;
+  const lo = test.points[0].E, hi = test.points.at(-1).E;
+  E = Math.min(hi, Math.max(lo, E));
+  hold = E; holdUntil = performance.now() + 5000;
+  drawCurve(); showState(test.rest.c, E);
+  if (!calm.matches) animate(holding);
+}
+function holding(dt, now) {
+  if (hold === null || !test.done) return false;
+  if (now > holdUntil) { return settle(dt) || false; }
+  surface.step(dt * 0.6, currents(test.rest.c, hold)); surface.draw();
+}
+function release() { if (hold === null) return; hold = null; $("tip-plot").hidden = true; drawCurve(); restState(); animate(settle); }
+function restState() {
+  const d = showState(test.rest.c, test.rest.E);
+  if (d.r === "passive" && surface.pitted) $("happens").textContent += L(" The pits are left over from the test.", " Die Löcher stammen aus dem Test.");
+}
+
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+const pathOf = (points, f) => { let d = "", on = false; for (const p of points) { const v = f(p); if (v === null) { on = false; continue; } d += (on ? "L" : "M") + X(p.E).toFixed(1) + " " + Y(Math.max(view.y0 - 1, v)).toFixed(1); on = true; } return d; };
+
+function voltTicks(w, E0 = view.E0, E1 = view.E1) {
+  const shift = REFS[state.ref], span = E1 - E0, step = [0.05, 0.1, 0.2, 0.25, 0.5, 1].find(s => span / s <= w / 58) || 1, out = [];
+  for (let k = Math.ceil((E0 - shift) / step - 1e-6); k * step + shift <= E1 + 1e-9; k++) out.push([k * step + shift, fixed(k * step, step === 0.25 || step < 0.1 ? 2 : 1)]);
+  return out;
+}
+const decade = k => k >= 0 && k <= 4 ? (k === 4 ? L("10,000", "10.000") : k === 3 ? L("1,000", "1.000") : String(10 ** k)) : k === 5 ? "10⁵" : k === 6 ? "10⁶" : k >= -3 ? local((10 ** k).toFixed(-k)) : "10⁻" + "⁰¹²³⁴⁵⁶⁷⁸⁹"[-k];
+
+// Stretches of the same behaviour along the potential axis
+function bands(c, E0, E1) {
+  const out = []; const step = (E1 - E0) / 160;
+  for (let E = E0; E <= E1; E += step) { const r = regime(c, E), l = out.at(-1); if (l && l.r === r) l.to = E + step; else out.push({ r, from: E, to: E + step }); }
+  return out.filter(b => b.to - b.from > step * 1.5);
+}
+
+function drawBench() {
+  if (!test) return;
+  const plot = $("plot"), w = Math.max(280, Math.round(plot.clientWidth));
+  if (!plot.clientWidth) return;
+  box.w = w; box.h = w < 520 ? 306 : 372; box.l = w < 520 ? 47 : 56;
+  const x0 = box.l, x1 = w - box.r, y0 = box.h - box.b, y1 = box.t, c = test.rest.c, E = test.rest.E;
+  // One slider for the whole plot, or four of them (the Tafel handles) inside it
+  const fitting = state.view === "fit";
+  plot.setAttribute("role", fitting ? "group" : "slider"); plot.tabIndex = fitting ? -1 : 0;
+  if (!fitting) { plot.setAttribute("aria-valuemin", (test.points[0].E - REFS[state.ref]).toFixed(2)); plot.setAttribute("aria-valuemax", (test.points.at(-1).E - REFS[state.ref]).toFixed(2)); plot.setAttribute("aria-valuenow", ((hold ?? E) - REFS[state.ref]).toFixed(2)); plot.setAttribute("aria-valuetext", volts(hold ?? E)); }
+  let s = `<svg viewBox="0 0 ${w} ${box.h}" height="${box.h}"${fitting ? "" : ' aria-hidden="true"'}><defs><clipPath id="clip"><rect x="${x0}" y="${y1}" width="${x1 - x0}" height="${y0 - y1}"/></clipPath></defs><g class="grid">`;
+  for (let k = Math.ceil(view.y0); k <= view.y1; k++) s += `<line x1="${x0}" x2="${x1}" y1="${Y(k)}" y2="${Y(k)}"/>`;
+  s += "</g>";
+  for (let k = Math.ceil(view.y0); k <= view.y1; k++) s += `<text x="${x0 - 7}" y="${Y(k) + 4}" text-anchor="end">${decade(k)}</text>`;
+  s += `<line class="axis" x1="${x0}" x2="${x1}" y1="${y0}" y2="${y0}"/>`;
+  for (const [E, label] of voltTicks(x1 - x0)) if (X(E) > x0 + 8 && X(E) < x1 - 8) s += `<line class="axis" x1="${X(E)}" x2="${X(E)}" y1="${y0 + 13}" y2="${y0 + 17}"/><text x="${X(E)}" y="${y0 + 30}" text-anchor="middle">${label}</text>`;
+  s += `<text x="${(x0 + x1) / 2}" y="${box.h - 6}" text-anchor="middle">${L("Potential in V against", "Potential in V gegen")} ${refName()}</text>`;
+  let words = `<text class="halo" x="${x0 + 7}" y="${y1 + 12}">${L("Current, µA/cm²", "Strom, µA/cm²")}</text>`;   // written last, on top of the curves
+  // Behaviour strip under the plot
+  for (const b of bands(c, view.E0, view.E1)) {
+    const a = Math.max(x0, X(b.from)), e = Math.min(x1, X(b.to));
+    if (e - a < 2) continue;
+    s += `<rect x="${a + 1}" y="${y0 + 3}" width="${e - a - 2}" height="6" rx="1" fill="var(${REGIME[b.r][0]})"${b.r === "pitting" ? ' opacity=".55"' : ""}><title>${regimeName(b.r)}</title></rect>`;
+    const half = regimeName(b.r).length * 3.2 + 6, line = X(E); let mid = (a + e) / 2;
+    if (Math.abs(mid - line) < half) mid = line - a > e - line ? Math.min(mid, line - half) : Math.max(mid, line + half);
+    if (mid - half >= a - 2 && mid + half <= e + 2) words += `<text class="halo" x="${mid}" y="${y0 - 6}" text-anchor="middle" style="font-size:11px">${regimeName(b.r)}</text>`;
+  }
+  s += `<g clip-path="url(#clip)">`;
+  if (before && state.view === "full") s += `<path class="curve old" d="${pathOf(before.points, p => lg(p.i))}"/>`;
+  if (state.partial) {
+    const grid = Array.from({ length: 161 }, (_, k) => { const E = view.E0 + (view.E1 - view.E0) * k / 160; return { E, i: currents(c, E) }; });
+    const line = (cls, key) => `<path class="part ${cls}" d="${pathOf(grid, p => p.i[key] > 1e-10 ? lg(p.i[key]) : null)}"/>`;
+    s += line("an", "metal") + line("ca", "oxygen") + line("ca h", "hydrogen");
+    const tag = (key, text) => {
+      const seen = grid.filter(p => { const y = lg(p.i[key]); return y > view.y0 + 0.6 && y < view.y1 - 0.8 && X(p.E) > x0 + 34 && X(p.E) < x1 - 34; }), side = key === "metal" ? -1 : 1;
+      const alone = seen.filter(p => (p.E - E) * side > 0.04), from = alone.length > 8 ? alone : seen;
+      if (from.length < 6) return;
+      const p = from[Math.floor(from.length / 2)];
+      words += `<text class="halo" x="${X(p.E)}" y="${Y(lg(p.i[key])) - 8}" text-anchor="middle" style="font-size:11px">${text}</text>`;
+    };
+    tag("metal", L("metal", "Metall")); tag("oxygen", L("oxygen", "Sauerstoff")); tag("hydrogen", L("hydrogen", "Wasserstoff"));
+  }
+  if (E > view.E0 && E < view.E1) s += `<line class="rule" id="restLine" x1="${X(E)}" x2="${X(E)}" y1="${y1}" y2="${y0}"/>`;
+  s += `<path id="cPath" class="curve ca"/><path id="aPath" class="curve an"/><g id="fitLines"></g></g>`;
+  words += `<text id="restText" class="halo strong" text-anchor="${X(E) > (x0 + x1) * 0.6 ? "end" : "start"}" x="${X(E) + (X(E) > (x0 + x1) * 0.6 ? -7 : 7)}" y="${y1 + (w < 520 && X(E) < x0 + 130 ? 30 : 12)}">${L("Rests at", "Ruht bei")} ${volts(E)}</text>`;
+  s += `<circle id="dot" r="5.5" stroke="var(--surface)" stroke-width="2"/><g id="handles"></g><g style="pointer-events:none">${words}</g></svg><div class="tip" id="tip-plot" hidden></div>`;
+  plot.innerHTML = s;
+  drawCurve(); drawFit(); drawTiles();
+  $("testName").textContent = test.name;
+  $("run").textContent = sweeping ? L("Skip", "Überspringen") : L("Run again", "Neu starten");
+  $("viewFull").setAttribute("aria-pressed", state.view === "full"); $("viewFit").setAttribute("aria-pressed", state.view === "fit");
+  $("viewFit").disabled = !test.win || sweeping;
+  $("oldKey").hidden = !(before && state.view === "full"); if (before) $("oldName").textContent = L("Before: ", "Vorher: ") + before.name;
+  $("fit").hidden = state.view !== "fit";
+  if (test.done && hold === null) restState();
+  if ($("curveTable").open) fillTable();
+}
+
+function drawCurve() {
+  if (!$("cPath")) return;
+  const seen = test.points.slice(0, Math.floor(test.shown)), tip = seen.at(-1);
+  $("cPath").setAttribute("d", pathOf(seen, p => p.i < 0 ? lg(p.i) : null)); $("aPath").setAttribute("d", pathOf(seen, p => p.i >= 0 ? lg(p.i) : null));
+  const past = tip && tip.E >= test.rest.E;
+  $("restText").style.display = past ? "" : "none"; if ($("restLine")) $("restLine").style.display = past ? "" : "none";
+  const dot = $("dot"), at = sweeping ? tip : hold !== null ? test.points.reduce((a, b) => Math.abs(b.E - hold) < Math.abs(a.E - hold) ? b : a) : null;
+  dot.style.display = at ? "" : "none";
+  if (at) { dot.setAttribute("cx", X(at.E)); dot.setAttribute("cy", Math.min(box.h - box.b, Y(lg(at.i)))); dot.setAttribute("fill", `var(${at.i < 0 ? "--cath" : "--anod"})`); }
+  const box2 = $("tip-plot");
+  if (hold !== null && at) {
+    const i = currents(test.rest.c, at.E);
+    box2.innerHTML = `<b>${volts(at.E)}</b> · ${regimeName(regime(test.rest.c, at.E))}<br><b>${amps(at.i)}</b> ${L("measured", "gemessen")}<br><b>${loss(i.metal * 1e6 * penetration(state.metal, state.env))} mm/${L("year", "Jahr")}</b> ${L("lost if held here", "Abtrag, wenn gehalten")}`;
+    box2.hidden = false;
+    const x = X(at.E), left = x > box.w / 2 ? x - box2.offsetWidth - 14 : x + 14;
+    box2.style.transform = `translate(${Math.max(2, Math.min(box.w - box2.offsetWidth - 2, left))}px, ${Math.max(4, Math.min(box.h - box.b - box2.offsetHeight - 24, Y(lg(at.i)) - 30))}px)`;
+    $("plot").setAttribute("aria-valuetext", `${volts(at.E)}, ${regimeName(regime(test.rest.c, at.E))}, ${amps(at.i)}`);
+  }
+}
+
+const result = () => test.win ? judge(test.points, test.win, test.rest.E) : null;
+const slopeText = f => !f ? "–" : Math.abs(1000 / f.m) > 500 ? L("flat", "flach") : `${Math.abs(1000 / f.m).toFixed(0)} mV/${L("decade", "Dekade")}`;
+
+function drawFit() {
+  if (state.view !== "fit" || !test.win || !$("fitLines")) return;
+  const fit = result(), { an, ca, x } = fit, y0 = box.h - box.b, y1 = box.t;
+  const line = (f, from, to) => f ? `<line class="tafel" x1="${X(from)}" x2="${X(to)}" y1="${Y(f.m * from + f.b + 6)}" y2="${Y(f.m * to + f.b + 6)}"/>` : "";
+  let s = "";
+  for (const [k, col] of [["ca", "--cath"], ["an", "--anod"]]) s += `<rect x="${X(test.win[k][0])}" y="${y1}" width="${X(test.win[k][1]) - X(test.win[k][0])}" height="${y0 - y1}" fill="var(${col})" opacity=".12"/>`;
+  const meet = x && Math.abs(x.E - test.rest.E) < 0.3 ? x.E : test.rest.E;
+  s += line(ca, test.win.ca[0] - 0.05, Math.max(meet + 0.04, test.win.ca[1])) + line(an, Math.min(meet - 0.04, test.win.an[0]), test.win.an[1] + 0.05);
+  if (x && x.E > view.E0 && x.E < view.E1) s += `<line class="rule" x1="${box.l}" x2="${X(x.E)}" y1="${Y(lg(x.i))}" y2="${Y(lg(x.i))}"/><circle cx="${X(x.E)}" cy="${Y(lg(x.i))}" r="5" fill="var(--ink)" stroke="var(--surface)" stroke-width="2"/>`;
+  $("fitLines").innerHTML = s;
+  const label = { ca: [L("Cathodic range, start", "Kathodischer Bereich, Anfang"), L("Cathodic range, end", "Kathodischer Bereich, Ende")], an: [L("Anodic range, start", "Anodischer Bereich, Anfang"), L("Anodic range, end", "Anodischer Bereich, Ende")] };
+  const g = $("handles");
+  if (!g.firstChild) g.innerHTML = ["ca", "an"].flatMap(k => [0, 1].map(j => {
+    const py = y1 + (y0 - y1) * (j ? 0.62 : 0.38), col = `var(${k === "ca" ? "--cath" : "--anod"})`;
+    return `<g class="handle" data-h="${k}${j}" tabindex="0" role="slider" aria-label="${label[k][j]}"><rect x="-14" y="${y1}" width="28" height="${y0 - y1}" fill="transparent"/><line y1="${y1}" y2="${y0}" stroke="${col}" stroke-width="1.5"/><circle class="grip" cy="${py}" r="9" fill="var(--surface)" stroke="${col}" stroke-width="2"/><path d="M-3 ${py - 3}v6M3 ${py - 3}v6" stroke="var(--ink-2)" stroke-width="1.4"/></g>`;
+  })).join("");
+  g.querySelectorAll(".handle").forEach(el => {
+    const E = test.win[el.dataset.h.slice(0, 2)][+el.dataset.h[2]], v = e => (e - REFS[state.ref]).toFixed(2);
+    el.setAttribute("transform", `translate(${X(E).toFixed(1)} 0)`);
+    for (const [k, value] of [["valuemin", v(view.E0)], ["valuemax", v(view.E1)], ["valuenow", v(E)], ["valuetext", volts(E)]]) el.setAttribute("aria-" + k, value);
+  });
+  const i = x ? x.i : 0, rate = i * 1e6 * penetration(state.metal, state.env), off = x ? (i / test.rest.i - 1) * 100 : 0;
+  const cell = (a, b) => `<div><span>${a}</span><b>${b}</b></div>`;
+  $("fitValues").innerHTML = cell(L("Cathodic slope", "Kathodische Steigung"), slopeText(ca)) + cell(L("Anodic slope", "Anodische Steigung"), slopeText(an)) +
+    cell(L("Current where they cross", "Strom am Schnittpunkt"), x ? amps(i) : "–") + cell(L("Metal loss", "Abtrag"), x ? `${loss(rate)} mm/${L("year", "Jahr")}` : "–") +
+    cell(L("Against the true value", "Gegenüber dem wahren Wert"), !x ? "–" : off > 200 ? "× " + times(i / test.rest.i) : (off >= 0 ? "+" : "−") + Math.abs(off).toFixed(0) + " %");
+  const [col, word] = [["--anod", L("Do not trust this fit", "Diesem Fit nicht trauen")], ["--ink-2", L("Use with care", "Mit Vorsicht nutzen")], ["--pass", L("Good fit", "Guter Fit")]][fit.trust], mV = v => (v * 1000).toFixed(0), filmed = ["passive", "pitting"].includes(test.rest.regime);
+  $("fitTrust").innerHTML = `<i style="--c:var(${col})"></i><span>${word}</span>`;
+  const reason = {
+    miss: () => L("The two lines do not cross. Move the ranges to straight stretches on both sides.", "Die Geraden schneiden sich nicht. Bereiche auf gerade Stücke links und rechts legen."),
+    apart: () => L(`The lines meet ${mV(fit.shift)} mV away from the rest potential, but they should meet right at it.`, `Die Geraden treffen sich ${mV(fit.shift)} mV neben dem Ruhepotential, müssten sich aber genau dort treffen.`),
+    film: () => filmed ? L("The anodic side is flat because an oxide film limits the current, so there is no slope to extend.", "Die anodische Seite ist flach, weil ein Oxidfilm den Strom begrenzt. Es gibt also keine Steigung zum Verlängern.") : L("The anodic range covers a flat stretch, so there is no slope to extend.", "Der anodische Bereich liegt auf einem flachen Stück. Es gibt also keine Steigung zum Verlängern."),
+    bentAn: () => L("The anodic side is not one straight line here.", "Die anodische Seite ist hier keine einheitliche Gerade."),
+    bentCa: () => L("The cathodic side bends, because oxygen is about to run short at the surface. Its slope depends on where you read it.", "Die kathodische Seite ist gekrümmt, weil Sauerstoff an der Oberfläche knapp wird. Ihre Steigung hängt davon ab, wo man sie abliest."),
+    between: () => L("Between the two ranges the lines do not follow the measured curve.", "Zwischen den beiden Bereichen folgen die Geraden nicht der gemessenen Kurve."),
+  };
+  const good = Math.abs(1 / ca.m) > 1.5 || ca.m > 0 ? L("The cathodic side is flat because oxygen arrives at a fixed rate. That plateau is the corrosion rate.", "Die kathodische Seite ist flach, weil Sauerstoff nur begrenzt nachkommt. Dieses Plateau ist die Korrosionsrate.") : fit.film && filmed ? L("The anodic side is flat because an oxide film limits the current. That small, steady current is the corrosion rate.", "Die anodische Seite ist flach, weil ein Oxidfilm den Strom begrenzt. Dieser kleine, gleichmäßige Strom ist die Korrosionsrate.") : L("Both ranges are straight and the lines meet at the rest potential.", "Beide Bereiche sind gerade und die Linien treffen sich am Ruhepotential.");
+  $("fitNote").textContent = fit.trust === 2 ? good : fit.why.slice(0, 2).map(w => reason[w]()).join(" ") + (fit.single ? L(` The cathodic line alone reads ${amps(fit.single)} at the rest potential, which is usually closer.`, ` Die kathodische Gerade allein ergibt am Ruhepotential ${amps(fit.single)}, das liegt meist näher.`) : "");
+}
+
+function drawTiles() {
+  const r = test.rest, [n, unit] = wall(r.rate), tile = (label, value, small, sub) => `<div class="card"><div class="label">${label}</div><div class="value">${value} <small>${small}</small></div><div class="sub">${sub}</div></div>`;
+  const wait = sweeping;
+  $("tiles").innerHTML = wait ? [L("Rest potential", "Ruhepotential"), L("Corrosion current", "Korrosionsstrom"), L("Metal loss", "Abtrag"), L("A 3 mm wall lasts", "Eine 3-mm-Wand hält")].map(l => tile(l, "…", "", L("measuring", "Messung läuft"))).join("")
+    : tile(L("Rest potential", "Ruhepotential"), volts(r.E, false), "V " + refName(), L("where the metal settles on its own", "stellt sich von selbst ein"))
+    + tile(L("Corrosion current", "Korrosionsstrom"), r.i > 0 ? amps(r.i).split(" ").slice(0, -1).join(" ") : "0", r.i * 1e6 >= 1000 ? "mA/cm²" : "µA/cm²", L("metal dissolving at rest", "Auflösung im Ruhezustand"))
+    + tile(L("Metal loss", "Abtrag"), loss(r.rate), L("mm/year", "mm/Jahr"), L("if the attack is even (ASTM G102)", "bei gleichmäßigem Angriff (ASTM G102)"))
+    + tile(L("A 3 mm wall lasts", "Eine 3-mm-Wand hält"), n, unit, r.regime === "pitting" ? L("on average; pits get through much sooner", "im Mittel; Löcher sind viel früher durch") : L("at this rate all the way through", "wenn die Rate so bleibt"));
+  drawInsight();
+}
+
+// ---------- What to look at and what to try next ----------
+// On a phone the button sits below the chart, so bring the new result into view
+function lookUp(el) { const top = el.getBoundingClientRect().top; if (top < 0 || top > innerHeight * 0.6) scrollTo({ top: scrollY + top - 14, behavior: calm.matches ? "auto" : "smooth" }); }
+const go = change => () => { change(); syncControls(); if (state.tab === "bench") startTest(true); showTab(state.tab); lookUp(state.tab === "bench" ? $("plot").parentElement : $("p-" + state.tab)); };
+const setEnv = o => go(() => Object.assign(state.env, o));
+const join = other => go(() => { state.a = state.metal; state.b = other; state.ratio = 1; state.tab = "couple"; });
+const openFit = () => L("Open the Tafel fit", "Tafel-Fit öffnen");
+const INSIGHT = {
+  "steel salt": [() => L("Oxygen has to drift to the metal through still water, and that alone sets the pace. Move the water and the steel dissolves faster.", "Sauerstoff muss durch das stehende Wasser zum Metall wandern, und nur das bestimmt das Tempo. Bewegtes Wasser löst den Stahl schneller auf."), () => L("Stir at 1000 rpm", "Mit 1000 U/min rühren"), setEnv({ rpm: 1000 })],
+  "steel hcl": [() => L("Acid brings its own electron taker: hydrogen ions. Both branches are straight now, which is ideal for a Tafel fit.", "Säure bringt ihren eigenen Elektronenabnehmer mit: Wasserstoffionen. Beide Äste sind jetzt gerade, ideal für einen Tafel-Fit."), openFit, () => { setView("fit"); lookUp($("plot").parentElement); }],
+  "steel h2so4": [() => L("Steel needs no oxygen to corrode in acid. Copper does.", "In Säure korrodiert Stahl auch ohne Sauerstoff. Kupfer nicht."), () => L("Try copper", "Kupfer testen"), go(() => state.metal = "copper")],
+  "steel tap": [() => L("Bare steel in tap water loses about as much as in salt water, because oxygen sets the pace in both. Zinc can take the attack instead.", "Blanker Stahl verliert in Leitungswasser etwa so viel wie in Salzwasser, denn in beiden bestimmt Sauerstoff das Tempo. Zink kann den Angriff übernehmen."), () => L("Join it to zinc", "Mit Zink verbinden"), join("zinc")],
+  "steel pore": [() => L("Concrete is so alkaline that steel grows a tight film. That is why rebar survives, until de-icing salt soaks in.", "Beton ist so alkalisch, dass Stahl einen dichten Film bildet. Deshalb hält Bewehrung, bis Tausalz eindringt."), () => L("Add chloride", "Chlorid zugeben"), setEnv({ cl: 0.1 })],
+  "zinc salt": [() => L("Zinc rests lower than any other metal here. Join it to steel and it takes the attack: that is galvanizing.", "Zink ruht tiefer als jedes andere Metall hier. Mit Stahl verbunden übernimmt es den Angriff: So wirkt Verzinken."), () => L("Join it to steel", "Mit Stahl verbinden"), join("steel")],
+  "aluminium salt": [() => L("The film holds, but only just. Pits start less than 0.1 V above rest, and contact with copper is enough to get there.", "Der Film hält, aber nur knapp. Lochkorrosion beginnt weniger als 0,1 V über dem Ruhepotential, und Kontakt mit Kupfer reicht dafür aus."), () => L("Join it to copper", "Mit Kupfer verbinden"), join("copper")],
+  "aluminium pore": [() => L("Aluminium oxide dissolves in strong alkali, so fresh concrete attacks aluminium. The map shows how narrow its safe range is.", "Aluminiumoxid löst sich in starker Lauge, deshalb greift frischer Beton Aluminium an. Die Karte zeigt, wie schmal der sichere Bereich ist."), () => L("See the map", "Karte ansehen"), go(() => { state.tab = "map"; bringPoint(); })],
+  "copper h2so4": [() => L("Acid alone cannot dissolve copper. It needs oxygen to take the electrons.", "Säure allein löst Kupfer nicht auf. Es braucht Sauerstoff, der die Elektronen aufnimmt."), () => L("Let air in", "Luft zulassen"), setEnv({ o2: 8 })],
+  "copper salt": [() => L("Copper dissolves slowly here, as a chloride complex. The danger is for less noble metals that touch it.", "Kupfer löst sich hier langsam als Chloridkomplex. Gefährlich ist es für unedlere Metalle, die es berühren."), () => L("Join it to steel", "Mit Stahl verbinden"), join("steel")],
+  "stainless salt": [() => L("Almost no even loss at rest. The weak spot is further right: above the pitting potential, chloride breaks the film.", "Im Ruhezustand fast kein Abtrag. Die Schwachstelle liegt weiter rechts: Oberhalb des Lochkorrosionspotentials bricht Chlorid den Film."), () => L("Compare titanium", "Mit Titan vergleichen"), go(() => state.metal = "titanium")],
+  "stainless hcl": [() => L("Acid and chloride together are too much for 304. No film forms and the steel dissolves steadily.", "Säure und Chlorid zusammen sind zu viel für 1.4301. Es bildet sich kein Film und der Stahl löst sich stetig auf."), () => L("Try titanium", "Titan testen"), go(() => state.metal = "titanium")],
+  "stainless h2so4": [() => L("The bump is the moment before the film closes. Past it the current collapses, although the potential keeps rising.", "Der Buckel ist der Moment, bevor sich der Film schließt. Danach bricht der Strom ein, obwohl das Potential weiter steigt."), () => L("Add chloride", "Chlorid zugeben"), setEnv({ cl: 0.5 })],
+  "titanium salt": [() => L("No pits anywhere in this range. That is why titanium is used where seawater is hot and fast.", "In diesem Bereich keine Lochkorrosion. Deshalb nimmt man Titan, wo Meerwasser heiß ist und schnell strömt."), () => L("Join it to steel", "Mit Stahl verbinden"), join("steel")],
+};
+const GIVEAWAY = {
+  steel: () => L("It rests near −0.66 V in salt water, bubbles in acid and turns passive in concrete pore water.", "Er ruht in Salzwasser bei etwa −0,66 V, bildet in Säure Gasblasen und wird in Betonporenwasser passiv."),
+  zinc: () => L("Nothing else here rests as low: about −1.02 V in salt water.", "Nichts anderes hier ruht so tief: etwa −1,02 V in Salzwasser."),
+  aluminium: () => L("Passive in salt water with pits right above rest, but dissolving fast in strong alkali.", "Passiv in Salzwasser mit Lochkorrosion knapp über dem Ruhepotential, aber schnelle Auflösung in starker Lauge."),
+  copper: () => L("In acid without air it does nothing at all. Only copper behaves like that here.", "In Säure ohne Luft passiert gar nichts. Das macht hier nur Kupfer."),
+  stainless: () => L("Passive in salt water, pits near +0.2 V, and a clear bump in sulfuric acid.", "Passiv in Salzwasser, Lochkorrosion bei etwa +0,2 V und ein klarer Buckel in Schwefelsäure."),
+  titanium: () => L("Passive everywhere and no pits in any solution.", "Überall passiv und in keiner Lösung Lochkorrosion."),
+};
+function generalInsight() {
+  const r = test.rest;
+  if (r.regime === "immune") return L("The metal is thermodynamically stable here. Nothing dissolves until the potential rises.", "Das Metall ist hier thermodynamisch stabil. Erst bei höherem Potential löst es sich auf.");
+  if (r.regime === "pitting") return L("The metal already rests at its pitting potential, so pits grow without any outside help.", "Das Metall ruht schon auf seinem Lochkorrosionspotential. Löcher wachsen ganz von selbst.");
+  if (r.regime === "passive") return L("The film holds, so the loss is tiny. It stays that way until something breaks the film.", "Der Film hält, der Abtrag ist winzig. Das bleibt so, bis etwas den Film durchbricht.");
+  return r.parts.hydrogen > r.parts.oxygen ? L("Hydrogen drives the attack here. Lower pH means faster loss.", "Hier treibt Wasserstoff den Angriff an. Ein niedrigerer pH-Wert bedeutet schnelleren Abtrag.") : L("Oxygen drives the attack here. Less oxygen or calmer water slows it down.", "Hier treibt Sauerstoff den Angriff an. Weniger Sauerstoff oder ruhigeres Wasser bremsen ihn.");
+}
+// The suggestion once the Tafel fit in acid is open
+const HEAT = [() => L("Every reaction has an energy barrier, and heat helps over it. In acid that shows clearly.", "Jede Reaktion hat eine Energiebarriere, und Wärme hilft darüber hinweg. In Säure sieht man das deutlich."), () => L("Warm the acid to 55 °C", "Säure auf 55 °C erwärmen"), go(() => { const p = presetOf(state.env); state.env.T = 55; if (p) pour(p); })];
+const back25 = [() => L("Back to 25 °C", "Zurück auf 25 °C"), go(() => warm(25))];
+function warmInsight() {
+  const r = test.rest, { T, o2 } = state.env, hot = T > 25, air = airOxygen(T);
+  if (r.regime === "immune") return null;
+  if (r.regime === "passive" || r.regime === "pitting") return [() => (hot ? L(`At ${T} °C the film leaks more than at 25 °C, but it holds.`, `Bei ${T} °C ist der Film durchlässiger als bei 25 °C, aber er hält.`) : L("The cold slows even the small leakage through the film.", "Kälte bremst selbst den kleinen Strom durch den Film.")) + (state.metal === "stainless" && state.env.cl > 1e-4 && !state.mystery ? L(" The pitting potential of 304 falls by about 4 mV for every degree.", " Das Lochkorrosionspotential von 1.4301 sinkt um etwa 4 mV pro Grad.") : ""), ...back25];
+  if (r.parts.hydrogen > r.parts.oxygen) return [() => hot ? L("Heat speeds up both sides in acid, so the rest potential hardly moves while the loss climbs. Between 25 and 55 °C it roughly triples.", "In Säure beschleunigt Wärme beide Seiten. Das Ruhepotential bleibt fast stehen, während der Abtrag steigt, zwischen 25 und 55 °C etwa auf das Dreifache.") : L("The cold slows both sides in acid, so the rest potential hardly moves while the loss falls.", "In Säure bremst Kälte beide Seiten. Das Ruhepotential bleibt fast stehen, während der Abtrag sinkt."), ...back25];
+  if (hot && o2 < air * 1.05) return [() => L("Warm water carries oxygen to the metal faster but holds less of it. In an open vessel the two nearly cancel. In a closed pipe the oxygen cannot escape.", "Warmes Wasser bringt Sauerstoff schneller zum Metall, enthält aber weniger davon. Im offenen Gefäß hebt sich das fast auf. Im geschlossenen Rohr kann der Sauerstoff nicht entweichen."), () => L("Close the pipe", "Rohr schließen"), go(() => { state.env.o2 = Math.min(13, o2 * airOxygen(25) / air); })];
+  return [() => hot ? L("More oxygen is dissolved than warm water takes up from air, as in a closed pipe. Now heat makes the attack clearly faster.", "Es ist mehr Sauerstoff gelöst, als warmes Wasser aus der Luft aufnimmt, wie in einem geschlossenen Rohr. Jetzt beschleunigt Wärme den Angriff deutlich.") : L("Cold water holds more oxygen but passes it on more slowly, so the attack slows down a little.", "Kaltes Wasser enthält mehr Sauerstoff, gibt ihn aber langsamer weiter. Der Angriff wird etwas langsamer."), ...back25];
+}
+let guessed = null;
+function drawInsight() {
+  const el = $("insight");
+  if (state.mystery) {
+    const done = guessed === state.mystery;
+    el.innerHTML = `<h2>${L("Which metal is it?", "Welches Metall ist es?")}</h2><p>${done ? `<b>${L("Correct: ", "Richtig: ")}${esc(inText(state.mystery))}.</b> ${GIVEAWAY[state.mystery]()}` : guessed ? L("Not that one. Try it in another solution: some metals only show themselves in acid or alkali.", "Das ist es nicht. Teste es in einer anderen Lösung: Manche Metalle verraten sich erst in Säure oder Lauge.") : L("Test it in several solutions, then decide. The color of the surface is hidden.", "Teste es in mehreren Lösungen und entscheide dann. Die Farbe der Oberfläche ist verborgen.")}</p>
+      <div class="guess">${Object.keys(METALS).map(m => `<button class="btn" type="button" data-guess="${m}"${guessed === m && !done ? " disabled" : ""}>${METAL[m][de() ? "de" : "en"]}</button>`).join("")}</div>
+      <div class="row"><button class="btn" type="button" id="another">${done ? L("Another one", "Noch eins") : L("Give up and reveal", "Auflösen")}</button><button class="btn" type="button" id="leave">${L("Back to known metals", "Zurück zu bekannten Metallen")}</button></div>`;
+    el.querySelectorAll("[data-guess]").forEach(b => b.addEventListener("click", () => { guessed = b.dataset.guess; drawInsight(); }));
+    $("another").addEventListener("click", () => { if (done) startRiddle(); else { guessed = state.mystery; drawInsight(); } });
+    $("leave").addEventListener("click", () => { leaveMystery(); });
+    return;
+  }
+  if (sweeping) { el.innerHTML = `<h2>${L("Test running", "Test läuft")}</h2><p>${L("The potential rises step by step. Watch where the current drops to zero: that is where the metal rests on its own.", "Das Potential steigt Schritt für Schritt. Wo der Strom auf null fällt, ruht das Metall von selbst.")}</p>`; return; }
+  const p = presetOf(state.env), found = state.env.T === 25 ? p && INSIGHT[`${state.metal} ${p}`] : warmInsight(), known = found && found[1] === openFit && state.view === "fit" ? HEAT : found, next = known;
+  let s = `<h2>${L("What this shows", "Was man hier sieht")}</h2>`;
+  if (before && Math.abs(Math.log10((test.rest.rate + 1e-6) / (before.rate + 1e-6))) > 0.04) {
+    const f = (test.rest.rate + 1e-9) / (before.rate + 1e-9), a = loss(before.rate), b = loss(test.rest.rate);
+    s += `<p class="delta">${a} → ${b} mm ${L("per year", "pro Jahr")}${before.rate > 1e-6 && test.rest.rate > 1e-6 ? f > 1 ? L(`, ${times(f)} times as fast as before`, `, ${times(f)}-mal so schnell wie zuvor`) : L(`, ${times(1 / f)} times slower than before`, `, ${times(1 / f)}-mal langsamer als zuvor`) : ""}.</p>`;
+  }
+  s += `<p>${known ? known[0]() : generalInsight()}</p>`;
+  s += `<div class="row">${next ? `<button class="btn solid" type="button" id="tryNext">${known[1]()}</button>` : ""}<button class="btn" type="button" id="mystery">${L("Guess an unknown metal", "Unbekanntes Metall erraten")}</button></div>`;
+  el.innerHTML = s;
+  if (next) $("tryNext").addEventListener("click", known[2]);
+  $("mystery").addEventListener("click", startRiddle);
+}
+function newMystery() {
+  const all = Object.keys(METALS).filter(m => m !== state.mystery);
+  state.mystery = state.metal = all[Math.floor(Math.random() * all.length)]; guessed = null; before = null; test = null;
+  Object.assign(state.env, PRESETS.salt); syncControls(); startTest(true, false);
+}
+function startRiddle() { newMystery(); lookUp($("plot").parentElement); }
+
+function fillTable() {
+  const rows = test.points.filter((_, k) => k % 10 === 0);
+  $("curveRows").innerHTML = `<thead><tr><th>${L("Potential, V", "Potential, V")} ${refName()}</th><th>${L("Current, µA/cm²", "Strom, µA/cm²")}</th><th>${L("State", "Zustand")}</th></tr></thead><tbody>` +
+    rows.map(p => `<tr><td>${volts(p.E, false)}</td><td>${p.i < 0 ? "−" : ""}${sig(Math.abs(p.i) * 1e6, 3)}</td><td>${regimeName(regime(test.rest.c, p.E))}</td></tr>`).join("") + "</tbody>";
+}
+
+function setView(v) {
+  if (!test || !test.done || (v === "fit" && !test.win)) return;
+  state.view = v; hold = null;
+  const from = { ...view }, to = target(); let t = calm.matches ? 1 : 0;
+  animate(dt => {
+    t = Math.min(1, t + dt / 0.35); const e = 1 - (1 - t) ** 3;
+    for (const k in view) view[k] = from[k] + (to[k] - from[k]) * e;
+    drawBench(); return t < 1;
+  });
+}
+
+// ===================================================================
+//  Two metals
+// ===================================================================
+let pair = null, flow = 0;
+const evansView = { box: null };
+function drawCouple() {
+  pair = couple(state.a, state.b, state.env, state.ratio, state.gap);
+  const { A, B } = pair, an = A.E0 <= B.E0 ? A : B, ca = an === A ? B : A, same = state.a === state.b;
+  const iG = Math.abs(an.net), f = an.rate / Math.max(an.alone, 1e-9), g = ca.rate / Math.max(ca.alone, 1e-9), N = m => esc(METAL[m][de() ? "de" : "en"]), mid = m => esc(inText(m));
+  let v, note;
+  if (same) { v = L("Same metal on both sides: nothing happens.", "Auf beiden Seiten dasselbe Metall: Es passiert nichts."); note = L("Choose two different metals.", "Zwei verschiedene Metalle wählen."); }
+  else if (an.rate < 0.02 && ca.rate < 0.02) { v = L(`${N(an.m)} and ${mid(ca.m)} get along here.`, `${N(an.m)} und ${mid(ca.m)} vertragen sich hier.`); note = L("Both lose next to nothing in this solution, joined or not.", "Beide verlieren in dieser Lösung fast nichts, ob verbunden oder nicht."); }
+  else {
+    v = f > 1.08 ? L(`${N(an.m)} corrodes ${times(f)} times as fast as on its own.`, `${N(an.m)} korrodiert ${times(f)}-mal so schnell wie allein.`) : L(`${N(an.m)} hardly notices.`, `${N(an.m)} merkt davon kaum etwas.`);
+    v += " " + (g < 0.5 ? L(`${N(ca.m)} is protected.`, `${N(ca.m)} wird geschützt.`) : g > 1.15 && ca.rate > 0.02 ? L(`${N(ca.m)} suffers too.`, `${N(ca.m)} leidet mit.`) : L(`${N(ca.m)} stays as it was.`, `Bei ${mid(ca.m)} ändert sich wenig.`));
+    const hurt = an.rate >= 0.02 ? an : ca, [n, unit] = wall(hurt.rate);
+    note = L(`A 3 mm wall of ${mid(hurt.m)} would last about ${n} ${unit} in this couple.`, `3 mm ${mid(hurt.m)} hielten in dieser Paarung etwa ${n} ${unit}.`);
+    if (hurt.regime === "pitting") note += L(" The loss comes as pits, so it gets through sooner.", " Der Abtrag kommt als Lochkorrosion und ist daher früher durch.");
+  }
+  if (!same && pair.drop > 0.02 && Math.max(an.rate, ca.rate) >= 0.02) note += L(` The solution uses up ${sig(pair.drop * 1000)} mV on the way between the plates, which slows the attack.`, ` Zwischen den Platten gehen in der Lösung ${sig(pair.drop * 1000)} mV verloren, das bremst den Angriff.`);
+  $("coupleVerdict").innerHTML = v; $("coupleNote").textContent = note;
+  const tile = (label, value, small, sub) => `<div class="card"><div class="label">${label}</div><div class="value">${value} <small>${small}</small></div><div class="sub">${sub}</div></div>`;
+  const was = r => L(`alone: ${loss(r.alone)} mm per year`, `allein: ${loss(r.alone)} mm pro Jahr`);
+  $("coupleTiles").innerHTML = tile(N(A.m), loss(A.rate), L("mm/year", "mm/Jahr"), was(A)) + tile(N(B.m), loss(B.rate), L("mm/year", "mm/Jahr"), was(B)) +
+    tile(L("Lost in the solution", "Verlust in der Lösung"), pair.drop < 5e-4 ? "< 1" : sig(pair.drop * 1000), "mV", `${L("joined", "verbunden")}: ${pair.drop < 0.005 ? volts(A.E) : `${volts(A.E, false)} ${L("and", "und")} ${volts(B.E)}`}<br>${L("alone", "allein")}: ${volts(A.E0, false)} ${L("and", "und")} ${volts(B.E0)}`) +
+    tile(L("Current in the wire", "Strom im Draht"), same ? "0" : iG * 1e6 >= 1000 ? sig(iG * 1e3) : iG * 1e6 < 0.001 ? "< " + local("0.001") : sig(iG * 1e6), iG * 1e6 >= 1000 ? "mA" : "µA", L(`for 1 cm² of ${mid(A.m)}`, `für 1 cm² ${mid(A.m)}`));
+  drawScene(an, ca, same ? 0 : iG); drawEvans(); drawMatrix(); save();
+}
+
+// Two plates in a beaker; electrons run through the wire from the metal that dissolves
+let dots = [], route = null;
+function drawScene(an, ca, iG) {
+  const el = $("scene"), w = Math.max(280, el.clientWidth), h = 276;
+  if (!el.clientWidth) return;
+  const { A, B } = pair, big = Math.max(1, state.ratio), size = area => 26 + 74 * Math.sqrt(area / big), wa = size(1), wb = size(state.ratio);
+  // The drawn distance follows the slider, as far as the beaker allows
+  const wide = Math.max(wa, wb), nearest = Math.max(112, (wa + wb) / 2 + 14), apart = nearest + (Math.max(nearest, Math.min(w * 0.5, w * 0.86 - wide - 26)) - nearest) * (Math.log10(state.gap) + 1) / (Math.log10(20) + 1);
+  const xa = (w - apart) / 2, xb = (w + apart) / 2, top = 78, bottom = 212, level = 104, eaten = R => R === an && iG > 0 ? Math.min(0.62, 0.10 + 0.13 * Math.max(0, Math.log10(R.rate / 0.02))) : 0;
+  const plate = (R, x, width) => {
+    const e = eaten(R) * width / 2; let d = `M${x - width / 2} ${top}H${x + width / 2}V${level + 10}`;
+    if (e > 1) { for (let k = 0; k <= 6; k++) d += `L${(x + width / 2 - e * (0.55 + 0.45 * Math.sin(k * 2.1 + 1) ** 2)).toFixed(1)} ${level + 16 + k * (bottom - level - 16) / 6}`; for (let k = 6; k >= 0; k--) d += `L${(x - width / 2 + e * (0.55 + 0.45 * Math.sin(k * 1.7) ** 2)).toFixed(1)} ${level + 16 + k * (bottom - level - 16) / 6}`; d += `L${x - width / 2} ${level + 10}Z`; }
+    else d += `V${bottom}H${x - width / 2}Z`;
+    return `<path d="${d}" fill="${METAL[R.m].color}" stroke="var(--ink)" stroke-width="1"/>`;
+  };
+  const left = an === A ? xa : xb, right = an === A ? xb : xa;
+  route = [[left, top], [left, 34], [right, 34], [right, top]];
+  const gas = ca.parts.hydrogen > ca.parts.oxygen;
+  let s = `<svg viewBox="0 0 ${w} ${h}" height="${h}" role="img" aria-label="${esc($("coupleVerdict").textContent)}">`;
+  s += `<path d="M${w * 0.07} 70V${h - 40}a10 10 0 0 0 10 10H${w * 0.93 - 10}a10 10 0 0 0 10 -10V70" fill="none" stroke="var(--ink-2)" stroke-width="1.5"/><path d="M${w * 0.07 + 2} ${level}V${h - 41}a8 8 0 0 0 8 8H${w * 0.93 - 10}a8 8 0 0 0 8 -8V${level}Z" fill="var(--cath)" opacity=".10"/><line x1="${w * 0.07 + 2}" x2="${w * 0.93 - 2}" y1="${level}" y2="${level}" stroke="var(--cath)" opacity=".5"/>`;
+  s += `<path d="M${xa} ${top}V34H${xb}V${top}" fill="none" stroke="var(--ink)" stroke-width="1.6"/>` + plate(A, xa, wa) + plate(B, xb, wb);
+  const g0 = xa + wa / 2 + 3, g1 = xb - wb / 2 - 3, gy = bottom + 9;
+  s += `<path d="M${g0} ${gy - 4}v8M${g1} ${gy - 4}v8M${g0} ${gy}H${g1}" fill="none" stroke="var(--ink-2)"/><text class="halo" x="${(g0 + g1) / 2}" y="${h - 37}" text-anchor="middle" style="font-size:11px">${sig(state.gap)} cm</text>`;
+  s += `<g id="moving"></g>`;
+  const cap = (R, x) => `<text class="strong" x="${x}" y="${h - 8}" text-anchor="middle">${esc(METAL[R.m][de() ? "de" : "en"])}</text>`;
+  s += `<rect x="${w / 2 - 44}" y="22" width="88" height="24" rx="2" fill="var(--surface)" stroke="var(--ink)"/><text class="strong" x="${w / 2}" y="38.5" text-anchor="middle">${iG * 1e6 < 0.05 ? L("no current", "kein Strom") : iG * 1e6 >= 1000 ? sig(iG * 1e3) + " mA" : sig(iG * 1e6) + " µA"}</text>${cap(A, xa)}${cap(B, xb)}`;
+  if (iG > 5e-8) {
+    const side = x => x < w / 2 ? "start" : "end", px = x => x < w / 2 ? w * 0.07 + 8 : w * 0.93 - 8;
+    s += `<text class="halo" x="${px(left)}" y="${h - 37}" text-anchor="${side(left)}" style="font-size:11px">${L("dissolves", "löst sich auf")}</text><text class="halo" x="${px(right)}" y="${h - 37}" text-anchor="${side(right)}" style="font-size:11px">${gas ? L("gives off gas", "bildet Gas") : L("uses oxygen", "nutzt Sauerstoff")}</text>`;
+  }
+  el.innerHTML = s + "</svg>";
+  const rnd = random(5), speed = iG > 5e-8 ? 0.10 + 0.06 * Math.max(0, Math.log10(iG * 1e6) + 1) : 0, ionsN = iG > 5e-8 ? 7 : 0;
+  flow = speed;
+  const wl = left === xa ? wa : wb, wr = left === xa ? wb : wa;
+  dots = [...Array.from({ length: speed ? 7 : 0 }, (_, k) => ({ kind: "e", t: k / 7 })), ...Array.from({ length: ionsN }, () => ({ kind: "ion", t: rnd(), x: left + (rnd() < 0.5 ? -1 : 1) * (wl / 2 + 2), y: level + 20 + rnd() * (bottom - level - 30), v: 0.5 + rnd() })), ...Array.from({ length: gas && speed ? 8 : 0 }, () => ({ kind: "gas", t: rnd(), x: right + (rnd() - 0.5) * (wr + 10), y: level + 20 + rnd() * (bottom - level - 24), v: 0.6 + rnd() }))];
+  moveDots(0);
+  if (speed && !calm.matches) animate(runScene);
+}
+const sceneSeen = { on: true };
+function runScene(dt) { if (state.tab !== "couple" || !flow || !sceneSeen.on || performance.now() > sceneUntil) return false; moveDots(dt); }
+let sceneUntil = 0;
+function moveDots(dt) {
+  const g = $("moving"); if (!g || !route) return;
+  const len = [route[0][1] - route[1][1], Math.abs(route[2][0] - route[1][0]), route[3][1] - route[2][1]], all = len[0] + len[1] + len[2];
+  g.innerHTML = dots.map(d => {
+    if (d.kind === "e") {
+      d.t = (d.t + dt * flow) % 1; let s = d.t * all, x, y;
+      if (s < len[0]) { x = route[0][0]; y = route[0][1] - s; } else if ((s -= len[0]) < len[1]) { x = route[1][0] + Math.sign(route[2][0] - route[1][0]) * s; y = route[1][1]; } else { x = route[2][0]; y = route[2][1] + s - len[1]; }
+      return Math.abs(x - (route[1][0] + route[2][0]) / 2) < 50 && y < 40 ? "" : `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="var(--cath)" stroke="var(--surface)" stroke-width="1.5"/><path d="M${(x - 2.6).toFixed(1)} ${y.toFixed(1)}h5.2" stroke="#fff" stroke-width="1.6"/>`;
+    }
+    d.t = (d.t + dt * d.v * 0.35) % 1;
+    if (d.kind === "ion") { const dir = Math.sign(d.x - route[0][0]); return `<circle cx="${(d.x + dir * d.t * 26).toFixed(1)}" cy="${(d.y + Math.sin(d.t * 5) * 4).toFixed(1)}" r="3.6" fill="var(--anod)" opacity="${(1 - d.t).toFixed(2)}"/>`; }
+    return `<circle cx="${d.x.toFixed(1)}" cy="${(d.y - d.t * (d.y - 106)).toFixed(1)}" r="${(1.6 + d.t * 2.6).toFixed(1)}" fill="none" stroke="var(--ink-2)" opacity="${(1 - d.t * 0.6).toFixed(2)}"/>`;
+  }).join("");
+}
+
+// Both metals in one plot: dissolution against electron uptake
+function drawEvans(at = null) {
+  const el = $("evans"), w = Math.max(280, el.clientWidth), h = 262, l = 47, r = 10, t = 12, b = 42;
+  if (!el.clientWidth) return;
+  const { A, B, drop } = pair, lo = Math.min(A.E, B.E), hi = Math.max(A.E, B.E), E0 = Math.min(A.E0, B.E0, lo) - 0.22, E1 = Math.max(A.E0, B.E0, hi) + 0.22, peak = lg(Math.max(A.parts.metal, B.parts.metal * B.area, 1e-8));
+  const y0 = Math.max(-3, Math.floor(peak - 3)), y1 = Math.min(6, Math.ceil(peak + 1.6)), x = e => l + (e - E0) / (E1 - E0) * (w - l - r), y = v => h - b - (v - y0) / (y1 - y0) * (h - t - b);
+  const N = 140, grid = Array.from({ length: N + 1 }, (_, k) => E0 + (E1 - E0) * k / N);
+  const line = (R, f, cls) => { let d = "", on = false; for (const e of grid) { const v = f(currents(R.c, e)) * R.area; if (v < 1e-10) { on = false; continue; } d += (on ? "L" : "M") + x(e).toFixed(1) + " " + y(lg(v)).toFixed(1); on = true; } return `<path class="curve ${cls}" d="${d}"/>`; };
+  let s = `<svg viewBox="0 0 ${w} ${h}" height="${h}" aria-hidden="true"><defs><clipPath id="clip2"><rect x="${l}" y="${t}" width="${w - l - r}" height="${h - t - b}"/></clipPath></defs><g class="grid">`;
+  for (let k = y0; k <= y1; k++) s += `<line x1="${l}" x2="${w - r}" y1="${y(k)}" y2="${y(k)}"/>`;
+  s += "</g>"; for (let k = y0; k <= y1; k++) s += `<text x="${l - 6}" y="${y(k) + 4}" text-anchor="end">${decade(k)}</text>`;
+  s += `<line class="axis" x1="${l}" x2="${w - r}" y1="${h - b}" y2="${h - b}"/>`;
+  for (const [e, label] of voltTicks(w - l - r, E0, E1)) s += `<line class="axis" x1="${x(e)}" x2="${x(e)}" y1="${h - b}" y2="${h - b + 4}"/><text x="${x(e)}" y="${h - b + 17}" text-anchor="middle">${label}</text>`;
+  s += `<text x="${(l + w - r) / 2}" y="${h - 5}" text-anchor="middle">${L("Potential in V against", "Potential in V gegen")} ${refName()}</text>`;
+  s += `<g clip-path="url(#clip2)">` + line(A, i => i.metal, "an") + line(B, i => i.metal, "an dash2") + line(A, i => i.hydrogen + i.oxygen, "ca") + line(B, i => i.hydrogen + i.oxygen, "ca dash2") + (drop > 0.005 ? `<rect x="${x(lo)}" y="${t}" width="${x(hi) - x(lo)}" height="${h - t - b}" fill="var(--ink)" opacity=".07"/><line class="rule" x1="${x(hi)}" x2="${x(hi)}" y1="${t}" y2="${h - b}"/>` : "") + `<line class="rule" x1="${x(lo)}" x2="${x(lo)}" y1="${t}" y2="${h - b}"/></g>`;
+  s += `<text class="halo" x="${l + 6}" y="${t + 11}">${L("Current, µA", "Strom, µA")}</text><text class="halo strong" x="${x(hi) > w * 0.6 ? x(lo) - 6 : x(hi) + 6}" y="${t + (x(hi) > w * 0.6 && x(lo) < w * 0.55 ? 27 : 11)}" text-anchor="${x(hi) > w * 0.6 ? "end" : "start"}">${L("joined", "verbunden")}${drop > 0.005 ? `, ${sig(drop * 1000)} mV ${L("apart", "Abstand")}` : ""}</text>`;
+  if (at !== null) s += `<line class="axis" x1="${x(at)}" x2="${x(at)}" y1="${t}" y2="${h - b}"/>`;
+  s += "</svg>";
+  const nm = R => esc(METAL[R.m][de() ? "de" : "en"]), low = R => esc(inText(R.m));
+  s += `<div class="legend"><span><i style="--c: var(--anod)"></i>${nm(A)} ${L("dissolves", "löst sich")}</span><span><i class="dashed" style="--c: var(--anod)"></i>${nm(B)} ${L("dissolves", "löst sich")}</span><span><i style="--c: var(--cath)"></i>${L("Electrons used on", "Elektronen an")} ${low(A)}</span><span><i class="dashed" style="--c: var(--cath)"></i>${L("Electrons used on", "Elektronen an")} ${low(B)}</span></div><div class="tip" id="tip-evans" hidden></div>`;
+  el.innerHTML = s; evansView.box = { E0, E1, l, r, w, x };
+  if (at !== null) {
+    const tip = $("tip-evans"), ia = currents(A.c, at), ib = currents(B.c, at), u = i => i * 1e6 >= 1000 ? sig(i * 1e3) + " mA" : i * 1e6 < 0.001 ? "≈ 0" : sig(i * 1e6) + " µA";
+    tip.innerHTML = `<b>${volts(at)}</b><br><b>${u(ia.metal)}</b> ${nm(A)} ${L("dissolves", "löst sich")}<br><b>${u(ib.metal * B.area)}</b> ${nm(B)} ${L("dissolves", "löst sich")}<br><b>${u((ia.hydrogen + ia.oxygen))}</b> ${L("electrons used on", "Elektronen an")} ${low(A)}<br><b>${u((ib.hydrogen + ib.oxygen) * B.area)}</b> ${L("electrons used on", "Elektronen an")} ${low(B)}`;
+    tip.hidden = false; const px = x(at); tip.style.transform = `translate(${px > w / 2 ? Math.max(2, px - tip.offsetWidth - 12) : px + 12}px, 26px)`;
+  }
+}
+
+let matrixFor = "";
+function drawMatrix() {
+  const key = JSON.stringify(state.env) + state.gap + de(), ids = Object.keys(METALS), sel = state.a + state.b;
+  if (matrixFor !== key) {
+    matrixFor = key; const alone = Object.fromEntries(ids.map(m => [m, rest(m, state.env)]));
+    const head = `<thead><tr><th></th>${ids.map(m => `<th scope="col"><span class="vh">${METAL[m][de() ? "de" : "en"]}</span><span aria-hidden="true">${METAL[m].sign}</span></th>`).join("")}</tr></thead>`;
+    $("matrix").innerHTML = head + "<tbody>" + ids.map(a => `<tr><th scope="row"><span class="wide">${METAL[a][de() ? "de" : "en"]}</span><span class="narrow" aria-hidden="true">${METAL[a].sign}</span></th>` + ids.map(b => {
+      if (a === b) return "<td>–</td>";
+      const { A } = couple(a, b, state.env, 1, state.gap, alone[a], alone[b]), f = A.rate / Math.max(A.alone, 1e-9), matters = Math.max(A.rate, A.alone) > 0.02;
+      const size = matters ? Math.min(1, Math.abs(Math.log10(Math.max(f, 1e-3))) / 2) : 0, col = f > 1.08 ? "--anod" : f < 0.92 ? "--cath" : null;
+      const bg = size && col ? `color-mix(in srgb, var(${col}) ${Math.round(10 + 42 * size)}%, var(--surface))` : "var(--surface-2)";
+      const text = !matters ? "·" : f < 0.05 ? "0" : f < 0.92 ? "×" + fixed(f, 1) : f <= 1.08 ? "=" : "×" + times(f);
+      return `<td><button type="button" data-a="${a}" data-b="${b}" style="--cell:${bg}" aria-label="${METAL[a][de() ? "de" : "en"]} ${L("joined to", "verbunden mit")} ${METAL[b][de() ? "de" : "en"]}: ${loss(A.alone)} → ${loss(A.rate)} mm ${L("per year", "pro Jahr")}" title="${loss(A.alone)} → ${loss(A.rate)} mm ${L("per year", "pro Jahr")}">${text}</button></td>`;
+    }).join("") + "</tr>").join("") + "</tbody>";
+  }
+  $("matrix").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.a + b.dataset.b === sel));
+}
+
+// ===================================================================
+//  Stability map
+// ===================================================================
+const MAP = { pH0: -1, pH1: 15, E0: -2.6, E1: 2.0 };
+const mapBox = { w: 600, h: 480, l: 46, r: 10, t: 10, b: 44 };
+const mx = pH => mapBox.l + (pH - MAP.pH0) / (MAP.pH1 - MAP.pH0) * (mapBox.w - mapBox.l - mapBox.r);
+const my = E => mapBox.h - mapBox.b - (E - MAP.E0) / (MAP.E1 - MAP.E0) * (mapBox.h - mapBox.t - mapBox.b);
+function bringPoint() { const m = state.metal, r = rest(m, state.env); state.point = { pH: state.env.pH, E: r.E }; }
+const ELEMENT = { Fe: ["Iron", "Eisen"], Zn: ["Zinc", "Zink"], Al: ["Aluminium", "Aluminium"], Cu: ["Copper", "Kupfer"], Cr: ["Chromium", "Chrom"], Ti: ["Titanium", "Titan"] };
+
+function drawMap() {
+  const el = $("atlas"), m = state.metal, key = METALS[m].el, w = Math.max(280, el.clientWidth);
+  if (!el.clientWidth) return;
+  mapBox.w = w; mapBox.h = Math.round(Math.min(560, Math.max(380, w * 0.78))); mapBox.l = w < 520 ? 40 : 48;
+  const zones = regions(key, state.ion, MAP), { l, r, t, b, h } = mapBox;
+  let s = `<svg viewBox="0 0 ${w} ${h}" height="${h}" aria-hidden="true"><defs><clipPath id="clip3"><rect x="${l}" y="${t}" width="${w - l - r}" height="${h - t - b}"/></clipPath></defs><g clip-path="url(#clip3)">`;
+  const poly = z => `<polygon class="zone ${z.kind}" points="${z.poly.map(p => mx(p[0]).toFixed(1) + "," + my(p[1]).toFixed(1)).join(" ")}"/>`;
+  zones.forEach(z => s += poly(z)); s += `<polygon id="mapMine" class="zone on" style="fill:none"/>`;
+  // Name each region at its centre of gravity, unless the region is narrower than its name
+  const names = [], lines = [];
+  for (const z of zones) {
+    let a = 0, cx = 0, cy = 0; z.poly.forEach((p, k) => { const q = z.poly[(k + 1) % z.poly.length], x0 = mx(p[0]), y0 = my(p[1]), x1 = mx(q[0]), y1 = my(q[1]), f = x0 * y1 - x1 * y0; a += f / 2; cx += (x0 + x1) * f / 6; cy += (y0 + y1) * f / 6; });
+    cx /= a; cy /= a; a = Math.abs(a);
+    const size = a > 5000 ? 14 : 11.5, half = z.id.length * size * 0.28, across = z.poly.map(p => mx(p[0]));
+    if (a > 900 && Math.max(...across) - Math.min(...across) > half * 1.7) names.push({ id: z.id, kind: z.kind, x: cx, y: cy + 4, size, half });
+  }
+  // The two water lines, each named where no region name is in the way
+  for (const [c, text] of [[1.229, L("above: oxygen gas", "darüber: Sauerstoffgas")], [0, L("below: hydrogen gas", "darunter: Wasserstoffgas")]]) {
+    const at = p => my(c - p * NERNST), turn = Math.atan2(at(15) - at(-1), mx(15) - mx(-1)) * 180 / Math.PI, wide = text.length * 5.5, dy = c ? -5 : 13;
+    const ends = [mx(14.8), mx(-0.8) + wide, (mx(-1) + mx(15) + wide) / 2], pH = x => MAP.pH0 + (x - l) / (w - l - r) * (MAP.pH1 - MAP.pH0);
+    const free = ends.find(e => !names.some(n => n.x + n.half > e - wide && n.x - n.half < e && Math.abs(n.y - 4 - at(pH(Math.min(e, Math.max(e - wide, n.x)))) - dy * 0.7) < 15)) ?? ends[0], y = at(pH(free));
+    s += `<line class="rule" x1="${mx(-1)}" x2="${mx(15)}" y1="${at(-1)}" y2="${at(15)}"/>`; lines.push(`<text x="${free}" y="${y + dy}" text-anchor="end" style="font-size:11px" transform="rotate(${turn.toFixed(2)} ${free} ${y})">${text}</text>`);
+  }
+  s += lines.join("") + names.map(n => `<text class="strong name ${n.kind}" x="${n.x}" y="${n.y}" text-anchor="middle" style="font-size:${n.size}px">${n.id}</text>`).join("");
+  s += `</g><line class="axis" x1="${l}" x2="${w - r}" y1="${h - b}" y2="${h - b}"/><line class="axis" x1="${l}" x2="${l}" y1="${t}" y2="${h - b}"/>`;
+  for (let p = 0; p <= 14; p += 2) s += `<text x="${mx(p)}" y="${h - b + 17}" text-anchor="middle">${p}</text>`;
+  const shift = REFS[state.ref]; for (let v = -3; v <= 2; v += 0.5) if (v + shift > MAP.E0 && v + shift < MAP.E1) s += `<line class="axis" x1="${l - 4}" x2="${l}" y1="${my(v + shift)}" y2="${my(v + shift)}"/><text x="${l - 7}" y="${my(v + shift) + 4}" text-anchor="end">${fixed(v, 1)}</text>`;
+  s += `<text x="${(l + w - r) / 2}" y="${h - 6}" text-anchor="middle">pH</text><text class="halo" x="${l + 7}" y="${t + 13}">V ${refName()}</text>`;
+  const R = rest(m, state.env), rx = mx(state.env.pH), ry = my(R.E);
+  s += `<path d="M${rx - 6} ${ry}h12M${rx} ${ry - 6}v12" stroke="var(--ink)" stroke-width="2"/>`;
+  s += `<text id="mapTest" class="strong" x="${rx + (rx > w * 0.6 ? -11 : 11)}" y="${ry - 6}" text-anchor="${rx > w * 0.6 ? "end" : "start"}" style="font-size:11px">${L("your test", "dein Test")}</text>`;
+  s += `<g id="mapPoint"><circle r="26" fill="transparent"/><circle r="9" fill="var(--ink)" stroke="var(--surface)" stroke-width="3"/></g></svg>`;
+  el.innerHTML = s; mapView = { zones, rx, ry }; drawPoint();
+}
+let mapView = null;
+function drawPoint() {
+  const el = $("atlas"), key = METALS[state.metal].el, now = stable(key, state.point.pH, state.point.E, state.ion), { zones, rx, ry } = mapView, px = mx(state.point.pH), py = my(state.point.E);
+  const mine = zones.find(z => z.id === now[0]); $("mapMine").setAttribute("points", mine ? mine.poly.map(p => mx(p[0]).toFixed(1) + "," + my(p[1]).toFixed(1)).join(" ") : "");
+  $("mapPoint").setAttribute("transform", `translate(${px.toFixed(1)} ${py.toFixed(1)})`); $("mapTest").style.display = Math.hypot(rx - px, ry - py) > 30 ? "" : "none";
+  const col = { metal: "--cath", solid: "--pass", ion: "--anod" }[now[6]], E = ELEMENT[key][de() ? 1 : 0], low = de() ? E : E.toLowerCase();
+  $("mapDot").style.setProperty("--c", `var(${col})`);
+  $("mapState").textContent = now[6] === "metal" ? L("Stable metal", "Stabiles Metall") : now[6] === "solid" ? L("Covered by ", "Bedeckt mit ") + now[0] : L("Dissolves as ", "Löst sich als ") + now[0];
+  const where = `pH ${fixed(state.point.pH, 1)}, ${volts(state.point.E)}`;
+  $("mapText").textContent = now[6] === "metal" ? L(`At ${where} ${low} stays metal. It cannot corrode here.`, `Bei ${where} bleibt ${low} metallisch. Hier kann es nicht korrodieren.`)
+    : now[6] === "solid" ? L(`At ${where} ${low} forms a solid layer. If the layer is dense, it stops the attack.`, `Bei ${where} bildet ${low} eine feste Schicht. Ist sie dicht, stoppt sie den Angriff.`)
+    : L(`At ${where} ${low} goes into solution and corrodes.`, `Bei ${where} geht ${low} in Lösung und korrodiert.`);
+  // Ways out of the corroding region
+  const ways = [];
+  if (now[6] === "ion") {
+    const Ei = immunity(key, state.point.pH, state.ion); if (Ei > MAP.E0) ways.push(L(`Pull the potential below ${volts(Ei)}: cathodic protection.`, `Potential unter ${volts(Ei)} ziehen: kathodischer Schutz.`));
+    const find = dir => { for (let p = state.point.pH; p >= 0 && p <= 14; p += dir * 0.05) if (stable(key, p, state.point.E, state.ion)[6] === "solid") return p; return null; };
+    const up = find(1), down = find(-1);
+    if (up !== null) ways.push(L(`Raise the pH above ${fixed(up, 1)}: an oxide forms.`, `pH-Wert über ${fixed(up, 1)} anheben: Ein Oxid bildet sich.`));
+    if (down !== null) ways.push(L(`Lower the pH below ${fixed(down, 1)}: an oxide forms.`, `pH-Wert unter ${fixed(down, 1)} senken: Ein Oxid bildet sich.`));
+    for (let v = state.point.E; v < 1.6; v += 0.01) if (stable(key, state.point.pH, v, state.ion)[6] === "solid") { ways.push(L(`Push the potential above ${volts(v)}: anodic protection.`, `Potential über ${volts(v)} anheben: anodischer Schutz.`)); break; }
+  }
+  $("mapWays").innerHTML = ways.length ? `<ul class="ways">${ways.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "";
+  $("mapName").textContent = state.metal === "stainless" ? L("Chromium, the shield of stainless steel", "Chrom, der Schutzschild des Edelstahls") : L(`${E} in water, 25 °C`, `${E} in Wasser, 25 °C`);
+  $("mapNote").textContent = L("The map says what can happen, not how fast. It also knows nothing about chloride: pits can start inside an oxide region.", "Die Karte zeigt, was möglich ist, nicht wie schnell. Chlorid kennt sie nicht: Lochkorrosion kann auch im Oxidbereich beginnen.") + (state.env.T === 25 ? "" : L(` It is drawn for 25 °C, while your test ran at ${state.env.T} °C.`, ` Sie gilt für 25 °C, dein Test lief bei ${state.env.T} °C.`));
+  el.setAttribute("aria-valuetext", `${where}: ${$("mapState").textContent}`);
+  save();
+}
+
+// ===================================================================
+//  Method page
+// ===================================================================
+const link = (url, text) => `<a href="${url}" target="_blank" rel="noopener">${text}</a>`;
+function drawMethod() {
+  const row = c => `<tr>${c.map(x => `<td>${x}</td>`).join("")}</tr>`, head = c => `<thead><tr>${c.map(x => `<th>${x}</th>`).join("")}</tr></thead>`;
+  const V = (m, e) => fixed(rest(m, e).E - REFS.SCE, 2), I = (m, e) => sig(rest(m, e).i * 1e6), pit = e => fixed(pitting("stainless", e) - REFS.SCE, 2);
+  const nm = m => METAL[m][de() ? "de" : "en"], to = L(" to ", " bis "), and = L(" and ", " und "), n = text => de() ? text.replace(/(\d)\.(\d)/g, "$1,$2") : text;
+  const { salt, hcl } = PRESETS, sour = T => ({ pH: 1.1, cl: 1, o2: 8, rpm: 0, T }), warmer = rest("steel", { ...hcl, T: 55 }).i / rest("steel", hcl).i;
+  const barrier = GAS * Math.log(warmer) / (1 / 298.15 - 1 / 328.15) / 1000, brine = n("3.5 % NaCl"), sea = L("salt water", "Salzwasser"), pits = L("pitting", "Lochkorrosion");
+  // Number, link and name of every source; those from 19 on were only seen as an excerpt
+  const PMC = id => `https://pmc.ncbi.nlm.nih.gov/articles/PMC${id}/`;
+  const SOURCES = [[PMC(6119958), "Materials 2018, 11, 1462"], [PMC(9062505), "RSC Adv. 2019, 9, 10454"], [PMC(12550684), "RSC Adv. 2025, 15, 40558"], [PMC(10385296), "Molecules 2023, 28, 5340"], [PMC(7803867), "Nanoscale Res. Lett. 2021, 16, 10"], [PMC(11356154), "Materials 2024, 17, 4099"], [PMC(6423993), "Heliyon 2019, 5, e01340"], [PMC(9740934), "Materials 2022, 15, 8543"], [PMC(9144796), "Materials 2022, 15, 3618"], [PMC(10686886), "Heliyon 2023, 9, e22538"], [PMC(6700093), "Sci. Rep. 2019, 9, 11978"], [PMC(5512921), "Materials 2015, 8, 6455"], [PMC(13096885), "RSC Adv. 2026, 16, 20433"], [PMC(10707431), "Materials 2023, 16, 7370"], [PMC(10574370), "Molecules 2023, 28, 6948"], [PMC(6213116), "Materials 2018, 11, 1820"], [PMC(8617934), "Materials 2021, 14, 6764"], [PMC(11644010), "Materials 2024, 17, 5979"], ["https://en.wikipedia.org/wiki/Galvanic_series", L("galvanic series in seawater", "galvanische Reihe in Meerwasser")]];
+  const src = (...k) => k.map(i => link(SOURCES[i - 1][0], i)).join(", "), free = " *";
+  const compare = `<div class="scroll"><table>${head([L("Test", "Versuch"), L("Model", "Modell"), L("Published", "Veröffentlicht"), L("Source", "Quelle")])}<tbody>` + [
+    [`${nm("steel")}, ${brine}, V`, V("steel", salt), n(`−0.55${to}−0.67`), src(5, 6)],
+    [`${nm("steel")}, 3${to}${brine}, µA/cm²`, I("steel", salt), n(`1.7${to}280`), src(5, 6, 7)],
+    [`${nm("steel")}, 1 % NaCl, 30 °C, ${n("4.2")} mg/L O₂, µA/cm²${free}`, I("steel", { pH: 6, cl: 0.171, o2: 4.16, rpm: 0, T: 30 }), "38", src(1)],
+    [`${nm("steel")}, 1 M HCl, V`, V("steel", hcl), n(`−0.49${to}−0.54`), src(2, 3)],
+    [`${nm("steel")}, 1 M HCl, µA/cm²`, I("steel", hcl), `163${to}944`, src(2, 3, 4)],
+    [`${nm("steel")}, 1 M HCl, ${L("energy barrier 25 to 55 °C, kJ/mol", "Energiebarriere 25 bis 55 °C, kJ/mol")}${free}`, barrier.toFixed(0), `31, 34${and}58`, src(2, 4, 3)],
+    [`${nm("stainless")}, ${brine}, V${free}`, V("stainless", salt), n("−0.20"), src(9)],
+    [`${nm("stainless")}, ${brine}, ${pits}, V`, pit(salt), n(`0.03${to}0.46`), src(10, 9)],
+    [`${nm("stainless")}, 1 M Cl⁻, pH ${n("1.1")}, ${pits}, 20${and}50 °C, V`, `${pit(sour(20))}${and}${pit(sour(50))}`, n(`0.22${and}0.09`), src(8)],
+    [`${nm("aluminium")}, ${brine}, V`, V("aluminium", salt), n(`−0.74${to}−0.91`), src(12, 11)],
+    [`${nm("zinc")}, ${sea}, V`, V("zinc", salt), n(`−0.98${to}−1.05`), src(13, 19)],
+    [`${nm("copper")}, ${brine}, V`, V("copper", salt), n(`−0.15${to}−0.29`), src(15, 14, 16)],
+    [`${nm("copper")}, ${brine}, µA/cm²`, I("copper", salt), n(`3.4${to}265`), src(14, 16, 15)],
+    [`${nm("titanium")}, ${L("seawater, long exposure", "Meerwasser, lange Auslagerung")}, V`, V("titanium", salt), n(`−0.05${to}+0.06`), src(19)],
+    [`${brine}, ${L("conductivity, mS/cm", "Leitfähigkeit, mS/cm")}${free}`, sig(conductivity(salt) * 1000), `45${and}57`, src(16, 18)],
+  ].map(row).join("") + `</tbody></table></div><p class="note" style="margin-top:8px">${L("Volts against SCE. * not used to set the model, so these rows are a real test of it. Freshly ground titanium rests lower than in the table, at −0.30 to −0.44 V", "Volt gegen SCE. * nicht zum Einstellen des Modells verwendet, diese Zeilen prüfen es also wirklich. Frisch geschliffenes Titan ruht tiefer als in der Tabelle, bei −0,30 bis −0,44 V")} (${src(16, 17)}).</p>
+    <p class="note" style="margin-top:8px">${SOURCES.map((s, i) => `${i + 1} ${link(s[0], s[1])}`).join(" · ")}. ${L("The first 18 were read in the original. For source 19 only an excerpt was available.", "Die ersten 18 wurden im Original gelesen. Von Quelle 19 lag nur ein Auszug vor.")}</p>`;
+  const params = `<div class="scroll"><table>${head([L("Metal", "Metall"), L("Equivalent weight", "Äquivalentgewicht"), L("Density, g/cm³", "Dichte, g/cm³"), "log i₀ (H₂), A/cm²", L("Dissolution slope, mV", "Steigung Auflösung, mV"), L("Film range, pH", "Filmbereich, pH"), L("Film current, µA/cm²", "Filmstrom, µA/cm²")])}<tbody>` +
+    Object.keys(METALS).map(m => { const M = METALS[m]; return row([nm(m), m === "copper" ? n(L("31.77 or 63.55", "31.77 oder 63.55")) : fixed(M.ew, 2), fixed(M.rho, 2), fixed(M.h, 1), (M.slope * 1000).toFixed(0), `${M.film[0]}–${String(M.film[1]).replace(".", L(".", ","))}`, sig(10 ** (M.film[2] + 6))]); }).join("") + "</tbody></table></div>";
+  $("method").innerHTML = L(`
+    <div>
+    <h3>What the tool does</h3>
+    <p>It calculates the curve a potentiostat would record, adds a little measurement noise and lets you evaluate it like a real test. Everything runs in your browser and nothing is sent anywhere.</p>
+    <h3>How the curve is made</h3>
+    <p>At every potential several reactions run at once. The metal gives electrons away as it dissolves, while oxygen and hydrogen ions take them up. The instrument only sees the difference. Where the two sides cancel, the metal rests, and the current flowing there is the corrosion rate.</p>
+    <div class="eq">i = i<sub>metal</sub> − i<sub>oxygen</sub> − i<sub>hydrogen</sub></div>
+    <ul><li><strong>Dissolution</strong> grows tenfold for every 40 to 60 mV, until an oxide film closes over the surface.</li><li><strong>Oxygen</strong> can only react as fast as it reaches the metal. Stirring thins the still layer at the surface (Levich equation).</li><li><strong>Hydrogen</strong> takes over in acid and at low potentials, with a slope of 120 mV.</li><li><strong>Pits</strong> start above a potential that falls as chloride rises. For steel in alkaline solution, the ratio of chloride to hydroxide counts, with a threshold near 0.6.</li></ul>
+    <p>The corrosion current becomes metal loss through Faraday's law as written in ASTM G102:</p>
+    <div class="eq">mm per year = 0.00327 · i<sub>corr</sub> (µA/cm²) · equivalent weight / density</div>
+    <p><strong>Joined metals</strong> exchange a current that leaves one plate and enters the other, so both currents, each multiplied by its area, add up to zero. On its way the current has to cross the solution, which costs voltage. In salt water that is next to nothing, in tap water it slows the attack:</p>
+    <div class="eq">E<sub>noble</sub> − E<sub>weaker</sub> = I · R, &nbsp; 1/R = conductivity · (A/d + 8ab/(a + b))</div>
+    <p>A is the smaller area, d the distance, a and b are the radii of two round plates facing each other. The second term is current that flows around the edges. This is why distance matters little once the plates are a few centimetres apart.</p>
+    <p><strong>Temperature</strong> speeds up each reaction by its energy barrier: 37.5 kJ/mol for the metal, 23.2 for oxygen, 30 for hydrogen. These values come from a published steel model (source 1) and are used for all six metals. Oxygen also travels faster in warm water, but less of it dissolves.</p>
+    <p><strong>The Tafel fit</strong> is checked against the curve itself: do the lines meet at the rest potential, and do they explain the curve in between? In 4,900 random tests, 98 of 100 fits marked good were within a factor of two of the true value. Of those marked not to be trusted, 38 of 100 were.</p>
+    <p><strong>The stability map</strong> compares the free energies of the metal, its oxides and its ions at each point. The borders are exact straight lines, not a drawn picture.</p>
+    <h3>What it leaves out</h3>
+    <ul><li>It treats fresh, bare metal. Rust, scale and biofilms are not modelled.</li><li>Joined plates corrode evenly here. Real ones are attacked hardest next to the contact.</li><li>Only the pitting of stainless steel shifts with temperature. The stability map and the reference electrodes stay at 25 °C.</li><li>With almost no oxygen in neutral water, steel comes out about three times too slow. In warm salt water measured losses rise faster than the model says.</li><li>Crevices, stress, welds and alloy details are missing.</li><li>It is a teaching model. Do not use it to choose or size a component.</li></ul>
+    </div><div>
+    <h3>Does it match real measurements?</h3>
+    <p>Most rate constants were adjusted so that the results land in published ranges. Only the rows with a star are independent. Published values for the same test can differ a hundredfold, because surface, waiting time and stirring all matter.</p>${compare}
+    <h3>Parameters</h3>${params}
+    <p style="margin-top:12px">Free energies follow Pourbaix's <em>Atlas of Electrochemical Equilibria</em>. Hydrogen exchange currents for iron, zinc, copper and titanium are the mean values compiled by Kita and Kurisu.</p></div>`, `
+    <div>
+    <h3>Was das Tool macht</h3>
+    <p>Es berechnet die Kurve, die ein Potentiostat aufnehmen würde, fügt etwas Messrauschen hinzu und lässt sie wie einen echten Versuch auswerten. Alles läuft im Browser, es werden keine Daten übertragen.</p>
+    <h3>So entsteht die Kurve</h3>
+    <p>Bei jedem Potential laufen mehrere Reaktionen gleichzeitig. Das Metall gibt beim Auflösen Elektronen ab, Sauerstoff und Wasserstoffionen nehmen sie auf. Das Messgerät sieht nur die Differenz. Wo sich beide Seiten aufheben, ruht das Metall, und der Strom, der dort fließt, ist die Korrosionsrate.</p>
+    <div class="eq">i = i<sub>Metall</sub> − i<sub>Sauerstoff</sub> − i<sub>Wasserstoff</sub></div>
+    <ul><li>Die <strong>Auflösung</strong> verzehnfacht sich alle 40 bis 60 mV, bis ein Oxidfilm die Oberfläche schließt.</li><li><strong>Sauerstoff</strong> reagiert nur so schnell, wie er das Metall erreicht. Rühren macht die ruhende Schicht an der Oberfläche dünner (Levich-Gleichung).</li><li><strong>Wasserstoff</strong> übernimmt in Säure und bei niedrigem Potential, mit einer Steigung von 120 mV.</li><li><strong>Lochkorrosion</strong> beginnt oberhalb eines Potentials, das mit steigendem Chloridgehalt sinkt. Bei Stahl in alkalischer Lösung zählt das Verhältnis von Chlorid zu Hydroxid, mit einer Schwelle nahe 0,6.</li></ul>
+    <p>Aus dem Korrosionsstrom wird über das Faradaysche Gesetz nach ASTM G102 der Abtrag:</p>
+    <div class="eq">mm pro Jahr = 0,00327 · i<sub>corr</sub> (µA/cm²) · Äquivalentgewicht / Dichte</div>
+    <p>Zwischen <strong>verbundenen Metallen</strong> fließt ein Strom, der die eine Platte verlässt und in die andere eintritt. Beide Ströme, jeweils mal Fläche, addieren sich also zu null. Unterwegs muss der Strom durch die Lösung, und das kostet Spannung. In Salzwasser ist das fast nichts, in Leitungswasser bremst es den Angriff:</p>
+    <div class="eq">E<sub>edel</sub> − E<sub>unedel</sub> = I · R, &nbsp; 1/R = Leitfähigkeit · (A/d + 8ab/(a + b))</div>
+    <p>A ist die kleinere Fläche, d der Abstand, a und b sind die Radien zweier runder Platten, die sich gegenüberstehen. Der zweite Teil ist Strom, der um die Ränder herum fließt. Deshalb zählt der Abstand kaum noch, sobald die Platten einige Zentimeter auseinander sind.</p>
+    <p><strong>Temperatur</strong> beschleunigt jede Reaktion entsprechend ihrer Energiebarriere: 37,5 kJ/mol beim Metall, 23,2 bei Sauerstoff, 30 bei Wasserstoff. Die Werte stammen aus einem veröffentlichten Stahlmodell (Quelle 1) und gelten hier für alle sechs Metalle. Sauerstoff wandert in warmem Wasser auch schneller, es löst sich aber weniger davon.</p>
+    <p><strong>Der Tafel-Fit</strong> wird an der Kurve selbst geprüft: Treffen sich die Geraden am Ruhepotential, und erklären sie die Kurve dazwischen? In 4.900 zufälligen Versuchen lagen 98 von 100 als gut markierten Fits höchstens um den Faktor zwei neben dem wahren Wert. Bei den als nicht vertrauenswürdig markierten waren es 38 von 100.</p>
+    <p><strong>Die Stabilitätskarte</strong> (Pourbaix-Diagramm) vergleicht an jedem Punkt die freien Enthalpien von Metall, Oxiden und Ionen. Die Grenzen sind exakt berechnete Geraden, keine gezeichnete Vorlage.</p>
+    <h3>Was fehlt</h3>
+    <ul><li>Betrachtet wird frisches, blankes Metall. Rost, Zunder und Biofilme sind nicht enthalten.</li><li>Verbundene Platten korrodieren hier gleichmäßig. Echte werden direkt am Kontakt am stärksten angegriffen.</li><li>Nur die Lochkorrosion von Edelstahl verschiebt sich mit der Temperatur. Stabilitätskarte und Bezugselektroden bleiben bei 25 °C.</li><li>Fast ohne Sauerstoff in neutralem Wasser rechnet das Modell Stahl etwa dreimal zu langsam. In warmem Salzwasser steigt der gemessene Abtrag schneller als im Modell.</li><li>Spalte, Spannungen, Schweißnähte und Legierungsdetails fehlen.</li><li>Es ist ein Lehrmodell. Bauteile damit bitte nicht auswählen oder auslegen.</li></ul>
+    </div><div>
+    <h3>Passt es zu echten Messungen?</h3>
+    <p>Die meisten Geschwindigkeitskonstanten wurden so angepasst, dass die Ergebnisse in veröffentlichten Bereichen liegen. Unabhängig sind nur die Zeilen mit Stern. Veröffentlichte Werte für denselben Versuch können sich um das Hundertfache unterscheiden, weil Oberfläche, Wartezeit und Rühren viel ausmachen.</p>${compare}
+    <h3>Parameter</h3>${params}
+    <p style="margin-top:12px">Die freien Enthalpien folgen Pourbaix' <em>Atlas of Electrochemical Equilibria</em>. Die Austauschstromdichten für Wasserstoff an Eisen, Zink, Kupfer und Titan sind die Mittelwerte von Kita und Kurisu.</p></div>`);
+}
+
+// ===================================================================
+//  Controls
+// ===================================================================
+const clFrom = v => v <= 0 ? 0 : Math.pow(10, -4 + (v - 1) / 99 * (4 + Math.log10(2)));      // slider position to mol/L
+const clTo = c => c < 1e-4 ? 0 : Math.round(1 + (Math.log10(c) + 4) / (4 + Math.log10(2)) * 99);
+function clText(c) { const g = c * 35.45; return c <= 0 ? L("none", "keins") : g >= 1 ? sig(g) + " g/L" : sig(g * 1000) + " mg/L"; }
+
+function metalButton(m, short) {
+  const M = METAL[m], full = M[de() ? "de" : "en"], s = M.short[de() ? 1 : 0];
+  return `<button type="button" class="metal" data-metal="${m}" aria-label="${full}"><span class="coin" style="--m:${M.color}">${M.sign}</span>${short ? `<span class="long">${full}</span><span class="short">${s}</span>` : `<span class="long">${full}<small>${M.sub.replace(".", M.sub.startsWith("Al") ? L(".", ",") : ".")}</small></span><span class="short">${s}</span>`}</button>`;
+}
+function buildControls() {
+  $("metals").innerHTML = Object.keys(METALS).map(m => metalButton(m)).join("");
+  $("metalsA").innerHTML = $("metalsB").innerHTML = Object.keys(METALS).map(m => metalButton(m, true)).join("");
+  $("liquids").innerHTML = Object.keys(LIQUID).map(k => `<button type="button" class="liquid" data-liquid="${k}"><span>${LIQUID[k][de() ? 1 : 0]}</span><small>${LIQUID[k][de() ? 3 : 2]}</small></button>`).join("");
+}
+function syncControls() {
+  const e = state.env, p = presetOf(e);
+  document.querySelectorAll("#metals .metal").forEach(b => b.setAttribute("aria-pressed", !state.mystery && b.dataset.metal === state.metal));
+  document.querySelectorAll("#metalsA .metal").forEach(b => b.setAttribute("aria-pressed", b.dataset.metal === state.a));
+  document.querySelectorAll("#metalsB .metal").forEach(b => b.setAttribute("aria-pressed", b.dataset.metal === state.b));
+  document.querySelectorAll(".liquid").forEach(b => b.setAttribute("aria-pressed", b.dataset.liquid === p));
+  $("pH").value = e.pH; $("cl").value = clTo(e.cl); $("o2").value = e.o2; $("rpm").value = e.rpm; $("T").value = e.T; $("ratio").value = Math.log10(state.ratio); $("gap").value = Math.log10(state.gap); $("ion").value = state.ion; $("ref").value = state.ref; $("partial").checked = state.partial;
+  $("pHOut").textContent = fixed(e.pH, 1); $("clOut").textContent = clText(e.cl); $("o2Out").textContent = `${fixed(e.o2, 1)} mg/L`; $("TOut").textContent = `${e.T} °C`; $("airNote").textContent = L(`Water at ${e.T} °C takes up at most ${fixed(airOxygen(e.T), 1)} mg/L from air.`, `Wasser mit ${e.T} °C nimmt aus der Luft höchstens ${fixed(airOxygen(e.T), 1)} mg/L auf.`);
+  $("rpmOut").textContent = e.rpm ? `${e.rpm} ${L("rpm", "U/min")}` : L("still", "ruhend");
+  const whole = x => local(String(Number(x.toPrecision(2))));
+  $("ratioOut").textContent = state.ratio >= 1 ? `1 : ${whole(state.ratio)}` : `${whole(1 / state.ratio)} : 1`;
+  $("ionOut").textContent = state.ion === 0 ? "1 mol/L" : `10⁻${"⁰¹²³⁴⁵⁶⁷⁸"[-state.ion]} mol/L`;
+  const k = conductivity(e) * 1000, ohm = resistance(e, 1, state.ratio, state.gap), conducts = k >= 1 ? `${sig(k)} mS/cm` : `${sig(k * 1000)} µS/cm`, resists = ohm >= 1000 ? `${sig(ohm / 1000)} kΩ` : `${sig(ohm)} Ω`;
+  $("gapOut").textContent = `${sig(state.gap)} cm`;
+  $("gapNote").textContent = L(`The solution conducts ${conducts}. That makes ${resists} between the plates.`, `Die Lösung leitet mit ${conducts}. Das ergibt ${resists} zwischen den Platten.`);
+  $("ratioNote").textContent = L("A small piece of the weaker metal next to a large noble one is the worst case.", "Am schlimmsten ist ein kleines Stück unedles Metall neben einer großen edlen Fläche.");
+}
+
+function showTab(tab, focus) {
+  if (state.mystery && tab !== "bench") { leaveMystery(); }
+  state.tab = tab; $("main").dataset.tab = tab;
+  TABS.forEach(t => { const on = t === tab; $("tab-" + t).setAttribute("aria-selected", on); $("tab-" + t).tabIndex = on ? 0 : -1; $("p-" + t).hidden = !on; });
+  document.querySelectorAll("[data-for]").forEach(el => el.hidden = !el.dataset.for.split(" ").includes(tab));
+  const chosen = $("tab-" + tab), strip = chosen.parentElement; strip.scrollLeft = chosen.offsetLeft - (strip.clientWidth - chosen.offsetWidth) / 2;
+  if (focus) chosen.focus({ preventScroll: true });
+  draw(); save();
+}
+function draw() {
+  if (state.tab === "bench") { if (test) { if (!sweeping) Object.assign(view, target()); drawBench(); surface.draw(); } }
+  if (state.tab === "couple") { sceneUntil = performance.now() + 20000; drawCouple(); }
+  if (state.tab === "map") drawMap();
+  if (state.tab === "method") drawMethod();
+}
+function leaveMystery() { if (guessed !== state.mystery) state.metal = "steel"; state.mystery = null; guessed = null; test = null; before = null; syncControls(); startTest(false, false); }
+
+function translate() {
+  document.querySelectorAll("[data-t]").forEach(el => { el.dataset.en ??= el.textContent; el.textContent = de() ? DE[el.dataset.t] : el.dataset.en; });
+  document.querySelectorAll("[data-l]").forEach(el => { el.dataset.enl ??= el.getAttribute("aria-label"); el.setAttribute("aria-label", de() ? DE_LABEL[el.dataset.l] : el.dataset.enl); });
+  const a = $("lang"); a.textContent = L("Deutsch", "English"); a.lang = a.hreflang = L("de", "en"); a.href = L("?lang=de", "?");
+  $("home").href = L("../", "../de/"); $("imprint").href = L("../impressum.html#en", "../impressum.html"); $("privacy").href = L("../datenschutz.html#en", "../datenschutz.html");
+  document.title = L("Corrosion Lab – Virtual Polarization Tests | Umar Malik", "Korrosionslabor – Virtuelle Polarisationsversuche | Umar Malik");
+  buildControls(); syncControls(); matrixFor = "";
+  if (test) test.name = testTitle(state.metal, state.env);
+}
+let toastTimer = 0;
+function flash(text) { $("toast").textContent = text; clearTimeout(toastTimer); toastTimer = setTimeout(() => $("toast").textContent = "", 3200); }
+
+// ---------- Events ----------
+document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => { if (state.mystery && b.dataset.tab !== "bench") leaveMystery(); if (b.dataset.tab === "map" && state.tab !== "map") bringPoint(); showTab(b.dataset.tab); }));
+document.querySelector(".tabs").addEventListener("keydown", e => {
+  const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return;
+  e.preventDefault(); const t = TABS[(TABS.indexOf(state.tab) + d + TABS.length) % TABS.length]; if (state.mystery) leaveMystery(); if (t === "map") bringPoint(); showTab(t, true);
+});
+$("metals").addEventListener("click", e => {
+  const b = e.target.closest(".metal"); if (!b) return;
+  if (state.mystery) { state.mystery = null; test = null; before = null; }
+  state.metal = b.dataset.metal; syncControls();
+  if (state.tab === "map") { startTest(false); bringPoint(); drawMap(); } else startTest(true);
+});
+for (const [id, key] of [["metalsA", "a"], ["metalsB", "b"]]) $(id).addEventListener("click", e => { const b = e.target.closest(".metal"); if (b) { state[key] = b.dataset.metal; syncControls(); draw(); } });
+$("liquids").addEventListener("click", e => {
+  const b = e.target.closest(".liquid"); if (!b) return;
+  pour(b.dataset.liquid); syncControls();
+  if (state.tab === "bench") startTest(true); else { startTest(false); draw(); }
+});
+// Sliders change the finished curve live; the curve from before the drag stays as a comparison
+let dragging = false;
+// Warming an open vessel drives oxygen out, so its share of what air can dissolve stays the same
+function warm(T) { state.env.o2 = Math.min(13, state.env.o2 * airOxygen(T) / airOxygen(state.env.T)); state.env.T = T; }
+for (const id of ["T", "pH", "cl", "o2", "rpm"]) {
+  $(id).addEventListener("input", () => {
+    const v = +$(id).value;
+    if (id === "T") warm(v); else state.env[id] = id === "cl" ? clFrom(v) : v;
+    syncControls();
+    if (sweeping) { sweeping = false; test.done = false; }
+    startTest(false, !dragging); dragging = true; if (state.tab !== "bench") draw();
+  });
+  $(id).addEventListener("change", () => { dragging = false; });
+}
+$("ratio").addEventListener("input", () => { const v = +$("ratio").value; state.ratio = Math.abs(v) < 0.03 ? 1 : 10 ** v; syncControls(); draw(); });
+$("gap").addEventListener("input", () => { state.gap = Number((10 ** +$("gap").value).toPrecision(2)); syncControls(); draw(); });
+$("ion").addEventListener("input", () => { state.ion = +$("ion").value; syncControls(); draw(); });
+$("ref").addEventListener("change", () => { state.ref = $("ref").value; draw(); save(); });
+$("partial").addEventListener("change", () => { state.partial = $("partial").checked; drawBench(); });
+$("run").addEventListener("click", () => { if (sweeping) skip(); else { seed = seed % 9973 + 17; state.view = "full"; startTest(true, false); } });
+$("viewFull").addEventListener("click", () => setView("full")); $("viewFit").addEventListener("click", () => setView("fit"));
+$("auto").addEventListener("click", () => { test.win = autoWindows(test.points, test.rest.E); drawFit(); });
+$("polish").addEventListener("click", () => { if (sweeping) return; seed = seed % 9973 + 17; surface.fresh(state.metal, state.env, seed); surface.draw(); });
+$("curveTable").addEventListener("toggle", () => { if ($("curveTable").open) fillTable(); });
+$("matrix").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; state.a = b.dataset.a; state.b = b.dataset.b; state.ratio = 1; syncControls(); draw(); lookUp($("p-couple")); });
+$("lang").addEventListener("click", e => {
+  e.preventDefault(); document.documentElement.lang = L("de", "en");
+  try { history.replaceState(null, "", location.pathname + (de() ? "?lang=de" : "") + location.hash); } catch (err) {}
+  translate(); draw();
+});
+$("copy").addEventListener("click", async () => {
+  const url = location.href.split("#")[0] + address();
+  try { await navigator.clipboard.writeText(url); flash(state.mystery ? L("Link copied. It opens a new unknown metal.", "Link kopiert. Er öffnet ein neues unbekanntes Metall.") : L("Link copied. It opens this exact setup.", "Link kopiert. Er öffnet genau diese Einstellung.")); } catch (e) { prompt(L("Copy this link:", "Diesen Link kopieren:"), url); }
+});
+$("csv").addEventListener("click", () => {
+  if (!test) return;
+  const e = state.env, r = test.rest, rows = [["Corrosion Lab, simulated polarization curve"], ["Metal", state.mystery ? "unknown" : METAL[state.metal].en], ["pH", e.pH], ["Chloride mol/L", e.cl.toPrecision(3)], ["Oxygen mg/L", Number(e.o2.toFixed(2))], ["Stirring rpm", e.rpm], ["Temperature C", e.T], ["Rest potential V SHE", r.E.toFixed(4)], ["Corrosion current uA/cm2", (r.i * 1e6).toPrecision(4)], ["Metal loss mm/year", r.rate.toPrecision(4)], [], ["Potential V SHE", "Potential V SCE", "Current uA/cm2", "State"], ...test.points.map(p => [p.E.toFixed(3), (p.E - REFS.SCE).toFixed(3), (p.i * 1e6).toPrecision(5), regime(r.c, p.E)])];
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\uFEFF" + rows.map(x => x.join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" }));
+  a.download = `corrosion-lab-${state.mystery ? "unknown" : state.metal}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); flash(L("CSV downloaded.", "CSV heruntergeladen."));
+});
+
+// Pointer on the main chart: hold a potential, or drag the nearest Tafel handle
+const plot = $("plot"); let grabbed = null;
+const spot = (e, el) => { const r = el.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+function moveHandle(h, E) {
+  const k = h.slice(0, 2), j = +h[2], w = test.win[k], R = test.rest.E, lo = Math.max(view.E0 + 0.01, test.points[0].E), hi = Math.min(view.E1 - 0.01, test.points.at(-1).E);
+  E = k === "ca" ? Math.min(R - 0.01, Math.max(lo, E)) : Math.max(R + 0.01, Math.min(hi, E));
+  w[j] = j ? Math.max(w[0] + 0.03, E) : Math.min(w[1] - 0.03, E); drawFit();
+}
+plot.addEventListener("pointerdown", e => {
+  if (!test || !test.done) return;
+  const [x] = spot(e, plot);
+  if (state.view === "fit" && test.win) {
+    let best = 40; for (const k of ["ca", "an"]) for (const j of [0, 1]) { const d = Math.abs(X(test.win[k][j]) - x); if (d < best) { best = d; grabbed = k + j; } }
+    if (grabbed) { plot.setPointerCapture(e.pointerId); return; }
+  }
+  if (state.view === "full") holdAt(unX(x));
+});
+plot.addEventListener("pointermove", e => {
+  if (!test || !test.done) return; const [x] = spot(e, plot);
+  if (grabbed) moveHandle(grabbed, unX(x)); else if (state.view === "full" && x > box.l - 4) holdAt(unX(x));
+});
+for (const t of ["pointerup", "pointercancel"]) plot.addEventListener(t, () => { grabbed = null; });
+plot.addEventListener("pointerleave", e => { if (e.pointerType === "mouse" && !grabbed) release(); });
+document.addEventListener("pointerdown", e => { if (hold !== null && !e.target.closest("#plot")) release(); });
+plot.addEventListener("blur", () => { if (!plot.contains(document.activeElement)) release(); });
+plot.addEventListener("keydown", e => {
+  const d = { ArrowRight: 0.01, ArrowUp: 0.01, ArrowLeft: -0.01, ArrowDown: -0.01, PageUp: 0.1, PageDown: -0.1 }[e.key];
+  if (e.key === "Escape") return release();
+  if (!d || !test || !test.done) return;
+  e.preventDefault(); const h = e.target.closest && e.target.closest(".handle");
+  if (h) moveHandle(h.dataset.h, test.win[h.dataset.h.slice(0, 2)][+h.dataset.h[2]] + d / 2); else if (state.view === "full") holdAt((hold ?? test.rest.E) + d);
+});
+
+const evans = $("evans");
+evans.addEventListener("pointermove", e => { const v = evansView.box; if (!v || !pair) return; const [x, y] = spot(e, evans); if (y > 262) return; const E = v.E0 + (x - v.l) / (v.w - v.l - v.r) * (v.E1 - v.E0); if (E >= v.E0 && E <= v.E1) drawEvans(E); });
+evans.addEventListener("pointerleave", () => { if (pair) drawEvans(); });
+evans.addEventListener("keydown", e => { const d = { ArrowRight: 0.01, ArrowLeft: -0.01 }[e.key]; if (!d || !pair) return; e.preventDefault(); evansView.at = Math.min(evansView.box.E1, Math.max(evansView.box.E0, (evansView.at ?? pair.A.E) + d)); drawEvans(evansView.at); });
+evans.addEventListener("blur", () => { evansView.at = null; if (pair) drawEvans(); });
+
+const atlas = $("atlas"); let moving = false;
+function toPoint(e) { const [x, y] = spot(e, atlas); state.point = { pH: Math.min(15, Math.max(-1, MAP.pH0 + (x - mapBox.l) / (mapBox.w - mapBox.l - mapBox.r) * (MAP.pH1 - MAP.pH0))), E: Math.min(2, Math.max(-2.6, MAP.E0 + (mapBox.h - mapBox.b - y) / (mapBox.h - mapBox.t - mapBox.b) * (MAP.E1 - MAP.E0))) }; drawPoint(); }
+atlas.addEventListener("pointerdown", e => { if (e.pointerType === "mouse" || e.target.closest("#mapPoint")) { moving = true; atlas.setPointerCapture(e.pointerId); if (e.pointerType === "mouse") toPoint(e); } });
+atlas.addEventListener("pointermove", e => { if (moving) toPoint(e); });
+// A finger on the point moves it; anywhere else the page scrolls as usual
+atlas.addEventListener("touchstart", e => { if (e.target.closest("#mapPoint")) e.preventDefault(); }, { passive: false });
+atlas.addEventListener("click", e => { if (e.pointerType !== "mouse") toPoint(e); });
+for (const t of ["pointerup", "pointercancel"]) atlas.addEventListener(t, () => { moving = false; });
+atlas.addEventListener("keydown", e => {
+  const d = { ArrowRight: [0.1, 0], ArrowLeft: [-0.1, 0], ArrowUp: [0, 0.02], ArrowDown: [0, -0.02] }[e.key]; if (!d) return;
+  e.preventDefault(); state.point = { pH: Math.min(15, Math.max(-1, state.point.pH + d[0])), E: Math.min(2, Math.max(-2.6, state.point.E + d[1])) }; drawPoint();
+});
+
+// Redraw when the width changes; charts are drawn in real pixels so the text stays readable
+let wide = 0;
+new ResizeObserver(() => { const w = document.documentElement.clientWidth; if (w !== wide) { wide = w; draw(); } }).observe(document.documentElement);
+// The theme can change on the portfolio while this page is open or shown there as a preview; colours follow through CSS
+addEventListener("storage", e => { if (e.key === "theme" && (e.newValue === "dark" || e.newValue === "light")) document.documentElement.dataset.theme = e.newValue; });
+addEventListener("hashchange", () => { if (location.hash === address()) return; readAddress(); syncControls(); startTest(false, false); showTab(state.tab); });
+
+// ---------- Start ----------
+const riddle = new URLSearchParams(location.hash.slice(1)).has("guess");
+readAddress(); translate();
+$("adjust").open = matchMedia("(min-width: 861px)").matches && !framed;
+surface.fresh(state.metal, state.env, seed);
+showTab(state.tab);
+// The first test plays once it can be seen; until then nothing runs
+if ("IntersectionObserver" in window) {
+  const io = new IntersectionObserver(list => { if (!list.some(x => x.isIntersecting)) return; io.disconnect(); if (!test) riddle ? newMystery() : startTest(state.tab === "bench"); }, { threshold: 0.2 });
+  if (state.tab === "bench") io.observe($("plot").parentElement); else startTest(false);
+  new IntersectionObserver(list => { sceneSeen.on = list.at(-1).isIntersecting; if (sceneSeen.on && state.tab === "couple" && flow && !calm.matches) animate(runScene); }).observe($("scene"));
+} else startTest(false);
+</script>
+</body>
+</html>

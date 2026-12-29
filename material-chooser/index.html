@@ -1,0 +1,1916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-bUmwWK6Q6l9hFu93wLSRuQqDa3k5GjrPY8qpQRQa9tM=' 'sha256-D19bxfsKuQlYZdLw2HfdX7V+Q98kG5C/DDfeHwz5Ac0='; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Material Chooser | Umar Malik</title>
+<meta name="description" content="Size a rod, beam, tube or panel in 62 common materials at its working temperature, and see which ones survive on weight, cost and CO₂. By Umar Malik.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<meta name="color-scheme" content="light dark">
+<script>
+  // Before the first paint: the theme saved on the portfolio, and the language of the link
+  try { const t = localStorage.getItem("theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
+  if (new URLSearchParams(location.search).get("lang") === "de") document.documentElement.lang = "de";
+</script>
+<style>
+  /* Same paper, ink and type as the portfolio; without its font files the page falls back to system fonts */
+  @font-face { font-family: "Newsreader"; src: url(../assets/fonts/newsreader.woff2) format("woff2"); font-weight: 300 700; font-display: swap; }
+  @font-face { font-family: "IBM Plex Sans"; src: url(../assets/fonts/plex-sans.woff2) format("woff2"); font-weight: 100 700; font-display: swap; }
+  @font-face { font-family: "IBM Plex Mono"; src: url(../assets/fonts/plex-mono-400.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+  :root {
+    color-scheme: light;
+    --serif: "Newsreader", Georgia, serif; --sans: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+    --page: #f4f1ea; --surface: #faf8f3; --surface-2: #f4f1ea; --ink: #17181c; --ink-2: #5d5d61; --on-ink: #f4f1ea;
+    --grid: #e6e1d6; --border: #d6d0c3; --out: #b9b4a8;
+    --accent: #2a3f9e; --accent-soft: rgb(42 63 158 / .1);
+    /* Material groups: checked for red-green colour blindness against this background */
+    --metal: #3f5bd0; --poly: #a5294f; --nat: #3a8f6a;
+    --warn: #8a6d12; --critical: #a8242f;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #111215; --surface: #18191d; --surface-2: #111215; --ink: #ece8df; --ink-2: #a6a29a; --on-ink: #111215;
+    --grid: #26272b; --border: #35363b; --out: #55565b;
+    --accent: #9fb1ff; --accent-soft: rgb(159 177 255 / .14);
+    --metal: #6d83ec; --poly: #c94f78; --nat: #48b48a;
+    --warn: #d8bd62; --critical: #f08a90;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --page: #111215; --surface: #18191d; --surface-2: #111215; --ink: #ece8df; --ink-2: #a6a29a; --on-ink: #111215;
+      --grid: #26272b; --border: #35363b; --out: #55565b;
+      --accent: #9fb1ff; --accent-soft: rgb(159 177 255 / .14);
+      --metal: #6d83ec; --poly: #c94f78; --nat: #48b48a;
+      --warn: #d8bd62; --critical: #f08a90;
+    }
+  }
+  * { box-sizing: border-box; font-synthesis: none; }
+  html { scroll-padding-top: 12px; -webkit-text-size-adjust: 100%; }
+  body { margin: 0; font-family: var(--sans); background: var(--page); color: var(--ink); -webkit-font-smoothing: antialiased; }
+  [hidden] { display: none !important; }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  a { color: var(--accent); text-underline-offset: 3px; }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* ---------- Header ---------- */
+  .hero { padding: 26px 32px 22px; border-bottom: 1px solid var(--ink); }
+  .hero-inner { max-width: 1400px; margin: 0 auto; display: flex; justify-content: space-between; align-items: flex-end; gap: 20px 24px; flex-wrap: wrap; }
+  .eyebrow { font-size: .85rem; color: var(--ink-2); }
+  h1 { font-family: var(--serif); font-size: 2.3rem; line-height: 1.1; margin: 8px 0; font-weight: 400; letter-spacing: -.025em; }
+  .hero p { margin: 0; color: var(--ink-2); max-width: 620px; line-height: 1.5; }
+  .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .btn-ghost { background: transparent; border: 1px solid var(--border); border-radius: 0; padding: 9px 14px; min-height: 42px; font-weight: 500; font-size: .92rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .btn-ghost:hover { border-color: var(--ink); }
+  .menu { position: relative; }
+  .menu summary { list-style: none; }
+  .menu summary::-webkit-details-marker { display: none; }
+  .menu-panel { position: absolute; right: 0; top: calc(100% + 6px); background: var(--surface); border: 1px solid var(--border); box-shadow: 0 12px 32px rgb(0 0 0 / .22); padding: 6px; min-width: 220px; z-index: 30; display: flex; flex-direction: column; }
+  .menu-panel button { text-align: left; background: none; border: 0; padding: 11px 12px; font-size: .92rem; cursor: pointer; }
+  .menu-panel button:hover { background: var(--surface-2); }
+  .examples { max-width: 1400px; margin: 0 auto; padding: 16px 32px 0; display: flex; gap: 8px; align-items: center; overflow-x: auto; scrollbar-width: none; }
+  .examples::-webkit-scrollbar { display: none; }
+  .examples > span { font-size: .85rem; color: var(--ink-2); flex: none; }
+
+  .pill { flex: none; background: transparent; border: 1px solid var(--border); padding: 7px 12px; min-height: 38px; font-size: .88rem; cursor: pointer; white-space: nowrap; }
+  .pill:hover { border-color: var(--ink); }
+  .pill[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
+
+  /* ---------- Layout ---------- */
+  main { max-width: 1400px; margin: 0 auto; padding: 16px 32px 40px; display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 20px; align-items: start; }
+  .card { background: var(--surface); border: 1px solid var(--border); padding: 18px 20px; margin-bottom: 16px; }
+  h2 { font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-2); margin: 0 0 10px; font-weight: 500; }
+  .subtitle { font-size: .86rem; color: var(--ink-2); margin: -2px 0 12px; line-height: 1.5; max-width: 75ch; }
+
+  /* ---------- Inputs ---------- */
+  #inputs { padding: 0; position: sticky; top: 14px; max-height: calc(100vh - 28px); overflow-y: auto; scrollbar-width: thin; }
+  .group { border-bottom: 1px solid var(--border); }
+  .group:last-child { border-bottom: 0; }
+  .group > summary { list-style: none; display: flex; align-items: center; gap: 10px; padding: 14px 18px; cursor: pointer; font-weight: 500; font-size: .95rem; user-select: none; }
+  .group > summary::-webkit-details-marker { display: none; }
+  .group > summary small { color: var(--ink-2); font-weight: 400; margin-left: auto; font-size: .8rem; }
+  .group > summary::after { content: "+"; font-family: var(--mono); color: var(--ink-2); }
+  .group[open] > summary::after { content: "−"; }
+  .group-body { padding: 0 18px 16px; }
+  .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: 1px solid var(--ink); margin-bottom: 14px; }
+  .seg button { border: 0; background: transparent; padding: 9px 6px; min-height: 42px; font-weight: 500; font-size: .88rem; cursor: pointer; }
+  .seg button + button { border-left: 1px solid var(--ink); }
+  .seg button:hover { color: var(--accent); }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
+  .field-name { font-size: .85rem; color: var(--ink-2); margin: 0 0 6px; }
+  #sketch { width: 100%; height: 92px; display: block; margin: 0 0 10px; }
+  label.num { display: grid; grid-template-columns: 1fr 92px 34px; align-items: center; gap: 8px; font-size: .9rem; margin-bottom: 8px; }
+  label.num span { color: var(--ink-2); font-size: .82rem; }
+  input[type="number"], input[type="search"], select { width: 100%; padding: 7px 8px; min-height: 38px; border: 1px solid var(--border); border-radius: 0; background: var(--surface-2); color: var(--ink); font: inherit; font-variant-numeric: tabular-nums; }
+  input[type="number"]:focus, input[type="search"]:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  input.bad { border-color: var(--critical); }
+  .hint { font-size: .78rem; color: var(--ink-2); margin: 2px 0 0; line-height: 1.45; }
+  .err { font-size: .85rem; border: 1px solid var(--critical); padding: 9px 12px; margin: 10px 0 0; line-height: 1.45; }
+
+  .limit { margin-bottom: 14px; }
+  .limit-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: .88rem; }
+  .limit-top { align-items: center; }
+  .typed { display: inline-flex; align-items: center; gap: 5px; color: var(--ink-2); white-space: nowrap; }
+  .typed input[type="number"] { width: 72px; min-height: 32px; padding: 4px 6px; text-align: right; appearance: textfield; -moz-appearance: textfield; }
+  .typed input::-webkit-inner-spin-button { display: none; }
+  .typed small { width: 74px; font-size: .78rem; }
+  .limit.on .typed input { color: var(--ink); font-weight: 500; border-color: var(--ink-2); }
+  .limit-err { color: var(--critical); }
+  .limit svg { display: block; width: calc(100% - 18px); height: 11px; margin: 7px 9px 0; overflow: visible; }
+  input[type="range"] { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 30px; margin: -5px 0 0; background: transparent; cursor: pointer; touch-action: pan-y; }
+  input[type="range"]::-webkit-slider-runnable-track { height: 2px; background: var(--border); }
+  input[type="range"]::-moz-range-track { height: 2px; background: var(--border); }
+  input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -8px; border-radius: 50%; background: var(--surface); border: 2px solid var(--ink-2); }
+  input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--surface); border: 2px solid var(--ink-2); }
+  .limit.on input::-webkit-slider-thumb { background: var(--accent); border-color: var(--accent); }
+  .limit.on input::-moz-range-thumb { background: var(--accent); border-color: var(--accent); }
+  .check { display: flex; gap: 10px; align-items: center; font-size: .9rem; padding: 6px 0; cursor: pointer; min-height: 38px; }
+  .check input { width: 18px; height: 18px; accent-color: var(--accent); flex: none; margin: 0; }
+  .text-btn { background: none; border: 0; border-bottom: 1px solid currentColor; padding: 4px 0; font-size: .86rem; color: var(--accent); cursor: pointer; }
+
+  /* ---------- Answer ---------- */
+  .answer-kicker { font-size: .92rem; color: var(--ink-2); margin: 0 0 2px; }
+  .answer-name { font-family: var(--serif); font-size: 2rem; line-height: 1.15; letter-spacing: -.02em; margin: 0 0 4px; font-weight: 400; }
+  .answer-why { margin: 0; color: var(--ink-2); line-height: 1.5; font-size: .95rem; max-width: 72ch; }
+  .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--border); margin: 16px -20px 0; }
+  .tile { padding: 12px 20px 2px; }
+  .tile + .tile { border-left: 1px solid var(--border); }
+  .tile .label { font-size: .8rem; color: var(--ink-2); }
+  .tile .value { font-size: 1.45rem; font-weight: 500; margin: 2px 0; }
+  .tile .value small { font-size: .85rem; font-weight: 400; color: var(--ink-2); }
+  .tile .sub { font-size: .78rem; color: var(--ink-2); line-height: 1.35; }
+  .cost-line { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--grid); font-size: .88rem; line-height: 1.5; color: var(--ink-2); }
+  .cost-line + .cost-line { padding-top: 0; border-top: 0; margin-top: 6px; }
+  .tally { display: flex; gap: 6px 20px; flex-wrap: wrap; margin-top: 14px; font-size: .88rem; }
+  .tally b { font-weight: 500; }
+  .glyph { display: inline-block; width: 1.1em; font-family: var(--mono); color: var(--ink-2); }
+
+  /* ---------- Chart ---------- */
+  .views { position: relative; display: flex; gap: 6px; overflow-x: auto; margin: 0 -20px 12px; padding: 0 20px 2px; scrollbar-width: none; }
+  .views::-webkit-scrollbar { display: none; }
+  .axes { display: flex; gap: 8px 12px; flex-wrap: wrap; align-items: end; margin-bottom: 10px; }
+  .axes label { font-size: .8rem; color: var(--ink-2); display: grid; gap: 3px; flex: 1 1 130px; min-width: 0; max-width: 280px; }
+  .axes .pill { min-height: 38px; }
+  /* Colour stands for one of three groups, the marker for the family. On phones only the colours stay in view */
+  .legend-box > summary { display: none; }
+  .group-key { display: inline-flex; flex-wrap: wrap; gap: 2px 12px; }
+  .group-key span { display: inline-flex; align-items: center; gap: 5px; }
+  .group-key svg { width: 11px; height: 11px; flex: none; }
+  .legend { display: flex; flex-wrap: wrap; gap: 2px 4px; margin: 0 0 6px -7px; }
+  .legend button { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; padding: 5px 7px; min-height: 32px; font-size: .82rem; cursor: pointer; }
+  .legend button:hover { color: var(--accent); }
+  .legend button svg { width: 12px; height: 12px; flex: none; }
+  .legend button[aria-pressed="false"] { color: var(--ink-2); text-decoration: line-through; }
+  .legend button[aria-pressed="false"] svg { opacity: .3; }
+  .chart-wrap { position: relative; margin: 0 -8px; }
+  #chart { display: block; width: 100%; touch-action: pan-y; cursor: crosshair; }
+  #chart text { font-family: var(--sans); fill: var(--ink-2); font-size: 11.5px; }
+  #chart .fam-label { font-size: 11.5px; fill: var(--ink-2); font-style: normal; }
+  #chart .mat-label { font-size: 12.5px; fill: var(--ink); font-weight: 500; }
+  #chart .halo { paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+  .state-key { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .8rem; color: var(--ink-2); margin: 6px 0 0; }
+  .state-key span { display: inline-flex; align-items: center; gap: 6px; }
+  .state-key svg { width: 20px; height: 12px; }
+  .tooltip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--ink); padding: 8px 11px; font-size: .82rem; line-height: 1.45; z-index: 5; max-width: 250px; }
+  .tooltip b { font-weight: 500; display: block; }
+  .tooltip span { color: var(--ink-2); }
+
+  /* ---------- Details ---------- */
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .two .card { margin-bottom: 16px; }
+  .mat-name { font-family: var(--serif); font-weight: 400; font-size: 1.45rem; line-height: 1.2; letter-spacing: -.01em; margin: 0 0 2px; }
+  .state { font-size: .9rem; margin: 0 0 12px; line-height: 1.45; color: var(--ink-2); }
+  .state b { color: var(--ink); font-weight: 500; }
+  .prop { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 10px; padding: 7px 0; border-top: 1px solid var(--grid); font-size: .86rem; }
+  .prop > span:nth-child(2) { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+  .prop > span:nth-child(2) small { color: var(--ink-2); }
+  .rng { grid-column: 1 / -1; height: 4px; background: var(--grid); position: relative; }
+  .rng i { position: absolute; top: 0; bottom: 0; min-width: 4px; background: var(--c, var(--accent)); }
+  .as-part { font-size: .92rem; margin: 0 0 12px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+  .as-part span { font-size: .8rem; color: var(--ink-2); }
+  .mat-note { font-size: .86rem; line-height: 1.5; color: var(--ink-2); margin: 12px 0; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+  /* ---------- Ranking ---------- */
+  .rank { list-style: none; margin: 0; padding: 0; }
+  .rank button { width: 100%; display: grid; grid-template-columns: 1.8em minmax(0, 1fr) auto; gap: 2px 8px; align-items: baseline; text-align: left; background: none; border: 0; border-top: 1px solid var(--grid); padding: 9px 0; cursor: pointer; }
+  .rank button:hover .r-name, .rank [aria-current="true"] .r-name { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+  .r-no { color: var(--ink-2); font-variant-numeric: tabular-nums; font-size: .85rem; }
+  .r-name { font-size: .92rem; }
+  .r-val { font-variant-numeric: tabular-nums; font-size: .92rem; font-weight: 500; white-space: nowrap; }
+  .r-bar { grid-column: 2 / -1; position: relative; height: 10px; }
+  .r-bar i { position: absolute; left: 0; top: 1px; height: 8px; border-radius: 0 4px 4px 0; background: var(--c); }
+  .r-bar.part i { background: transparent; border: 1.5px solid var(--c); border-left-width: 1px; }
+  .r-bar u { position: absolute; top: 4.5px; height: 1.5px; background: var(--ink-2); }
+  .r-sub { grid-column: 2 / -1; font-size: .78rem; color: var(--ink-2); line-height: 1.4; }
+
+  .why { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; font-size: .88rem; }
+  .why > div { display: contents; }
+  .why .bar { grid-column: 1 / -1; height: 8px; margin-bottom: 8px; display: flex; gap: 2px; }
+  .why .bar i { background: var(--out); height: 8px; }
+  .why .bar i.solo { background: var(--accent); border-radius: 0 4px 4px 0; }
+  .why .num { font-variant-numeric: tabular-nums; color: var(--ink-2); }
+
+  /* ---------- Tables ---------- */
+  .table-scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: .85rem; font-variant-numeric: tabular-nums; }
+  th, td { text-align: right; padding: 8px 10px; border-bottom: 1px solid var(--grid); white-space: nowrap; vertical-align: top; }
+  th:first-child, td:first-child { text-align: left; padding-left: 0; }
+  thead th { color: var(--ink); font-weight: 500; white-space: normal; vertical-align: bottom; min-width: 110px; }
+  tbody th { color: var(--ink-2); font-weight: 400; white-space: normal; }
+  td.better { font-weight: 600; }
+  td.better::before { content: "▸ "; color: var(--accent); }
+  #dataTable thead th { min-width: 84px; }
+  #dataTable td:first-child, #dataTable th:first-child { position: sticky; left: 0; background: var(--surface); min-width: 130px; white-space: normal; z-index: 1; }
+  .x { background: none; border: 0; padding: 6px; color: var(--ink-2); cursor: pointer; font-size: .8rem; text-decoration: underline; text-underline-offset: 2px; }
+  details.more > summary { cursor: pointer; color: var(--accent); font-size: .92rem; padding: 8px 0; }
+  details.more > summary h2 { display: inline; margin: 0; }
+  #methodBox > summary { padding: 0 0 10px; color: var(--ink-2); }
+  tr.part-of th { padding-left: 14px; }
+  .notes { font-size: .92rem; color: var(--ink-2); line-height: 1.6; }
+  .notes h3 { color: var(--ink); font-weight: 500; font-size: .98rem; margin: 18px 0 4px; }
+  .notes h3:first-of-type { margin-top: 0; }
+  .notes p { margin: 0 0 8px; max-width: 78ch; }
+  .notes ul { margin: 0 0 8px; padding-left: 18px; max-width: 78ch; }
+  .notes li { margin-bottom: 3px; }
+  .eq { font-family: var(--serif); color: var(--ink); font-size: 1.05rem; }
+  .legal { max-width: 1400px; margin: 0 auto; padding: 0 32px 28px; font-size: .85rem; color: var(--ink-2); }
+  .legal a { color: inherit; }
+  .toast { position: fixed; left: 50%; bottom: 76px; transform: translateX(-50%); background: var(--ink); color: var(--on-ink); padding: 10px 18px; font-size: .9rem; z-index: 50; max-width: 90vw; width: max-content; }
+  .toast:empty { display: none; }
+  body.invalid .results > * { opacity: .3; pointer-events: none; }
+
+  /* Phones: the answer stays in view while the inputs are being changed */
+  .peek { display: none; }
+  @media (max-width: 960px) {
+    main { grid-template-columns: minmax(0, 1fr); padding: 14px 14px 84px; gap: 14px; }
+    .hero { padding: 18px 16px; } h1 { font-size: 1.9rem; }
+    .examples { padding: 12px 16px 0; }
+    .menu-panel { right: auto; left: 0; }
+    #inputs { position: static; max-height: none; margin-bottom: 0; }
+    .card { padding: 16px; }
+    #inputs.card { padding: 0; }
+    .tiles { margin: 14px -16px 0; grid-template-columns: 1fr 1fr; }
+    .tile { padding: 10px 16px 8px; }
+    .tile:nth-child(3) { border-left: 0; }
+    .tile:nth-child(n+3) { border-top: 1px solid var(--border); padding-bottom: 0; }
+    .views { margin: 0 -16px 12px; padding: 0 16px 2px; }
+    .chart-wrap { margin: 0 -10px; }
+    .legal { padding: 0 16px 90px; }
+    input[type="number"], input[type="search"], select { font-size: 16px; }
+    .peek { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; align-items: center; text-align: left;
+      background: var(--ink); color: var(--on-ink); border: 0; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); cursor: pointer; }
+    .peek b { font-weight: 500; font-size: .95rem; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .peek span { font-size: .82rem; opacity: .8; }
+    .peek i { font-style: normal; font-size: 1.1rem; }
+    .peek.away { display: none; }
+  }
+  @media (max-width: 760px) {
+    .two { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .legend-box { margin-bottom: 8px; }
+    .legend-box > summary { list-style: none; display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: .82rem; cursor: pointer; border-top: 1px solid var(--grid); border-bottom: 1px solid var(--grid); }
+    .legend-box > summary::-webkit-details-marker { display: none; }
+    .legend-box > summary small { margin-left: auto; color: var(--ink-2); font-size: .78rem; white-space: nowrap; }
+    .legend-box > summary::after { content: "+"; font-family: var(--mono); color: var(--ink-2); }
+    .legend-box[open] > summary::after { content: "−"; }
+    .legend-box[open] .legend { margin-top: 6px; }
+    #methodBox:not([open]) > summary { padding-bottom: 0; }
+    .typed small { width: 66px; }
+  }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } .r-bar i { transition: width .3s; } }
+
+  @media print {
+    :root, :root[data-theme="dark"], :root:not([data-theme="light"]) {
+      color-scheme: light; --page: #fff; --surface: #fff; --surface-2: #fff; --ink: #17181c; --ink-2: #555; --on-ink: #fff; --grid: #e6e6e6; --border: #ccc; --out: #bbb;
+      --accent: #2a3f9e; --metal: #3f5bd0; --poly: #a5294f; --nat: #3a8f6a;
+    }
+    @page { margin: 12mm; }
+    * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    .toolbar, .examples, .views, .axes, .peek, .toast, .btn-row, .legal, .x, .text-btn, #search, #limitReset { display: none !important; }
+    /* Only the limits that are set, and the data table only when it is open */
+    .limit:not(.on), .check:not(:has(:checked)), .group > summary::after, #dataCard:not(:has([open])), details.more > summary { display: none; }
+    #dataTable .text-btn { display: inline !important; color: inherit; }
+    .hero { padding: 0 0 12px; }
+    h1 { margin: 2px 0 4px; }
+    main { display: block; padding: 12px 0 0; }
+    #inputs { position: static; max-height: none; overflow: visible; display: grid; grid-template-columns: 1fr 1fr; }
+    .group { border-bottom: 0; }
+    .card { break-inside: avoid; padding: 14px 16px; margin-bottom: 12px; }
+    #dataCard { break-inside: auto; }
+    #dataTable { font-size: .62rem; }
+    #dataTable th, #dataTable td { padding: 3px 4px; min-width: 0 !important; white-space: normal; }
+  }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="eyebrow"><span data-t="by"></span> <a id="home" href="../">Umar Malik</a></div>
+      <h1 data-t="title"></h1>
+      <p data-t="intro"></p>
+    </div>
+    <div class="toolbar">
+      <button class="btn-ghost" id="lang" type="button"></button>
+      <button class="btn-ghost" id="theme" type="button"></button>
+      <details class="menu" id="menu">
+        <summary class="btn-ghost" data-t="export"></summary>
+        <div class="menu-panel">
+          <button type="button" id="btnLink" data-t="copyLink"></button>
+          <button type="button" id="btnCsv" data-t="csv"></button>
+          <button type="button" id="btnPrint" data-t="print"></button>
+        </div>
+      </details>
+    </div>
+  </div>
+</header>
+<div class="examples" id="examples" role="group"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<main>
+  <!-- ======================= INPUTS ======================= -->
+  <aside class="card" id="inputs">
+    <details class="group" open>
+      <summary><span data-t="part"></span></summary>
+      <div class="group-body">
+        <div class="seg" id="shape" role="group"></div>
+        <p class="field-name" id="sectionName" data-t="sectionLabel"></p>
+        <div class="seg" id="section" role="group" style="margin-bottom:6px"></div>
+        <p class="hint" id="sectionHint" style="margin-bottom:12px"></p>
+        <svg id="sketch" viewBox="0 0 300 92" aria-hidden="true"></svg>
+        <div id="numbers"></div>
+        <p class="field-name" data-t="goal" style="margin-top:14px"></p>
+        <div class="seg" id="goal" role="group" style="margin-bottom:0"></div>
+        <p class="err" id="error" role="alert" hidden></p>
+      </div>
+    </details>
+    <details class="group" id="limitGroup" open>
+      <summary><span data-t="limits"></span><small id="limitCount"></small></summary>
+      <div class="group-body">
+        <div id="limitList"></div>
+        <div id="flagList"></div>
+        <button class="text-btn" type="button" id="limitReset" data-t="clearLimits"></button>
+      </div>
+    </details>
+  </aside>
+
+  <!-- ======================= RESULTS ======================= -->
+  <section class="results">
+    <div class="card" id="answer" aria-live="polite"></div>
+
+    <div class="card">
+      <h2 data-t="chart"></h2>
+      <div class="views" id="views" role="group"></div>
+      <div class="axes">
+        <label><span data-t="axisY"></span><select id="ySel"></select></label>
+        <label><span data-t="axisX"></span><select id="xSel"></select></label>
+        <button class="pill" type="button" id="zoom" data-t="zoom"></button>
+      </div>
+      <details class="legend-box" id="legendBox">
+        <summary><span class="group-key" id="groupKey"></span><small id="legendCount"></small></summary>
+        <div class="legend" id="legend" role="group"></div>
+      </details>
+      <div class="chart-wrap" id="chartWrap">
+        <svg id="chart" role="img"></svg>
+        <div class="tooltip" id="tip" hidden></div>
+      </div>
+      <div class="state-key" id="stateKey"></div>
+      <p class="subtitle" id="chartHint" style="margin:10px 0 0"></p>
+    </div>
+
+    <div class="two">
+      <div class="card">
+        <h2 id="rankTitle"></h2>
+        <p class="subtitle" id="rankHint"></p>
+        <ol class="rank" id="rank"></ol>
+        <button class="text-btn" type="button" id="rankMore" style="margin-top:10px"></button>
+      </div>
+      <div>
+        <div class="card" id="detail"></div>
+        <div class="card">
+          <h2 data-t="whyTitle"></h2>
+          <div id="why"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 data-t="compare"></h2>
+      <p class="subtitle" id="compareHint"></p>
+      <div class="table-scroll"><table id="compareTable"></table></div>
+    </div>
+
+    <div class="card" id="dataCard">
+      <h2 data-t="dataTitle"></h2>
+      <p class="subtitle" data-t="dataHint"></p>
+      <input type="search" id="search" autocomplete="off">
+      <details class="more" id="dataMore">
+        <summary data-t="dataShow"></summary>
+        <div class="table-scroll"><table id="dataTable"></table></div>
+      </details>
+    </div>
+
+    <div class="card notes">
+      <details class="more" id="methodBox">
+        <summary><h2 data-t="methodTitle"></h2></summary>
+        <div id="method"></div>
+      </details>
+    </div>
+  </section>
+</main>
+<button class="peek" id="peek" type="button"><span style="opacity:1;min-width:0"><b id="peekName"></b><span id="peekSub"></span></span><i aria-hidden="true">↓</i></button>
+<footer class="legal"><a id="legalLink" href="../impressum.html" data-t="legal"></a> · <a id="privacyLink" href="../datenschutz.html" data-t="privacy"></a></footer>
+
+<script>
+// ===================================================================
+//  Materials
+// ===================================================================
+// Three groups carry the colour, the marker shape tells the families in a group apart
+const FAMILIES = {
+  steel:   { group: "metal", mark: "circle",   en: "Steel & cast iron",         de: "Stahl & Gusseisen" },
+  light:   { group: "metal", mark: "diamond",  en: "Light alloys",              de: "Leichtmetalle" },
+  heavy:   { group: "metal", mark: "square",   en: "Copper, nickel & zinc",     de: "Kupfer, Nickel & Zink" },
+  plastic: { group: "poly",  mark: "circle",   en: "Plastics",                  de: "Kunststoffe" },
+  fibre:   { group: "poly",  mark: "diamond",  en: "Fibre composites",          de: "Faserverbunde" },
+  rubber:  { group: "poly",  mark: "triangle", en: "Elastomers",                de: "Elastomere" },
+  foam:    { group: "poly",  mark: "square",   en: "Foams",                     de: "Schaumstoffe" },
+  ceramic: { group: "nat",   mark: "circle",   en: "Ceramics & glass",          de: "Keramik & Glas" },
+  stone:   { group: "nat",   mark: "square",   en: "Concrete, brick & stone",   de: "Beton, Ziegel & Stein" },
+  wood:    { group: "nat",   mark: "triangle", en: "Wood & bamboo",             de: "Holz & Bambus" },
+};
+
+// One row per material:
+//   id, family, short name, full name ("English|German" where they differ),
+//   density kg/m³, Young's modulus GPa, strength MPa, fracture toughness MPa√m, max. service temperature °C,
+//   thermal conductivity W/mK, thermal expansion 10⁻⁶/K, price €/kg, CO₂ footprint kg CO₂e/kg,
+//   salt water (0 no, 1 with limits, 2 yes), flags, rough
+// Every property is a typical range [low, high]. Flags: i = electrical insulator, c = clear.
+// rough lists the properties that are an estimate with no published figure behind the range.
+// All values hold at room temperature; CURVES below says what is left of strength and stiffness when it is hot.
+// Strength: 0.2% proof stress for metals, yield or tensile strength for plastics, tensile strength for elastomers and
+// composites, bending strength for ceramics, glass, stone, concrete and wood (along the grain).
+const ROWS = [
+  ["s235","steel","S235","Structural steel S235|Baustahl S235",[7800,7870],[205,215],[235,300],[50,100],[350,400],[45,55],[11.5,12.5],[0.8,1.2],[1.9,2.7],0,"",""],
+  ["s355","steel","S355","Structural steel S355|Baustahl S355",[7800,7870],[205,215],[355,450],[60,120],[350,400],[40,50],[11.5,12.5],[0.85,1.3],[1.9,2.7],0,"",""],
+  ["s690","steel","S690QL","High-strength steel S690QL|Hochfester Feinkornbaustahl S690QL",[7800,7870],[205,215],[690,850],[80,150],[300,400],[38,45],[11.5,12.5],[1.3,2],[2,3],0,"","eur co2"],
+  ["42crmo4","steel","42CrMo4","Quenched and tempered steel 42CrMo4|Vergütungsstahl 42CrMo4",[7800,7870],[205,215],[650,900],[60,120],[400,500],[40,45],[11,12.5],[1.3,2.2],[2,3],0,"","eur co2"],
+  ["100cr6","steel","100Cr6","Bearing steel 100Cr6, hardened|Wälzlagerstahl 100Cr6, gehärtet",[7800,7850],[205,212],[1700,2100],[15,22],[120,150],[40,46],[11,12.5],[1.5,2.5],[2,3],0,"","eur co2"],
+  ["304","steel","1.4301","Stainless steel 1.4301 (304)|Edelstahl 1.4301 (V2A)",[7900,8000],[190,200],[190,310],[100,250],[700,850],[14,16],[16,17.5],[2.8,4.5],[2,4],0,"",""],
+  ["316l","steel","1.4404","Stainless steel 1.4404 (316L)|Edelstahl 1.4404 (V4A)",[7950,8000],[190,200],[200,300],[100,250],[600,800],[14,16],[16,17.5],[3.8,5.5],[2.2,4.5],1,"","co2"],
+  ["2205","steel","Duplex 1.4462","Duplex stainless steel 1.4462 (2205)|Duplexstahl 1.4462",[7780,7850],[190,205],[450,600],[90,200],[250,300],[14,17],[12.5,13.5],[4,6.5],[2.2,4.5],1,"","co2"],
+  ["gjl250","steel","GJL-250","Grey cast iron GJL-250|Gusseisen mit Lamellengrafit GJL-250",[7100,7300],[103,118],[165,250],[15,25],[350,450],[45,52],[10,12],[1.2,2],[1.5,2.7],0,"","eur co2"],
+  ["gjs400","steel","GJS-400","Ductile cast iron GJS-400-15|Gusseisen mit Kugelgrafit GJS-400-15",[7050,7200],[160,172],[250,310],[30,60],[350,450],[32,38],[11,13],[1.4,2.3],[1.6,3],0,"","eur"],
+
+  ["6082","light","Al 6082","Aluminium 6082-T6",[2690,2710],[69,71],[250,310],[28,35],[130,170],[160,185],[23,24],[3.5,5.5],[6.6,15],1,"",""],
+  ["5083","light","Al 5083","Aluminium 5083-H116",[2650,2670],[70,72],[215,240],[35,45],[65,100],[115,125],[23.5,24.5],[3.8,6],[6.6,15],2,"","eur"],
+  ["7075","light","Al 7075","Aluminium 7075-T6",[2800,2820],[71,72],[460,530],[24,30],[100,120],[125,135],[23,24],[5.5,9],[7,16],0,"","eur"],
+  ["alsi10mg","light","AlSi10Mg","Cast aluminium AlSi10Mg-T6|Aluminiumguss AlSi10Mg-T6",[2650,2680],[70,75],[180,260],[18,25],[150,170],[130,170],[20.5,21.5],[3,4.5],[2,15],1,"","co2"],
+  ["az31","light","Mg AZ31","Magnesium AZ31",[1770,1780],[44,45],[150,220],[15,25],[100,150],[76,96],[25,27],[4,8],[18,28],0,"","eur"],
+  ["ti2","light","Ti Grade 2","Titanium Grade 2|Titan Grade 2",[4500,4520],[102,106],[275,400],[60,100],[300,425],[16.5,22],[8.5,9.2],[25,42],[16,45],2,"",""],
+  ["ti64","light","Ti-6Al-4V","Titanium Ti-6Al-4V (Grade 5)|Titan Ti-6Al-4V (Grade 5)",[4420,4440],[110,117],[830,920],[55,100],[350,420],[6.6,7.3],[8.6,9.4],[33,60],[16,45],2,"",""],
+
+  ["cu","heavy","Copper|Kupfer","Copper Cu-ETP|Kupfer Cu-ETP",[8920,8960],[115,130],[40,200],[40,100],[150,200],[380,400],[16.5,17.5],[10,13],[3.5,4.6],1,"",""],
+  ["cuzn37","heavy","Brass|Messing","Brass CuZn37|Messing CuZn37",[8430,8450],[103,112],[100,350],[35,70],[150,200],[115,125],[19.5,20.5],[7,10],[2.5,4.5],0,"","co2"],
+  ["cusn8","heavy","Bronze","Tin bronze CuSn8|Zinnbronze CuSn8",[8780,8820],[110,115],[150,500],[35,80],[170,250],[60,67],[17,18.5],[11,16],[3.5,6],2,"","eur co2"],
+  ["cuni10","heavy","CuNi10Fe","Copper-nickel CuNi10Fe1Mn|Kupfer-Nickel CuNi10Fe1Mn",[8900,8940],[130,140],[100,200],[60,150],[250,300],[45,50],[16,17.5],[12,18],[4,8],2,"","eur co2"],
+  ["625","heavy","Alloy 625","Nickel alloy 625|Nickellegierung 625",[8430,8450],[200,210],[415,520],[100,150],[800,980],[9.5,10.5],[12.5,13.5],[30,60],[8,25],2,"","eur"],
+  ["zamak5","heavy","Zamak 5","Die-cast zinc Zamak 5|Zinkdruckguss Zamak 5",[6650,6750],[85,96],[220,300],[10,25],[80,100],[108,113],[27,28],[3,4.5],[3,5],0,"","K eur co2"],
+
+  ["pehd","plastic","PE-HD","Polyethylene PE-HD|Polyethylen PE-HD",[945,965],[0.8,1.2],[22,30],[1.4,2.2],[80,100],[0.4,0.5],[120,180],[1.5,2],[1.4,2.5],2,"i",""],
+  ["pp","plastic","PP","Polypropylene PP|Polypropylen PP",[900,910],[1.1,1.6],[28,37],[3,4.5],[90,110],[0.17,0.22],[110,170],[1.5,2.1],[1.3,2.5],2,"i",""],
+  ["pvc","plastic","PVC-U","Rigid PVC|Hart-PVC (PVC-U)",[1380,1450],[2.5,3.3],[45,60],[2,4],[55,65],[0.15,0.19],[60,80],[0.95,1.6],[2,3],2,"i",""],
+  ["pet","plastic","PET","Polyester PET|Polyester PET",[1330,1390],[2.5,3.2],[50,75],[3.5,5.5],[60,100],[0.15,0.29],[60,80],[1.3,2.2],[1.9,3],2,"ic",""],
+  ["abs","plastic","ABS","ABS",[1040,1070],[2,2.6],[38,50],[2,4],[70,85],[0.17,0.2],[80,100],[2.2,3.2],[3.2,4.5],2,"i",""],
+  ["pmma","plastic","PMMA","Acrylic glass PMMA|Acrylglas PMMA",[1180,1190],[2.7,3.3],[50,75],[0.8,1.5],[70,85],[0.18,0.2],[65,80],[2.5,4],[3.8,6],2,"ic","eur co2"],
+  ["pc","plastic","PC","Polycarbonate PC|Polycarbonat PC",[1190,1210],[2.2,2.4],[55,70],[2.2,4.5],[110,125],[0.19,0.21],[65,70],[3.2,4.1],[3.9,7],2,"ic",""],
+  ["pa6","plastic","PA6","Polyamide PA6|Polyamid PA6",[1130,1150],[1,3],[45,80],[2.5,5],[80,100],[0.23,0.28],[70,100],[2.4,3.1],[6.5,9.5],1,"i",""],
+  ["pa66gf30","plastic","PA66-GF30","Polyamide PA66, 30% glass fibre|Polyamid PA66-GF30",[1360,1380],[6.5,11],[120,195],[6,10],[110,130],[0.28,0.35],[20,50],[3,4.5],[5.5,9],1,"i","eur co2"],
+  ["pom","plastic","POM","Acetal POM|Polyacetal POM",[1410,1430],[2.6,3.1],[58,72],[2.5,4.2],[90,100],[0.28,0.31],[100,120],[2.3,3.2],[3,4.5],2,"i","co2"],
+  ["ptfe","plastic","PTFE","PTFE",[2150,2200],[0.4,0.7],[10,20],[1.3,1.8],[250,260],[0.24,0.26],[120,160],[9,16],[8,13],2,"i","S eur co2"],
+  ["peek","plastic","PEEK","PEEK",[1300,1320],[3.5,4],[90,100],[2.7,4.3],[240,250],[0.25,0.29],[45,55],[60,110],[20,35],2,"i","co2"],
+  ["pla","plastic","PLA","Polylactide PLA|Polylactid PLA",[1240,1260],[3,3.8],[50,65],[1.5,3],[45,55],[0.13,0.16],[65,85],[2,3.5],[1.3,3.5],1,"i","K eur"],
+  ["ep","plastic","Epoxy|Epoxid","Epoxy resin, unfilled|Epoxidharz, ungefüllt",[1150,1250],[2.7,3.5],[55,85],[0.5,1],[90,150],[0.18,0.22],[55,75],[4,7],[5,8],2,"i","eur co2"],
+
+  ["cfkud","fibre","CFRP UD|CFK UD","Carbon fibre/epoxy, all fibres lengthwise|CFK (Kohlenstofffaser/Epoxid), unidirektional",[1550,1600],[120,150],[1500,2200],[25,50],[100,150],[4,7],null,[30,75],[12,31],2,"","K"],
+  ["cfkqi","fibre","CFRP laminate|CFK-Laminat","Carbon fibre/epoxy laminate, quasi-isotropic|CFK-Laminat, quasi-isotrop",[1500,1600],[45,70],[450,750],[25,40],[100,150],[1.5,5],[1.5,4],[30,75],[12,31],2,"","K"],
+  ["gfk","fibre","GFRP laminate|GFK-Laminat","Glass fibre/epoxy laminate|GFK-Laminat (Glasfaser/Epoxid)",[1800,1950],[16,28],[250,450],[15,40],[100,140],[0.3,0.5],[10,18],[4,9],[2.5,4.5],2,"i","eur"],
+
+  ["nr","rubber","NR","Natural rubber NR|Naturkautschuk NR",[920,950],[0.0015,0.0035],[18,28],[0.12,0.25],[70,80],[0.13,0.16],[180,220],[2,3.5],[2,3.5],2,"i","eur co2"],
+  ["epdm","rubber","EPDM","EPDM rubber|EPDM-Kautschuk",[1050,1250],[0.003,0.01],[7,21],[0.1,0.3],[120,140],[0.2,0.3],[150,200],[2.5,4.5],[3,4.5],2,"i","K eur co2"],
+  ["nbr","rubber","NBR","Nitrile rubber NBR|Nitrilkautschuk NBR",[1150,1300],[0.003,0.01],[7,24],[0.1,0.3],[90,110],[0.2,0.28],[150,200],[2.5,4.5],[3.5,5],2,"i","K eur co2"],
+  ["tpu","rubber","PUR","Polyurethane elastomer|Polyurethan-Elastomer",[1150,1250],[0.01,0.1],[30,50],[0.2,0.5],[80,90],[0.19,0.25],[130,180],[4,6.5],[4.5,6],1,"i","K eur co2"],
+  ["vmq","rubber","Silicone|Silikon","Silicone rubber VMQ|Silikonkautschuk VMQ",[1100,1250],[0.001,0.008],[5,12],[0.05,0.5],[200,230],[0.2,0.3],[200,300],[5,9],[5,8],2,"i","K eur co2"],
+
+  ["eps","foam","EPS","Expanded polystyrene EPS|Expandiertes Polystyrol EPS",[18,25],[0.005,0.01],[0.12,0.25],[0.003,0.02],[75,85],[0.033,0.038],[55,75],[2,3.5],[2.3,3.4],2,"i","K eur"],
+  ["purfoam","foam","PU foam|PU-Schaum","Rigid polyurethane foam|Polyurethan-Hartschaum",[30,60],[0.005,0.02],[0.2,0.5],[0.01,0.04],[90,110],[0.022,0.03],[50,80],[3.5,6],[3.5,5],2,"i","K eur co2"],
+
+  ["al2o3","ceramic","Alumina|Al₂O₃","Alumina ceramic Al₂O₃, 99%|Aluminiumoxid Al₂O₃, 99 %",[3850,3950],[370,400],[300,450],[3.5,5],[1500,1700],[25,35],[7,8.5],[15,30],[0.8,3.4],2,"i","eur"],
+  ["sic","ceramic","SiC","Silicon carbide, sintered|Siliciumcarbid, gesintert",[3100,3180],[390,430],[350,450],[3,4.5],[1400,1650],[100,150],[4,4.8],[20,50],[3.4,7.4],2,"","eur"],
+  ["si3n4","ceramic","Si₃N₄","Silicon nitride|Siliciumnitrid",[3200,3270],[300,320],[700,950],[5.5,8],[1000,1200],[20,30],[3,3.4],[35,70],[5,15],2,"i","eur co2"],
+  ["zro2","ceramic","ZrO₂","Zirconia, yttria-stabilised|Zirkonoxid, Y-stabilisiert",[6000,6080],[200,210],[900,1200],[6,10],[500,1000],[2,3],[10,11],[25,50],[5,13],2,"i","eur"],
+  ["glass","ceramic","Float glass|Floatglas","Soda-lime float glass|Kalk-Natron-Floatglas",[2480,2520],[68,72],[30,45],[0.6,0.8],[200,300],[0.95,1.05],[8.5,9.5],[0.7,1.5],[0.8,1.4],2,"ic","eur"],
+  ["boro","ceramic","Borosilicate|Borosilikat","Borosilicate glass 3.3|Borosilikatglas 3.3",[2220,2240],[62,64],[25,35],[0.6,0.8],[450,500],[1.1,1.2],[3.2,3.4],[4,8],[1.3,3],2,"ic","eur co2"],
+
+  ["c30","stone","Concrete|Beton","Plain concrete C30/37|Beton C30/37, unbewehrt",[2300,2450],[30,35],[2.9,4.5],[0.4,1],[200,300],[1.6,2.3],[9,12],[0.04,0.08],[0.1,0.16],1,"","eur"],
+  ["brick","stone","Brick|Ziegel","Clay brick|Mauerziegel",[1700,2000],[10,18],[2,6],[0.3,0.6],[800,1000],[0.5,0.9],[5,7],[0.1,0.25],[0.2,0.3],1,"i","S K eur co2"],
+  ["granite","stone","Granite|Granit","Granite|Granit",[2600,2700],[45,65],[10,20],[0.7,1.7],[300,500],[2.5,3.5],[5,9],[0.4,1.5],[0.1,0.7],2,"i","eur co2"],
+
+  ["spruce","wood","Spruce|Fichte","Spruce structural timber C24|Fichte, Bauholz C24",[420,480],[10,12],[24,40],[3.5,5],[80,120],[0.11,0.14],[3,5],[0.7,1.4],[0.2,0.35],1,"i",""],
+  ["glulam","wood","Glulam|BSH","Glued laminated timber GL28|Brettschichtholz GL28",[420,500],[12,13],[28,40],[3.5,5],[80,100],[0.12,0.14],[3,5],[1.3,2.3],[0.28,0.51],1,"i",""],
+  ["oak","wood","Oak|Eiche","Oak, along the grain|Eiche, längs zur Faser",[650,750],[11,14],[30,70],[5,9],[80,120],[0.16,0.2],[4,6],[2,5],[0.3,0.5],1,"i","eur co2"],
+  ["plywood","wood","Birch plywood|Birkensperrholz","Birch plywood|Birkensperrholz",[650,720],[8,11],[40,65],[3,6],[80,100],[0.13,0.17],[5,8],[2,3.5],[0.68,0.85],1,"i","K eur"],
+  ["balsa","wood","Balsa","Balsa, along the grain|Balsa, längs zur Faser",[130,200],[2.5,5],[10,22],[0.5,1],[80,100],[0.045,0.065],[2,6],[7,14],[0.3,0.8],0,"i","eur co2"],
+  ["bamboo","wood","Bamboo|Bambus","Bamboo culm, along the fibres|Bambusrohr, längs zur Faser",[600,800],[15,20],[50,110],[5,7],[80,115],[0.1,0.2],[3,10],[1,2.5],[0.3,1],0,"i","eur co2"],
+];
+
+// ===================================================================
+//  Strength and stiffness at working temperature
+// ===================================================================
+// Share of the room-temperature value that is left: [temperature °C, strength, stiffness], straight lines in between.
+// A curve starts at 20 °C with 1. from: the published source (keys of SOURCES), no source = estimate. to: beyond this temperature the curve is an estimate as well.
+const CURVES = {
+  s235:   { from: "adw1", to: 300, at: [[100, .80, .97], [200, .69, .93], [250, .61, .91], [300, .52, .895], [400, .40, .86]] },
+  s355:   { from: "p355",  at: [[100, .84, .97], [200, .72, .93], [300, .6, .895], [400, .51, .86]] },
+  qt:     { at: [[100, .96, .97], [200, .88, .93], [300, .77, .895], [400, .65, .86], [500, .51, .825]] },
+  bearing:{ at: [[100, .97, .97], [150, .93, .95]] },
+  a304:   { from: "dew", to: 550, at: [[100, .816, .97], [150, .737, .95], [200, .668, .93], [250, .621, .913], [300, .579, .895], [350, .547, .878], [400, .516, .86], [450, .5, .843], [500, .484, .825], [550, .474, .80], [700, .36, .71], [850, .2, .6]] },
+  a316:   { from: "dew", to: 550, at: [[100, .825, .97], [150, .75, .95], [200, .685, .93], [250, .635, .913], [300, .595, .895], [350, .565, .878], [400, .54, .86], [450, .515, .843], [500, .5, .825], [550, .49, .80], [700, .4, .71], [800, .28, .63]] },
+  duplex: { from: "dew", to: 250, at: [[100, .8, .97], [150, .744, .95], [200, .7, .93], [250, .667, .915], [300, .64, .9]] },
+  grey:   { at: [[200, 1, .95], [300, .95, .91], [400, .82, .85], [450, .7, .81]] },
+  ductile:{ at: [[100, .93, .98], [200, .85, .95], [300, .78, .91], [350, .72, .88], [450, .55, .81]] },
+  al6082: { from: "ec9",   at: [[100, .9, .97], [150, .79, .93], [200, .65, .86]] },
+  al5083: { at: [[100, .95, .97]] },
+  al7075: { from: "matweb", at: [[100, .89, .97], [149, .37, .93]] },
+  alcast: { at: [[100, .92, .97], [150, .82, .93], [170, .75, .91]] },
+  mg:     { at: [[100, .78, .92], [150, .6, .87]] },
+  ti2:    { from: "rolled", at: [[100, .74, .95], [200, .56, .89], [300, .36, .83], [400, .26, .77], [450, .22, .74]] },
+  ti64:   { from: "carpenter", at: [[100, .91, .95], [200, .83, .9], [315, .72, .84], [427, .6, .78]] },
+  cu:     { at: [[100, .93, .97], [150, .86, .95], [200, .76, .93]] },
+  brass:  { at: [[100, .96, .96], [150, .9, .94], [200, .8, .91]] },
+  bronze: { at: [[100, .96, .97], [200, .87, .93], [250, .8, .91]] },
+  cuni:   { at: [[100, .93, .98], [200, .87, .95], [300, .82, .92]] },
+  ni625:  { from: "special", to: 650, at: [[200, .87, .95], [400, .76, .89], [650, .63, .81], [800, .5, .74], [980, .2, .62]] },
+  zinc:   { at: [[60, .82, .92], [100, .6, .78]] },
+  pe:     { at: [[50, .65, .5], [80, .35, .22], [100, .22, .13]] },
+  pp:     { at: [[40, .75, .7], [60, .55, .42], [80, .42, .3], [100, .3, .2], [110, .25, .16]] },
+  pvc:    { at: [[40, .75, .9], [60, .5, .7], [65, .42, .55]] },
+  pet:    { at: [[50, .8, .85], [80, .5, .35], [100, .4, .25]] },
+  abs:    { at: [[60, .75, .9], [85, .5, .65]] },
+  pmma:   { at: [[50, .7, .8], [70, .5, .6], [85, .35, .45]] },
+  pc:     { at: [[60, .85, .95], [80, .75, .9], [100, .65, .85], [125, .45, .75]] },
+  pa6:    { at: [[60, .6, .45], [80, .45, .3], [100, .35, .22]] },
+  pagf:   { at: [[60, .7, .65], [80, .6, .55], [100, .5, .48], [130, .42, .42]] },
+  pom:    { at: [[60, .7, .7], [80, .55, .5], [100, .42, .35]] },
+  ptfe:   { at: [[100, .5, .35], [200, .3, .15], [260, .2, .08]] },
+  peek:   { from: "victrex", at: [[125, .515, .9], [175, .115, .15], [250, .08, .08]] },
+  pla:    { at: [[40, .8, .95], [50, .5, .7], [55, .35, .4]] },
+  resin:  { at: [[60, .8, .85], [100, .6, .7], [150, .35, .4]] },
+  cfk:    { at: [[80, .85, .98], [100, .75, .97], [120, .6, .96], [150, .45, .93]] },
+  gfk:    { at: [[60, .85, .95], [100, .7, .9], [140, .5, .8]] },
+  rubber: { at: [[80, .5, .85], [120, .35, .8], [140, .3, .8]] },
+  vmq:    { at: [[100, .7, 1], [200, .5, .95], [230, .4, .9]] },
+  foam:   { at: [[60, .7, .7], [85, .45, .45], [110, .35, .35]] },
+  al2o3:  { at: [[500, .9, .95], [800, .8, .91], [1000, .65, .88], [1500, .3, .75], [1700, .2, .7]] },
+  sic:    { at: [[1000, 1, .97], [1400, .95, .95], [1650, .85, .93]] },
+  si3n4:  { at: [[600, .95, .98], [1000, .8, .96], [1200, .6, .94]] },
+  zro2:   { at: [[300, .7, .93], [500, .55, .88], [1000, .35, .8]] },
+  glass:  { at: [[300, .9, .97], [500, .85, .93]] },
+  concrete:{ at: [[100, 1, .85], [200, .8, .6], [300, .6, .5]] },
+  brick:  { at: [[500, .9, .85], [1000, .6, .5]] },
+  granite:{ at: [[100, 1, .9], [300, .8, .7], [500, .55, .5]] },
+  // Eurocode 5 leaves 25% in compression at 100 °C; bending loses less
+  wood:   { at: [[50, .82, .86], [100, .45, .43], [120, .37, .36]] },
+};
+const CURVE_OF = { s235: "s235", s355: "s355", s690: "qt", "42crmo4": "qt", "100cr6": "bearing", "304": "a304", "316l": "a316", "2205": "duplex", gjl250: "grey", gjs400: "ductile",
+  "6082": "al6082", "5083": "al5083", "7075": "al7075", alsi10mg: "alcast", az31: "mg", ti2: "ti2", ti64: "ti64", cu: "cu", cuzn37: "brass", cusn8: "bronze", cuni10: "cuni", "625": "ni625", zamak5: "zinc",
+  pehd: "pe", pp: "pp", pvc: "pvc", pet: "pet", abs: "abs", pmma: "pmma", pc: "pc", pa6: "pa6", pa66gf30: "pagf", pom: "pom", ptfe: "ptfe", peek: "peek", pla: "pla", ep: "resin", cfkud: "cfk", cfkqi: "cfk", gfk: "gfk",
+  nr: "rubber", epdm: "rubber", nbr: "rubber", tpu: "rubber", vmq: "vmq", eps: "foam", purfoam: "foam", al2o3: "al2o3", sic: "sic", si3n4: "si3n4", zro2: "zro2", glass: "glass", boro: "glass", c30: "concrete", brick: "brick", granite: "granite",
+  spruce: "wood", glulam: "wood", oak: "wood", plywood: "wood", balsa: "wood", bamboo: "wood" };
+// From about this temperature (°C) a lasting load keeps stretching the part. Plastics, rubber, foam and wood do so at any temperature
+const CREEP = { steel: 370, light: 100, heavy: 120, ceramic: 1000, stone: 300, "304": 500, "316l": 500, "2205": 300, "100cr6": 150, "7075": 80, ti2: 200, ti64: 300, "625": 600, zamak5: 20, cuni10: 200, glass: 300, boro: 400 };
+
+// ===================================================================
+//  Sections and manufacturing
+// ===================================================================
+// Forms a beam can be bought or made in: [largest ratio of outer size to wall, thinnest wall mm, price per kg against solid stock]
+const FORMS = {
+  steel: { tube: [35, 1, 1.35], i: [28, 3, 1.1] }, light: { tube: [30, 1, 1.25], i: [25, 1.5, 1.15] }, heavy: { tube: [30, 1, 1.3] },
+  plastic: { tube: [15, 1, 1.2], i: [15, 1.5, 1.2] }, fibre: { tube: [30, 1, 1.2], i: [20, 2, 1.2] }, ceramic: { tube: [10, 2, 1.6] },
+  rubber: {}, foam: {}, stone: {}, wood: {},
+  "100cr6": { tube: [12, 2, 1.5] }, gjl250: { tube: [12, 4, 1], i: [12, 4, 1] }, gjs400: { tube: [12, 4, 1], i: [12, 4, 1] },
+  "5083": { tube: [30, 1.5, 1.4] }, alsi10mg: { tube: [15, 3, 1], i: [15, 3, 1] }, az31: { tube: [25, 1, 1.5] }, ti2: { tube: [30, 1, 2.2] }, ti64: { tube: [30, 1, 2.2] }, zamak5: { tube: [15, 1, 1], i: [15, 1, 1] },
+  pet: {}, ep: {}, ptfe: { tube: [15, 1, 1.2] }, pmma: { tube: [15, 1.5, 1.3] }, glass: {}, boro: { tube: [15, 1.5, 1.5] }, bamboo: { tube: [10, 5, 1] },
+};
+const SECTIONS = ["any", "solid", "tube", "i"];
+// Stiffness divided by shear stiffness: 2.6 for most materials, far more where only the fibres are stiff
+const SHEAR = { cfkud: 28, gfk: 5, wood: 16 };
+
+// Rough cost of making one part. tool: € once, setup: hours once, fix: hours per part, plus surf hours × (litres)^⅔;
+// waste: extra material; thin: only for walls up to 8 mm; litre: € per litre
+const PROCESSES = {
+  cut:    { setup: .5, fix: .07, surf: .12, waste: .1, en: "cut and drilled from stock", de: "aus Halbzeug gesägt und gebohrt" },
+  saw:    { setup: .15, fix: .05, surf: .04, waste: .15, en: "sawn and sanded", de: "gesägt und geschliffen" },
+  mould:  { tool: [5000, 12000], setup: 2, fix: .01, surf: .01, waste: .03, thin: true, en: "injection moulded", de: "spritzgegossen" },
+  die:    { tool: [10000, 20000], setup: 2, fix: .012, surf: .01, waste: .05, thin: true, en: "die cast", de: "druckgegossen" },
+  sand:   { tool: [500, 1000], setup: 1, fix: .1, surf: .12, waste: .1, en: "sand cast and machined", de: "sandgegossen und bearbeitet" },
+  layup:  { tool: [400, 900], setup: 1, fix: .5, surf: 1.5, waste: .2, en: "laid up by hand and cured", de: "von Hand laminiert und ausgehärtet" },
+  sinter: { tool: [800, 1500], setup: 1, fix: .25, surf: .8, waste: .2, en: "sintered and ground", de: "gesintert und geschliffen" },
+  edge:   { setup: .2, fix: .08, surf: .1, waste: .1, en: "cut to size, edges ground", de: "zugeschnitten, Kanten geschliffen" },
+  press:  { tool: [1500, 4000], setup: 1, fix: .04, surf: .05, waste: .08, en: "moulded and cured", de: "geformt und vulkanisiert" },
+  pour:   { tool: [60, 150], setup: .5, fix: .15, surf: .05, waste: .05, en: "poured into a mould", de: "in eine Form gegossen" },
+  print:  { setup: .2, fix: .05, surf: 0, waste: .05, litre: 60, en: "3D printed", de: "3D-gedruckt" },
+};
+const RATE = 70;   // € per hour for worker and machine
+const ROUTES = { steel: ["cut"], light: ["cut"], heavy: ["cut"], plastic: ["cut", "mould"], fibre: ["layup"], rubber: ["press"], foam: ["saw"], ceramic: ["sinter"], stone: ["saw"], wood: ["saw"],
+  gjl250: ["cut", "sand"], gjs400: ["cut", "sand"], alsi10mg: ["sand", "die"], zamak5: ["cut", "die"], ptfe: ["cut"], pla: ["print", "mould"], ep: ["pour"], c30: ["pour"], glass: ["edge"], boro: ["edge"] };
+// How much longer than structural steel the work takes
+const WORK = { light: .7, plastic: .6, "6082": .6, s690: 1.3, "42crmo4": 1.4, "100cr6": 3, "304": 1.6, "316l": 1.6, "2205": 2, gjl250: .9, ti2: 2.5, ti64: 3.5, cu: 1.2, cuzn37: .5, cusn8: .9, cuni10: 1.3, "625": 5, zamak5: .6, granite: 3, brick: 2, oak: 1.3 };
+
+// Where values were compared or taken from. The page shows this for every material
+const SOURCES = {
+  dew: ["Swiss Steel / DEW", "https://swisssteel-group.com/content-media/documents/Data-Sheets/Stainless-Steel/1.4404_en.pdf"],
+  mref: ["materialref.com", "https://www.materialref.com/materials"],
+  kp: ["kunststoff-profi.de", "https://kunststoff-profi.de/en/materials/youngs-modulus-table-plastics/"],
+  special: ["Special Metals", "https://www.aerospacemetals.com/wp-content/uploads/2023/08/Special-Metals-INCONEL%C2%AE-Alloy-625.pdf"],
+  carpenter: ["Carpenter Technology", "https://www.carpentertechnology.com/hubfs/7407324/Material%20Saftey%20Data%20Sheets/Ti%206Al-4V.pdf"],
+  ec9: ["EN 1999-1-2", "https://www.mdpi.com/2075-4701/7/4/126"],
+  adw1: ["AD 2000 W 1", "https://de.materials4me.com/media/40/49/70/1706592041/werkstoffdatenblatt_s235jr_1-0038_01-2020.pdf"],
+  p355: ["EN 10028-2 (P355GH)", "https://steelstandart.com/compare/p355gh-vs-s355j2/"],
+  matweb: ["MatWeb", "https://asm.matweb.com/search/specificmaterial.asp?bassnum=ma7075t6"],
+  rolled: ["Rolled Alloys", "https://www.rolledalloys.com/wp-content/uploads/TiGrade2_DS_USA-1.pdf"],
+  victrex: ["Victrex", "https://www.victrex.com/en/products/polymers/peek-polymers/450g"],
+  en338: ["EN 338", "https://blueprints.readthedocs.io/en/stable/API%20reference/codes/eurocode/en_338_2016/chapter_5_classification_of_structural_timber/table_1/"],
+  en14080: ["EN 14080", "https://www.structuralbasics.com/?p=6663"],
+};
+// Second source for strength, stiffness and density at room temperature. Missing = only my own handbook range
+const CHECKED = { "304": ["dew", "mref"], "316l": ["dew"], "2205": ["dew"], "625": ["special", "mref"], ti64: ["carpenter", "mref"], "6082": ["mref", "ec9"], peek: ["mref", "victrex", "kp"], spruce: ["en338"], glulam: ["en14080"] };
+for (const id of ["s235", "s355", "s690", "42crmo4", "gjl250", "gjs400", "5083", "7075", "az31", "ti2", "cu", "cuzn37", "cusn8", "cuni10", "zamak5", "cfkud", "cfkqi", "gfk"]) CHECKED[id] = ["mref"];
+for (const id of ["pehd", "pp", "pvc", "pet", "abs", "pmma", "pc", "pa6", "pa66gf30", "pom", "ptfe"]) CHECKED[id] = ["mref", "kp"];
+// Only part of the three values could be compared
+const PARTLY = { "100cr6": ["mref"], al2o3: ["mref"], sic: ["mref"], si3n4: ["mref"], zro2: ["mref"], epdm: ["mref"], nbr: ["mref"], tpu: ["mref"], vmq: ["mref"], pla: ["kp"] };
+
+const both = text => { const [en, de = en] = text.split("|"); return { en, de }; };
+const own = (table, id, family, none) => table[id] ?? table[family] ?? none;   // a material's own entry, else that of its family
+const MATERIALS = ROWS.map(([id, family, short, name, rho, E, S, K, T, lam, cte, eur, co2, salt, flags, rough]) => ({
+  id, family, short: both(short), name: both(name), salt,
+  insulator: flags.includes("i"), clear: flags.includes("c"), rough: new Set(rough.split(" ").filter(Boolean)),
+  curve: CURVES[CURVE_OF[id]], creep: own(CREEP, id, family, null), forms: own(FORMS, id, family), shear: own(SHEAR, id, family, 2.6), routes: own(ROUTES, id, family), work: own(WORK, id, family, 1),
+  p: { rho, E, S, K, T, lam, cte, eur, co2,
+    // per litre, for comparing parts of the same size
+    eurL: [eur[0] * rho[0] / 1000, eur[1] * rho[1] / 1000],
+    co2L: [co2[0] * rho[0] / 1000, co2[1] * rho[1] / 1000] },
+}));
+const BY_ID = new Map(MATERIALS.map(m => [m.id, m]));
+const mid = r => Math.sqrt(r[0] * r[1]);   // middle of a range on a logarithmic scale
+
+// ===================================================================
+//  Properties, limits, examples
+// ===================================================================
+// better: which end is good for a comparison (0 = depends on the job)
+const PROPS = {
+  rho:  { unit: "kg/m³", better: -1, en: "Density", de: "Dichte" },
+  E:    { unit: "GPa", better: 1, en: "Stiffness (Young's modulus)", de: "Steifigkeit (E-Modul)" },
+  S:    { unit: "MPa", better: 1, en: "Strength", de: "Festigkeit" },
+  K:    { unit: "MPa√m", better: 1, en: "Fracture toughness", de: "Bruchzähigkeit" },
+  T:    { unit: "°C", better: 1, en: "Max. service temperature", de: "Max. Einsatztemperatur" },
+  lam:  { unit: "W/mK", better: 0, en: "Thermal conductivity", de: "Wärmeleitfähigkeit" },
+  cte:  { unit: "10⁻⁶/K", better: -1, en: "Thermal expansion", de: "Wärmeausdehnung" },
+  eur:  { unit: "€/kg", better: -1, en: "Price per kilogram", de: "Preis pro Kilogramm" },
+  co2:  { unit: "kg CO₂e/kg", better: -1, en: "CO₂ per kilogram", de: "CO₂ pro Kilogramm" },
+  eurL: { unit: "€/L", better: -1, en: "Price per litre", de: "Preis pro Liter" },
+  co2L: { unit: "kg CO₂e/L", better: -1, en: "CO₂ per litre", de: "CO₂ pro Liter" },
+  // results for the part, not properties of the material
+  size: { unit: "mm", better: -1, part: true, en: "Part: size", de: "Bauteil: Abmessung" },
+  mass: { unit: "kg", better: -1, part: true, en: "Part: weight", de: "Bauteil: Gewicht" },
+  cost: { unit: "€", better: -1, part: true, en: "Part: cost", de: "Bauteil: Kosten" },
+  foot: { unit: "kg CO₂e", better: -1, part: true, en: "Part: CO₂ footprint", de: "Bauteil: CO₂-Fußabdruck" },
+};
+const TABLE_PROPS = ["rho", "E", "S", "K", "T", "lam", "cte", "eur", "co2"];
+const GOALS = ["mass", "cost", "foot"];
+
+// Sliders. min: "at least", max: "at most"
+const LIMITS = {
+  Kmin:   { prop: "K",   dir: "min" },
+  Smin:   { prop: "S",   dir: "min" },
+  Emin:   { prop: "E",   dir: "min" },
+  rhomax: { prop: "rho", dir: "max" },
+  eurmax: { prop: "eur", dir: "max" },
+  co2max: { prop: "co2", dir: "max" },
+  lammin: { prop: "lam", dir: "min" },
+  lammax: { prop: "lam", dir: "max" },
+};
+const FLAGS = ["salt", "insulator", "clear"];
+
+const SHAPES = ["tie", "beam", "panel"];
+// Inputs for the part: [smallest, largest allowed value], unit
+const NUMBERS = {
+  L:   { range: [10, 20000], unit: "mm" },
+  W:   { range: [10, 5000], unit: "mm", only: "panel" },
+  F:   { range: [1, 1e7], unit: "N" },
+  d:   { range: [0.01, 500], unit: "mm" },
+  sf:  { range: [1, 20], unit: "×" },
+  max: { range: [1, 2000], unit: "mm" },
+  T:   { range: [20, 1700], unit: "°C" },
+  n:   { range: [1, 1e6], unit: "×", whole: true },
+};
+const VIEWS = {
+  stiffLight:  ["rho", "E"],
+  strongLight: ["rho", "S"],
+  strongCheap: ["eurL", "S"],
+  stiffCo2:    ["co2L", "E"],
+  strongTough: ["S", "K"],
+  heat:        ["lam", "T"],
+  trade:       ["cost", "foot"],
+};
+const EXAMPLES = {
+  arm:    { shape: "beam",  section: "any",   L: 500,  W: 200, F: 100,   d: 0.5, sf: 2,   max: 60,  T: 40,  n: 10,  goal: "mass", limits: { Kmin: 10 }, view: "stiffLight" },
+  shelf:  { shape: "panel", section: "any",   L: 800,  W: 250, F: 200,   d: 4,   sf: 3,   max: 40,  T: 20,  n: 50,  goal: "cost", limits: { Kmin: 2 }, view: "strongCheap" },
+  joist:  { shape: "beam",  section: "any",   L: 4000, W: 200, F: 5000,  d: 13,  sf: 2.5, max: 300, T: 20,  n: 20,  goal: "foot", limits: { Kmin: 2 }, view: "stiffCo2" },
+  sea:    { shape: "tie",   section: "any",   L: 1000, W: 200, F: 20000, d: 1.5, sf: 2,   max: 50,  T: 20,  n: 10,  goal: "cost", limits: { Kmin: 10 }, flags: ["salt"], view: "strongCheap" },
+  hot:    { shape: "beam",  section: "solid", L: 200,  W: 100, F: 500,   d: 0.3, sf: 2,   max: 40,  T: 300, n: 100, goal: "cost", limits: { Kmin: 30 }, view: "strongTough" },
+  window: { shape: "panel", section: "any",   L: 600,  W: 400, F: 200,   d: 3,   sf: 4,   max: 30,  T: 20,  n: 50,  goal: "cost", limits: {}, flags: ["clear"], view: "trade" },
+};
+
+// ===================================================================
+//  Text
+// ===================================================================
+const TEXT = {
+  en: {
+    docTitle: "Material Chooser | Umar Malik", by: "A tool by", title: "Material Chooser",
+    intro: "Describe a part, set your limits and see which of {n} common materials survive, and what each one weighs, costs and emits.",
+    langBtn: "Deutsch", themeDark: "Dark mode", themeLight: "Light mode", export: "Export & share", copyLink: "Copy link to this setup", csv: "Download table (CSV)", print: "Print or save as PDF",
+    legal: "Legal notice", privacy: "Privacy",
+    examples: "Try an example", ex: { arm: "Robot arm", shelf: "Shelf board", joist: "Low-carbon joist", sea: "Tie rod in salt water", hot: "Bracket at 300 °C", window: "Clear cover" },
+    part: "Part", goal: "Find the lowest", limits: "Limits", limitsOn: "{n} set", limitsNone: "none set", clearLimits: "Clear all limits",
+    shape: { tie: "Rod", beam: "Beam", panel: "Panel" }, shapeLabel: "Shape of the part",
+    goals: { mass: "Weight", cost: "Cost", foot: "CO₂" },
+    sectionLabel: "Cross-section", section: { any: "Best", solid: "Solid", tube: "Tube", i: "I-section" }, sectionHint: { any: "Each material in the shape that suits it best.", solid: "A solid square bar.", tube: "A square tube. Materials not sold as tube drop out.", i: "Held against tipping only at its ends. Materials not sold as I-section drop out." }, tieHint: "In tension only the area counts. A tube would weigh the same.",
+    num: { T: "Temperature", n: "Quantity", L: "Length", W: "Width", F: "Load", d: "Allowed bending", dTie: "Allowed stretch", sf: "Safety factor", max: "Max. side length", maxTie: "Max. diameter", maxPanel: "Max. thickness" },
+    pieces: "pcs", numErr: "{name} must be between {lo} and {hi} {unit}.", numErrWhole: "{name} must be a whole number between {lo} and {hi}.", limitErr: "{name}: between {lo} and {hi} {unit}.",
+    limit: { Kmin: "Fracture toughness", Smin: "Strength", Emin: "Stiffness", rhomax: "Density", eurmax: "Price", co2max: "CO₂ footprint", lammin: "Conducts heat", lammax: "Insulates heat" },
+    any: "any", atLeast: "at least {v}", atMost: "at most {v}", typed: "{name} as a number, {unit}",
+    flag: { salt: "Works in salt water", insulator: "Electrical insulator", clear: "Clear" },
+    best: {
+      mass: { tie: "Lightest rod", beam: "Lightest beam", panel: "Lightest panel" },
+      cost: { tie: "Cheapest rod", beam: "Cheapest beam", panel: "Cheapest panel" },
+      foot: { tie: "Rod with the lowest CO₂", beam: "Beam with the lowest CO₂", panel: "Panel with the lowest CO₂" } },
+    decides: { stiff: "Stiffness sets its size: it would bend too far before it breaks.", stiffTie: "Stiffness sets its size: it would stretch too far before it breaks.", strong: "Strength sets its size: it would break before it bends too far.", strongTie: "Strength sets its size: it would break before it stretches too far.", slim: "Buckling sets its size: thinner walls would buckle, or the beam would tip over sideways.", wall: "The thinnest wall it comes in sets its size. It is stiffer and stronger than needed." },
+    bestPart: "It passes only in some grades or from some sources, so check the exact one. Nothing passes across its whole range.",
+    runner: "Next: {list}.",
+    nothing: "Nothing survives", nothingWhy: "Every material breaks at least one limit.", relax: "Relaxing “{limit}” alone would bring back {n}.", relaxNone: "More than one limit has to give.",
+    costLine: "Cost: {a} € for material and {b} € to make it, {how}, at {n} pcs. Making is a rough estimate.",
+    tile: { mass: "Weight", cost: "Cost", foot: "CO₂ footprint", size: "Size" },
+    sizeText: { tie: "{v} mm round", beam: "{v} × {v} mm", panel: "{v} mm thick", tube: "tube {v} × {v} × {w} mm", i: "I-section {v} mm high, {w} mm wall" },
+    sizeUnit: { tie: "mm round", beam: "mm square", panel: "mm thick", tube: "mm square", i: "mm high" },
+    shapeLine: { tube: "Tube, {w} mm wall", i: "I-section, {w} mm wall" }, versus: "{v} vs {ref}", times: "{v} times {ref}", isRef: "this is the reference", same: "same as {ref}",
+    pass: "Passes", some: "Depends on the grade", out: "Ruled out",
+    tally: { pass: "{n} pass", some: "{n} depend on the grade", out: "{n} ruled out" },
+    chart: "Material chart", axisX: "Horizontal axis", axisY: "Vertical axis", zoom: "Zoom to survivors",
+    groupProps: "Material", groupPart: "Your part",
+    view: { stiffLight: "Stiff and light", strongLight: "Strong and light", strongCheap: "Strong and cheap", stiffCo2: "Stiff, low CO₂", strongTough: "Strong and tough", heat: "Heat", trade: "Cost against CO₂" },
+    chartLabel: "Chart of {y} against {x}. {pass} materials pass, {some} depend on the grade. The ranking below lists the same materials.",
+    lineHint: { E: { mass: "Every material on the dashed line gives a {shape} as heavy as {ref} when stiffness sets the size. Above it: lighter.", cost: "Every material on the dashed line gives a {shape} as expensive as {ref} when stiffness sets the size. Above it: cheaper.", foot: "Every material on the dashed line gives a {shape} with the same CO₂ as {ref} when stiffness sets the size. Above it: less." },
+                S: { mass: "Every material on the dashed line gives a {shape} as heavy as {ref} when strength sets the size. Above it: lighter.", cost: "Every material on the dashed line gives a {shape} as expensive as {ref} when strength sets the size. Above it: cheaper.", foot: "Every material on the dashed line gives a {shape} with the same CO₂ as {ref} when strength sets the size. Above it: less." } },
+    lineLabel: { mass: "Same weight as {ref}", cost: "Same cost as {ref}", foot: "Same CO₂ as {ref}" }, shapeWord: { tie: "rod", beam: "beam", panel: "panel" },
+    tradeHint: "Bottom left is best: cheap and low in CO₂.", plainHint: "Each bubble covers the typical range of the material. Tap one for its details.",
+    familyToggle: "Show or hide {name}",
+    rankTitle: { mass: "Ranking by weight", cost: "Ranking by cost", foot: "Ranking by CO₂" }, rankHint: "Bars show the typical part, the thin line the range from best to worst grade.", rankMore: "Show all {n}", rankLess: "Show fewer", rankNone: "No material left to rank.",
+    chosen: "Selected material", because: "{state}: {reasons}.", addCompare: "Add to comparison", removeCompare: "Remove from comparison", makeRef: "Use as reference", isRefBtn: "Reference",
+    atT: "{name} at {T} °C", ofCold: "{v}% of cold", creep: "At this temperature a lasting load slowly stretches it (creep). The tool does not calculate that.",
+    checked: "Strength, stiffness and density compared with {src}.", partly: "Strength, stiffness and density partly compared with {src}.", unchecked: "Strength, stiffness and density not compared with a second source.", hotFrom: "Loss of strength when hot: {src}.", hotGuess: "Loss of strength when hot: estimate.", and: " and ",
+    partOf: "As your part", rough: "Rough estimate", roughNote: "~ rough estimate without a published figure behind it",
+    reason: { size: "too bulky", heat: "too hot", form: "not sold in this shape", salt: "salt water", insulator: "conducts electricity", clear: "not clear", family: "family hidden" }, reasonSome: { size: "size", heat: "temperature", salt: "salt water only with limits" },
+    whyTitle: "What rules materials out", whyNone: "No limits set, and everything fits in the space you gave.", whyLine: "{n} out", whySolo: "{n} only by this", whyHint: "The blue part counts materials that fail this limit and no other: relax it and they come back.", whySize: "Space for the part", whyForm: "Sold in this shape",
+    compare: "Side by side", compareAuto: "The three best materials and your reference. Pick a material anywhere on the page and add it to build your own comparison.", compareOwn: "Your selection. ▸ marks the best value in a row.", remove: "Remove", compareReset: "Back to the best three",
+    dataTitle: "All material data", dataHint: "Typical ranges at room temperature. ~ marks a rough estimate without a published figure behind it.", dataShow: "Show the table", search: "Find a material", material: "Material", saltWord: ["No", "With limits", "Yes"], yes: "Yes", no: "No", status: "Result", noMatch: "No material with that name.",
+    linkCopied: "Link copied. It opens with the same setup.", linkCopy: "Copy this link:", badLink: "Part of that link could not be read. Those values were left at their defaults.",
+    tooThick: "Counted as too bulky from {v} mm, a fifth of the length. Beyond that these formulas no longer hold.", tooDeep: "Counted as too bulky from {v} mm, a tenth of the length. Beyond that these formulas no longer hold.", tooBoth: "Counted as too bulky: solid bars from {v} mm, tubes and I-sections from {w} mm. Beyond that these formulas no longer hold.",
+    groups: { metal: "Metals", poly: "Plastics, composites", nat: "Ceramics, wood" }, groupsHidden: "{n} hidden", methodTitle: "How it works", form: "Shape", formWord: { solid: "Solid", tube: "Tube", i: "I-section" }, mat: "Material", make: "Making",
+    file: "material-chooser",
+    note: {
+      steel: "Rusts without a coating. Easy to weld, buy and recycle.", light: "Aluminium has no true fatigue limit, so check parts that are loaded over and over.", heavy: "Conducts heat well and is easy to form, but heavy.", plastic: "Creeps under a constant load, at any temperature. The values are for short loads.",
+      fibre: "Strong only along its fibres. Hard to recycle, and joints need care.", rubber: "Stretches far instead of carrying load. The formulas for small deflections are only a rough guide here.", foam: "Mainly useful as the core of a sandwich panel or as insulation.", ceramic: "Breaks without warning, and the strength scatters from piece to piece. Design with a high safety factor.",
+      stone: "Very weak in tension and bending, which is what counts here. In compression it carries far more.", wood: "Values are along the grain; across it, wood is far weaker. CO₂ excludes the carbon stored in the wood." },
+    noteBy: { "304": "Resists rust indoors and outdoors, but pits in salt water.", "316l": "Handles splashes of salt water. Crevices under water still corrode.", "2205": "Twice as strong as 1.4404 and more resistant, but it turns brittle above about 300 °C.", "100cr6": "Very hard and brittle compared with other steels. Made for rolling bearings.", gjl250: "Damps vibration well, but it is brittle in tension.", gjs400: "Much tougher than grey iron.",
+      "5083": "Keeps its corrosion resistance in the sea up to about 65 °C.", "7075": "Cannot be fusion welded, and prone to stress corrosion cracking. Loses most of its strength at 150 °C.", az31: "Corrodes quickly in salt water. Chips can burn during machining.", ti2: "Excellent in salt water. Its footprint depends heavily on the electricity used.", ti64: "Excellent strength for its weight. Expensive to machine.",
+      cuzn37: "Loses its zinc in salt water, which leaves weak, porous copper.", cu: "The best conductor here. In sea water only at low flow speed.", cuni10: "The classic for sea water pipes and heat exchangers.", "625": "Keeps its strength when red hot and resists almost every medium.",
+      cfkud: "Only for loads along the fibres. Across them it is about as weak as the plain resin.", ptfe: "Almost nothing sticks to it, but it creeps strongly.", pmma: "Clear and hard, but it cracks easily.", pc: "Clear and very tough. Scratches easily.", pet: "Clear only when cooled quickly (amorphous).", pla: "Softens from about 55 °C. Bio-based.", pa6: "Takes up water, which makes it softer and tougher.", pa66gf30: "Stronger along the fibres than across them.", glass: "Breaks without warning. Tempered glass carries several times more.", c30: "Plain concrete without reinforcement. In practice steel carries the tension.", balsa: "Very light, often used as a sandwich core. Rots when damp.", bamboo: "Grows as a hollow tube, so a solid part has to be glued from strips." },
+  },
+  de: {
+    docTitle: "Werkstoffauswahl | Umar Malik", by: "Ein Tool von", title: "Werkstoffauswahl",
+    intro: "Bauteil beschreiben, Grenzen setzen und sehen, welche von {n} gängigen Werkstoffen übrig bleiben und was das Bauteil daraus wiegt, kostet und an CO₂ verursacht.",
+    langBtn: "English", themeDark: "Dunkel", themeLight: "Hell", export: "Export & Teilen", copyLink: "Link zu diesen Eingaben kopieren", csv: "Tabelle laden (CSV)", print: "Drucken oder als PDF sichern",
+    legal: "Impressum", privacy: "Datenschutz",
+    examples: "Beispiel wählen", ex: { arm: "Roboterarm", shelf: "Regalbrett", joist: "CO₂-armer Deckenbalken", sea: "Zugstange im Salzwasser", hot: "Halter bei 300 °C", window: "Klare Abdeckung" },
+    part: "Bauteil", goal: "Gesucht: möglichst wenig", limits: "Grenzen", limitsOn: "{n} gesetzt", limitsNone: "keine gesetzt", clearLimits: "Alle Grenzen löschen",
+    shape: { tie: "Zugstab", beam: "Balken", panel: "Platte" }, shapeLabel: "Form des Bauteils",
+    goals: { mass: "Gewicht", cost: "Kosten", foot: "CO₂" },
+    sectionLabel: "Querschnitt", section: { any: "Bester", solid: "Voll", tube: "Rohr", i: "I-Profil" }, sectionHint: { any: "Jeder Werkstoff in der Form, die ihm am besten liegt.", solid: "Ein voller Vierkantstab.", tube: "Ein Vierkantrohr. Werkstoffe, die es nicht als Rohr gibt, scheiden aus.", i: "Nur an den Enden gegen Kippen gehalten. Werkstoffe, die es nicht als I-Profil gibt, scheiden aus." }, tieHint: "Bei Zug zählt nur die Fläche. Ein Rohr wäre genauso schwer.",
+    num: { T: "Temperatur", n: "Stückzahl", L: "Länge", W: "Breite", F: "Last", d: "Zul. Durchbiegung", dTie: "Zul. Verlängerung", sf: "Sicherheitsfaktor", max: "Max. Kantenlänge", maxTie: "Max. Durchmesser", maxPanel: "Max. Dicke" },
+    pieces: "Stk.", numErr: "{name} muss zwischen {lo} und {hi} {unit} liegen.", numErrWhole: "{name} muss eine ganze Zahl zwischen {lo} und {hi} sein.", limitErr: "{name}: zwischen {lo} und {hi} {unit}.",
+    limit: { Kmin: "Bruchzähigkeit", Smin: "Festigkeit", Emin: "Steifigkeit", rhomax: "Dichte", eurmax: "Preis", co2max: "CO₂-Fußabdruck", lammin: "Leitet Wärme", lammax: "Dämmt Wärme" },
+    any: "beliebig", atLeast: "mindestens {v}", atMost: "höchstens {v}", typed: "{name} als Zahl, {unit}",
+    flag: { salt: "Salzwassertauglich", insulator: "Elektrisch isolierend", clear: "Durchsichtig" },
+    best: {
+      mass: { tie: "Leichtester Zugstab", beam: "Leichtester Balken", panel: "Leichteste Platte" },
+      cost: { tie: "Günstigster Zugstab", beam: "Günstigster Balken", panel: "Günstigste Platte" },
+      foot: { tie: "Zugstab mit dem wenigsten CO₂", beam: "Balken mit dem wenigsten CO₂", panel: "Platte mit dem wenigsten CO₂" } },
+    decides: { stiff: "Die Steifigkeit bestimmt die Abmessung: Das Bauteil würde sich zu weit durchbiegen, bevor es bricht.", stiffTie: "Die Steifigkeit bestimmt die Abmessung: Der Stab würde sich zu weit dehnen, bevor er bricht.", strong: "Die Festigkeit bestimmt die Abmessung: Das Bauteil würde brechen, bevor es sich zu weit durchbiegt.", strongTie: "Die Festigkeit bestimmt die Abmessung: Der Stab würde brechen, bevor er sich zu weit dehnt.", slim: "Die Stabilität bestimmt die Abmessung: Dünnere Wände würden beulen, oder der Balken würde seitlich kippen.", wall: "Die dünnste erhältliche Wand bestimmt die Abmessung. Das Bauteil ist steifer und fester als nötig." },
+    bestPart: "Nur manche Sorten oder Quellen halten alle Grenzen ein, daher die genaue Sorte prüfen. Über die ganze Spanne besteht kein Werkstoff.",
+    runner: "Danach: {list}.",
+    nothing: "Kein Werkstoff bleibt übrig", nothingWhy: "Jeder Werkstoff verletzt mindestens eine Grenze.", relax: "Ohne die Grenze „{limit}“ kämen {n} zurück.", relaxNone: "Es müssen mehrere Grenzen gelockert werden.",
+    costLine: "Kosten: {a} € für das Material und {b} € für die Fertigung, {how}, bei {n} Stück. Die Fertigung ist grob geschätzt.",
+    tile: { mass: "Gewicht", cost: "Kosten", foot: "CO₂-Fußabdruck", size: "Abmessung" },
+    sizeText: { tie: "{v} mm rund", beam: "{v} × {v} mm", panel: "{v} mm dick", tube: "Rohr {v} × {v} × {w} mm", i: "I-Profil {v} mm hoch, Wand {w} mm" },
+    sizeUnit: { tie: "mm rund", beam: "mm im Quadrat", panel: "mm dick", tube: "mm im Quadrat", i: "mm hoch" },
+    shapeLine: { tube: "Rohr, Wand {w} mm", i: "I-Profil, Wand {w} mm" }, versus: "{v} gegenüber {ref}", times: "{v}-mal so viel wie {ref}", isRef: "das ist die Referenz", same: "wie {ref}",
+    pass: "Besteht", some: "Hängt von der Sorte ab", out: "Ausgeschieden",
+    tally: { pass: "{n} bestehen", some: "{n} hängen von der Sorte ab", out: "{n} ausgeschieden" },
+    chart: "Werkstoffdiagramm", axisX: "Waagerechte Achse", axisY: "Senkrechte Achse", zoom: "Auf Übrige zoomen",
+    groupProps: "Werkstoff", groupPart: "Bauteil",
+    view: { stiffLight: "Steif und leicht", strongLight: "Fest und leicht", strongCheap: "Fest und günstig", stiffCo2: "Steif, wenig CO₂", strongTough: "Fest und zäh", heat: "Wärme", trade: "Kosten gegen CO₂" },
+    chartLabel: "Diagramm: {y} über {x}. {pass} Werkstoffe bestehen, {some} hängen von der Sorte ab. Die Rangliste darunter zeigt dieselben Werkstoffe.",
+    lineHint: { E: { mass: "Auf der gestrichelten Linie wiegt {shape} so viel wie aus {ref}, wenn die Steifigkeit die Abmessung bestimmt. Darüber: leichter.", cost: "Auf der gestrichelten Linie kostet {shape} so viel wie aus {ref}, wenn die Steifigkeit die Abmessung bestimmt. Darüber: günstiger.", foot: "Auf der gestrichelten Linie verursacht {shape} so viel CO₂ wie aus {ref}, wenn die Steifigkeit die Abmessung bestimmt. Darüber: weniger." },
+                S: { mass: "Auf der gestrichelten Linie wiegt {shape} so viel wie aus {ref}, wenn die Festigkeit die Abmessung bestimmt. Darüber: leichter.", cost: "Auf der gestrichelten Linie kostet {shape} so viel wie aus {ref}, wenn die Festigkeit die Abmessung bestimmt. Darüber: günstiger.", foot: "Auf der gestrichelten Linie verursacht {shape} so viel CO₂ wie aus {ref}, wenn die Festigkeit die Abmessung bestimmt. Darüber: weniger." } },
+    lineLabel: { mass: "So schwer wie {ref}", cost: "So teuer wie {ref}", foot: "So viel CO₂ wie {ref}" }, shapeWord: { tie: "ein Zugstab", beam: "ein Balken", panel: "eine Platte" },
+    tradeHint: "Unten links ist am besten: günstig und wenig CO₂.", plainHint: "Jede Blase zeigt die typische Spanne des Werkstoffs. Antippen zeigt die Details.",
+    familyToggle: "{name} ein- oder ausblenden",
+    rankTitle: { mass: "Rangliste nach Gewicht", cost: "Rangliste nach Kosten", foot: "Rangliste nach CO₂" }, rankHint: "Die Balken zeigen das typische Bauteil, die dünne Linie die Spanne von der besten bis zur schlechtesten Sorte.", rankMore: "Alle {n} zeigen", rankLess: "Weniger zeigen", rankNone: "Kein Werkstoff für die Rangliste übrig.",
+    chosen: "Gewählter Werkstoff", because: "{state}: {reasons}.", addCompare: "Zum Vergleich hinzufügen", removeCompare: "Aus dem Vergleich nehmen", makeRef: "Als Referenz nehmen", isRefBtn: "Referenz",
+    atT: "{name} bei {T} °C", ofCold: "{v} % von kalt", creep: "Bei dieser Temperatur verformt eine Dauerlast das Bauteil langsam weiter (Kriechen). Das Tool berechnet das nicht.",
+    checked: "Festigkeit, Steifigkeit und Dichte verglichen mit {src}.", partly: "Festigkeit, Steifigkeit und Dichte teilweise verglichen mit {src}.", unchecked: "Festigkeit, Steifigkeit und Dichte ohne Vergleich mit einer zweiten Quelle.", hotFrom: "Festigkeitsverlust bei Wärme: {src}.", hotGuess: "Festigkeitsverlust bei Wärme: Schätzung.", and: " und ",
+    partOf: "Als Bauteil", rough: "Grobe Schätzung", roughNote: "~ grobe Schätzung ohne veröffentlichten Wert",
+    reason: { size: "zu groß", heat: "zu heiß", form: "nicht in dieser Form erhältlich", salt: "Salzwasser", insulator: "leitet Strom", clear: "nicht durchsichtig", family: "Gruppe ausgeblendet" }, reasonSome: { size: "Abmessung", heat: "Temperatur", salt: "Salzwasser nur eingeschränkt" },
+    whyTitle: "Woran Werkstoffe scheitern", whyNone: "Keine Grenze gesetzt, und alles passt in den vorgegebenen Platz.", whyLine: "{n} raus", whySolo: "{n} nur daran", whyHint: "Der blaue Teil zählt Werkstoffe, die nur an dieser Grenze scheitern: Wird sie gelockert, kommen sie zurück.", whySize: "Platz für das Bauteil", whyForm: "In dieser Form erhältlich",
+    compare: "Direkter Vergleich", compareAuto: "Die drei besten Werkstoffe und die Referenz. Für einen eigenen Vergleich einen Werkstoff auf der Seite wählen und hinzufügen.", compareOwn: "Eigene Auswahl. ▸ markiert den besten Wert einer Zeile.", remove: "Entfernen", compareReset: "Zurück zu den besten drei",
+    dataTitle: "Alle Werkstoffdaten", dataHint: "Typische Spannen bei Raumtemperatur. ~ markiert eine grobe Schätzung ohne veröffentlichten Wert.", dataShow: "Tabelle zeigen", search: "Werkstoff suchen", material: "Werkstoff", saltWord: ["Nein", "Eingeschränkt", "Ja"], yes: "Ja", no: "Nein", status: "Ergebnis", noMatch: "Kein Werkstoff mit diesem Namen.",
+    linkCopied: "Link kopiert. Er öffnet dieselben Eingaben.", linkCopy: "Diesen Link kopieren:", badLink: "Ein Teil des Links war nicht lesbar. Diese Werte stehen auf dem Standard.",
+    tooThick: "Ab {v} mm, einem Fünftel der Länge, zählt das Bauteil als zu groß. Darüber gelten diese Formeln nicht mehr.", tooDeep: "Ab {v} mm, einem Zehntel der Länge, zählt das Bauteil als zu groß. Darüber gelten diese Formeln nicht mehr.", tooBoth: "Als zu groß zählen Vollstäbe ab {v} mm, Rohre und I-Profile ab {w} mm. Darüber gelten diese Formeln nicht mehr.",
+    groups: { metal: "Metalle", poly: "Kunst- und Verbundstoffe", nat: "Keramik, Holz" }, groupsHidden: "{n} ausgeblendet", methodTitle: "So wird gerechnet", form: "Form", formWord: { solid: "Voll", tube: "Rohr", i: "I-Profil" }, mat: "Material", make: "Fertigung",
+    file: "werkstoffauswahl",
+    note: {
+      steel: "Rostet ohne Beschichtung. Gut schweißbar, überall erhältlich und gut recycelbar.", light: "Aluminium hat keine echte Dauerfestigkeit. Bei wechselnder Last daher die Ermüdung prüfen.", heavy: "Leitet Wärme gut und lässt sich gut umformen, ist aber schwer.", plastic: "Kriecht unter Dauerlast, bei jeder Temperatur. Die Werte gelten für kurze Belastung.",
+      fibre: "Nur entlang der Fasern fest. Schwer zu recyceln, und Verbindungen brauchen Sorgfalt.", rubber: "Dehnt sich stark, statt Last zu tragen. Die Formeln für kleine Verformungen sind hier nur ein grober Anhalt.", foam: "Vor allem als Kern einer Sandwichplatte oder als Dämmung sinnvoll.", ceramic: "Bricht ohne Vorwarnung, und die Festigkeit streut von Teil zu Teil. Mit hohem Sicherheitsfaktor auslegen.",
+      stone: "Sehr schwach bei Zug und Biegung, und genau das zählt hier. Auf Druck trägt es weit mehr.", wood: "Werte längs zur Faser; quer dazu ist Holz viel schwächer. CO₂ ohne den im Holz gespeicherten Kohlenstoff." },
+    noteBy: { "304": "Rostet drinnen und draußen nicht, bekommt in Salzwasser aber Lochfraß.", "316l": "Verträgt Salzwasserspritzer. Spalte unter Wasser korrodieren trotzdem.", "2205": "Doppelt so fest wie 1.4404 und beständiger, versprödet aber über etwa 300 °C.", "100cr6": "Sehr hart und im Vergleich zu anderen Stählen spröde. Für Wälzlager gemacht.", gjl250: "Dämpft Schwingungen gut, ist auf Zug aber spröde.", gjs400: "Deutlich zäher als Grauguss.",
+      "5083": "Bleibt im Meer bis etwa 65 °C korrosionsbeständig.", "7075": "Nicht schmelzschweißbar und anfällig für Spannungsrisskorrosion. Verliert bei 150 °C den größten Teil der Festigkeit.", az31: "Korrodiert in Salzwasser schnell. Späne können beim Zerspanen brennen.", ti2: "Hervorragend in Salzwasser. Der Fußabdruck hängt stark vom Strommix ab.", ti64: "Hervorragende Festigkeit für das Gewicht. Teuer zu zerspanen.",
+      cuzn37: "Entzinkt in Salzwasser, übrig bleibt poröses, schwaches Kupfer.", cu: "Der beste Leiter in dieser Liste. In Meerwasser nur bei langsamer Strömung.", cuni10: "Der Klassiker für Meerwasserleitungen und Wärmetauscher.", "625": "Bleibt auch rot glühend fest und widersteht fast jedem Medium.",
+      cfkud: "Nur für Lasten entlang der Fasern. Quer dazu etwa so schwach wie das reine Harz.", ptfe: "Fast nichts haftet daran, es kriecht aber stark.", pmma: "Klar und hart, reißt aber leicht.", pc: "Klar und sehr zäh. Verkratzt leicht.", pet: "Nur bei schneller Abkühlung klar (amorph).", pla: "Erweicht ab etwa 55 °C. Biobasiert.", pa6: "Nimmt Wasser auf und wird dadurch weicher und zäher.", pa66gf30: "Längs zu den Fasern fester als quer dazu.", glass: "Bricht ohne Vorwarnung. Vorgespanntes Glas trägt ein Mehrfaches.", c30: "Beton ohne Bewehrung. In der Praxis trägt Stahl den Zug.", balsa: "Sehr leicht, oft Kern von Sandwichplatten. Fault bei Feuchtigkeit.", bamboo: "Wächst als hohles Rohr, ein volles Bauteil muss aus Streifen verleimt werden." },
+  },
+};
+
+const METHOD = {
+  en: `
+    <h3>Sizing the part</h3>
+    <p>For every material the tool finds the smallest part that is stiff enough and strong enough at the working temperature.</p>
+    <ul>
+      <li>Rod in tension, round: stiffness <span class="eq">A = F·L / (E·δ)</span>, strength <span class="eq">A = F·s / σ</span></li>
+      <li>Beam on two supports, load in the middle: <span class="eq">δ = F·L³ / (48·E·I) + F·L / (4·G·Aₛ)</span>, <span class="eq">F·L·s / (4·W) ≤ σ</span></li>
+      <li>Panel on two supports, load along the middle line: the same with <span class="eq">I = w·t³ / 12</span></li>
+    </ul>
+    <p>F is the load, L the length, δ the allowed stretch or bending, s the safety factor, E and G the stiffness in tension and shear, σ the strength, and I, W and Aₛ describe the cross-section. The part's own weight is not included. The calculation takes the middle of the range for stiffness, density, price and CO₂, and the low end for strength.</p>
+    <h3>Tubes and I-sections</h3>
+    <p>Beams can be solid, a square tube or an I-section whose flanges are half as wide as it is high. The tool makes the wall as thin as it can. It stops when the wall would buckle, when an I-section would tip over sideways between its supports, when the wall reaches the thinnest one the material is usually sold in, or when the space runs out.</p>
+    <h3>Temperature</h3>
+    <p>Strength and stiffness fall as a material heats up, long before its temperature limit. Every material has its own curve: S235 keeps about half its strength at 300 °C. For 11 materials the curve follows published values, for the other 51 it is an estimate. The selected material shows which applies. The values are for loads that do not last. Under a lasting load, hot metals and all plastics slowly give way (creep).</p>
+    <h3>Cost</h3>
+    <p>Cost is material plus making. Material includes offcuts and the extra price of tubes and profiles. Making adds tools and set-up, shared by the quantity, and working time at 70 € per hour, which grows with the size of the part and with how hard the material is to work. The cheapest usual process counts, for example sawing and drilling, injection moulding or laying up fibres by hand. All of this is a rough estimate that shows which materials are expensive to work with. It does not replace a quote: the range shown runs from 0.6 to 1.6 times the estimated making cost.</p>
+    <h3>What the three results mean</h3>
+    <p>Each property is a range, because grades, heat treatments and suppliers differ. A material <b>passes</b> when its whole range keeps the limit, <b>depends on the grade</b> when only part of the range does, and is <b>ruled out</b> when none of it does.</p>
+    <h3>The dashed line</h3>
+    <p>This is the method of Michael Ashby's material charts. On logarithmic axes, all materials that give an equally heavy part lie on a straight line. Its slope depends on the shape: 1 for a rod, 2 for a beam and 3 for a panel when stiffness counts; 1, 1.5 and 2 when strength counts. It holds for material cost, without making, and is only drawn for solid sections.</p>
+    <h3>Where the numbers come from</h3>
+    <p>Strength, stiffness and density are typical ranges. For 38 of the 62 materials they were compared with a datasheet or a second table and corrected where they did not fit, for 10 more only in part. The selected material shows which. Most second tables are secondary sources, not standards. Toughness, heat conduction and expansion are handbook ranges. Prices are a rough level for raw material or simple semi-finished products in large quantities at the end of 2026. CO₂ covers production up to the factory gate, for metals mostly from ore. Metal from scrap is far lower: steel comes to about 0.7 instead of 2.2 kg CO₂e/kg.</p>
+    <p>Published figures used to set price and CO₂ ranges:</p>
+    <ul>
+      <li>Steel: <a href="https://worldsteel.org/wider-sustainability/sustainability-indicators/" target="_blank" rel="noopener">worldsteel, Sustainability Indicators</a>. Stainless steel: <a href="https://worldstainless.org/news/stainless-steel-co2-emissions-report" target="_blank" rel="noopener">worldstainless</a></li>
+      <li>Aluminium: <a href="https://international-aluminium.org/statistics/greenhouse-gas-emissions-primary-aluminium/" target="_blank" rel="noopener">International Aluminium Institute</a> and <a href="https://european-aluminium.eu/wp-content/uploads/2025/07/Environmental-Profile-Report_2024-V20.pdf" target="_blank" rel="noopener">European Aluminium</a></li>
+      <li>Copper: <a href="https://internationalcopper.org/wp-content/uploads/2025/06/ICA-LCI-GlobalSummary-202503-R7.pdf" target="_blank" rel="noopener">International Copper Association</a></li>
+      <li>Glass fibre composites: <a href="https://compositesuk.co.uk/industry-support/environmental/embodied-carbon-data-for-composites/" target="_blank" rel="noopener">Composites UK</a>. Timber: <a href="https://www.istructe.org/resources/blog/mass-timber-embodied-carbon-factors/" target="_blank" rel="noopener">Institution of Structural Engineers</a></li>
+      <li>Plastic prices: <a href="https://www.plasticportal.eu/polymer-prices/2026" target="_blank" rel="noopener">Plasticportal, Central Europe 2026</a>. Metal prices: <a href="https://www.westmetall.com/en/markdaten.php" target="_blank" rel="noopener">Westmetall (LME)</a> and <a href="https://eurometal.net/" target="_blank" rel="noopener">Eurometal (steel)</a></li>
+      <li>Less certain, from single studies: <a href="https://rd.springer.com/chapter/10.1007/978-3-319-48231-6_4" target="_blank" rel="noopener">magnesium</a>, <a href="https://msc-frp.org/wp-content/uploads/2025/10/MSc-Thesis_2024-25_UNINA_BMagonde.pdf" target="_blank" rel="noopener">carbon fibre composites</a>, <a href="https://link.springer.com/article/10.1007/s40831-025-01258-1" target="_blank" rel="noopener">titanium</a> and <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9282144/" target="_blank" rel="noopener">plastics</a>. Stainless steel and titanium prices follow suppliers' price guides.</li>
+      <li>Further figures: <a href="https://pvc.org/wp-content/uploads/2026/03/CVM-and-PVC_Eco-profile-PVC-2026.pdf" target="_blank" rel="noopener">PVC</a>, <a href="https://css.umich.edu/publications/research-publications/parametric-life-cycle-assessment-model-ductile-cast-iron" target="_blank" rel="noopener">ductile iron</a>, <a href="https://link.springer.com/article/10.1007/s11367-026-02773-3" target="_blank" rel="noopener">ceramics</a> (CO₂) and <a href="https://www.saegewerk-obermaier.de/preise/" target="_blank" rel="noopener">spruce timber</a>, <a href="https://www.chemportal.com.tr/markets/polymers.html" target="_blank" rel="noopener">PVC and PET</a> (prices).</li>
+    </ul>
+    <p>Values marked ~ are rough estimates without a published figure behind them.</p>
+    <h3>What it leaves out</h3>
+    <p>Fatigue, creep, wear, corrosion over time, joints, rods in compression, twisting, transport and recycling. Offcuts are part of the cost but not of the CO₂. Use it to narrow down the choice, then work with the datasheet of the exact grade.</p>`,
+  de: `
+    <h3>Abmessung des Bauteils</h3>
+    <p>Für jeden Werkstoff wird das kleinste Bauteil gesucht, das bei der Einsatztemperatur steif genug und fest genug ist.</p>
+    <ul>
+      <li>Zugstab, rund: Steifigkeit <span class="eq">A = F·L / (E·δ)</span>, Festigkeit <span class="eq">A = F·s / σ</span></li>
+      <li>Balken auf zwei Stützen, Last in der Mitte: <span class="eq">δ = F·L³ / (48·E·I) + F·L / (4·G·Aₛ)</span>, <span class="eq">F·L·s / (4·W) ≤ σ</span></li>
+      <li>Platte auf zwei Stützen, Linienlast in der Mitte: ebenso mit <span class="eq">I = w·t³ / 12</span></li>
+    </ul>
+    <p>F ist die Last, L die Länge, δ die zulässige Verlängerung oder Durchbiegung, s der Sicherheitsfaktor, E und G die Steifigkeit bei Zug und Schub, σ die Festigkeit; I, W und Aₛ beschreiben den Querschnitt. Das Eigengewicht ist nicht enthalten. Gerechnet wird mit der Mitte der Spanne für Steifigkeit, Dichte, Preis und CO₂ und mit dem unteren Ende für die Festigkeit.</p>
+    <h3>Rohre und I-Profile</h3>
+    <p>Balken können voll, ein Vierkantrohr oder ein I-Profil sein, dessen Flansche halb so breit sind wie das Profil hoch. Die Wand wird so dünn wie möglich. Schluss ist, wenn die Wand beulen würde, wenn ein I-Profil zwischen den Stützen seitlich kippen würde, wenn die dünnste übliche Wand erreicht ist oder wenn der Platz nicht reicht.</p>
+    <h3>Temperatur</h3>
+    <p>Festigkeit und Steifigkeit sinken beim Erwärmen, lange vor der Temperaturgrenze. Jeder Werkstoff hat eine eigene Kurve: S235 behält bei 300 °C etwa die Hälfte seiner Festigkeit. Bei 11 Werkstoffen folgt die Kurve veröffentlichten Werten, bei den übrigen 51 ist sie geschätzt. Beim gewählten Werkstoff steht, was zutrifft. Die Werte gelten für kurze Belastung. Unter Dauerlast geben heiße Metalle und alle Kunststoffe langsam nach (Kriechen).</p>
+    <h3>Kosten</h3>
+    <p>Die Kosten bestehen aus Material und Fertigung. Zum Material gehören Verschnitt und der Aufpreis für Rohre und Profile. Zur Fertigung gehören Werkzeuge und Einrichten, verteilt auf die Stückzahl, und Arbeitszeit zu 70 € pro Stunde. Sie wächst mit der Größe des Bauteils und damit, wie schwer sich der Werkstoff bearbeiten lässt. Es zählt das günstigste übliche Verfahren, zum Beispiel Sägen und Bohren, Spritzgießen oder Laminieren von Hand. Das alles ist grob geschätzt und zeigt, welche Werkstoffe teuer zu verarbeiten sind. Ein Angebot ersetzt es nicht: Die gezeigte Spanne reicht vom 0,6- bis zum 1,6-Fachen der geschätzten Fertigungskosten.</p>
+    <h3>Was die drei Ergebnisse bedeuten</h3>
+    <p>Jede Eigenschaft ist eine Spanne, weil sich Sorten, Wärmebehandlungen und Lieferanten unterscheiden. Ein Werkstoff <b>besteht</b>, wenn die ganze Spanne die Grenze einhält. Er <b>hängt von der Sorte ab</b>, wenn nur ein Teil der Spanne sie einhält, und ist <b>ausgeschieden</b>, wenn kein Teil sie einhält.</p>
+    <h3>Die gestrichelte Linie</h3>
+    <p>Das ist die Methode der Werkstoffdiagramme von Michael Ashby. Auf logarithmischen Achsen liegen alle Werkstoffe, die ein gleich schweres Bauteil ergeben, auf einer Geraden. Ihre Steigung hängt von der Form ab: 1 für den Zugstab, 2 für den Balken und 3 für die Platte, wenn die Steifigkeit zählt; 1, 1,5 und 2, wenn die Festigkeit zählt. Bei den Kosten gilt sie für das Material ohne Fertigung. Gezeichnet wird sie nur für volle Querschnitte.</p>
+    <h3>Woher die Zahlen kommen</h3>
+    <p>Festigkeit, Steifigkeit und Dichte sind typische Spannen. Bei 38 der 62 Werkstoffe wurden sie mit einem Datenblatt oder einer zweiten Tabelle verglichen und Abweichungen korrigiert, bei 10 weiteren nur teilweise. Beim gewählten Werkstoff steht, was zutrifft. Die meisten Vergleichstabellen sind Sekundärquellen, keine Normen. Zähigkeit, Wärmeleitung und Wärmeausdehnung sind Handbuchspannen. Preise geben das grobe Niveau für Rohmaterial oder einfache Halbzeuge in großen Mengen Ende 2026 an. CO₂ umfasst die Herstellung bis zum Werkstor, bei Metallen überwiegend aus Erz. Metall aus Schrott liegt weit darunter: Stahl bei etwa 0,7 statt 2,2 kg CO₂e/kg.</p>
+    <p>Veröffentlichte Werte, an denen sich Preis- und CO₂-Spannen orientieren:</p>
+    <ul>
+      <li>Stahl: <a href="https://worldsteel.org/wider-sustainability/sustainability-indicators/" target="_blank" rel="noopener">worldsteel, Sustainability Indicators</a>. Edelstahl: <a href="https://worldstainless.org/news/stainless-steel-co2-emissions-report" target="_blank" rel="noopener">worldstainless</a></li>
+      <li>Aluminium: <a href="https://international-aluminium.org/statistics/greenhouse-gas-emissions-primary-aluminium/" target="_blank" rel="noopener">International Aluminium Institute</a> und <a href="https://european-aluminium.eu/wp-content/uploads/2025/07/Environmental-Profile-Report_2024-V20.pdf" target="_blank" rel="noopener">European Aluminium</a></li>
+      <li>Kupfer: <a href="https://internationalcopper.org/wp-content/uploads/2025/06/ICA-LCI-GlobalSummary-202503-R7.pdf" target="_blank" rel="noopener">International Copper Association</a></li>
+      <li>Glasfaserverbunde: <a href="https://compositesuk.co.uk/industry-support/environmental/embodied-carbon-data-for-composites/" target="_blank" rel="noopener">Composites UK</a>. Holz: <a href="https://www.istructe.org/resources/blog/mass-timber-embodied-carbon-factors/" target="_blank" rel="noopener">Institution of Structural Engineers</a></li>
+      <li>Kunststoffpreise: <a href="https://www.plasticportal.eu/polymer-prices/2026" target="_blank" rel="noopener">Plasticportal, Mitteleuropa 2026</a>. Metallpreise: <a href="https://www.westmetall.com/en/markdaten.php" target="_blank" rel="noopener">Westmetall (LME)</a> und <a href="https://eurometal.net/" target="_blank" rel="noopener">Eurometal (Stahl)</a></li>
+      <li>Weniger sicher, aus einzelnen Studien: <a href="https://rd.springer.com/chapter/10.1007/978-3-319-48231-6_4" target="_blank" rel="noopener">Magnesium</a>, <a href="https://msc-frp.org/wp-content/uploads/2025/10/MSc-Thesis_2024-25_UNINA_BMagonde.pdf" target="_blank" rel="noopener">Kohlenstofffaserverbunde</a>, <a href="https://link.springer.com/article/10.1007/s40831-025-01258-1" target="_blank" rel="noopener">Titan</a> und <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9282144/" target="_blank" rel="noopener">Kunststoffe</a>. Preise für Edelstahl und Titan folgen Preisübersichten von Händlern.</li>
+      <li>Weitere Werte: <a href="https://pvc.org/wp-content/uploads/2026/03/CVM-and-PVC_Eco-profile-PVC-2026.pdf" target="_blank" rel="noopener">PVC</a>, <a href="https://css.umich.edu/publications/research-publications/parametric-life-cycle-assessment-model-ductile-cast-iron" target="_blank" rel="noopener">Kugelgrafitguss</a>, <a href="https://link.springer.com/article/10.1007/s11367-026-02773-3" target="_blank" rel="noopener">Keramik</a> (CO₂) und <a href="https://www.saegewerk-obermaier.de/preise/" target="_blank" rel="noopener">Bauholz</a>, <a href="https://www.chemportal.com.tr/markets/polymers.html" target="_blank" rel="noopener">PVC und PET</a> (Preise).</li>
+    </ul>
+    <p>Mit ~ markierte Werte sind grobe Schätzungen ohne veröffentlichten Wert.</p>
+    <h3>Was nicht enthalten ist</h3>
+    <p>Ermüdung, Kriechen, Verschleiß, Korrosion über die Zeit, Verbindungen, Druckstäbe, Verdrehung, Transport und Recycling. Verschnitt zählt bei den Kosten, aber nicht beim CO₂. Das Tool grenzt die Auswahl ein, danach zählt das Datenblatt der genauen Sorte.</p>`,
+};
+
+// ===================================================================
+//  State
+// ===================================================================
+const $ = id => document.getElementById(id);
+const pick = (obj, keys) => Object.fromEntries(keys.map(k => [k, obj[k]]));
+
+// On a phone the whole chart is too crowded, so it starts zoomed in
+const SMALL = matchMedia("(max-width: 560px)").matches;
+
+function fromExample(key) {
+  const e = EXAMPLES[key];
+  return { ...pick(e, ["shape", "section", "goal", ...Object.keys(NUMBERS)]), limits: { ...e.limits }, flags: new Set(e.flags || []),
+    hidden: new Set(), x: VIEWS[e.view][0], y: VIEWS[e.view][1], zoom: e.view === "trade" || SMALL, ref: "s355", chosen: null, compare: [] };
+}
+let state = fromExample("arm");
+let lang = document.documentElement.lang === "de" ? "de" : "en";
+
+// ===================================================================
+//  Model
+// ===================================================================
+// What is left of strength (1) or stiffness (2) at a temperature: straight lines between the points of the curve
+function remaining(curve, T, which) {
+  let [t0, v0] = [20, 1];
+  for (const point of curve.at) {
+    const t1 = point[0], v1 = point[which];
+    if (T <= t1) return T <= 20 ? 1 : v0 + (v1 - v0) * (T - t0) / (t1 - t0);
+    t0 = t1; v0 = v1;
+  }
+  return v0;
+}
+// The properties at working temperature. Strength and stiffness fall, the others are kept as they are
+function atTemperature(m, T) {
+  if (T <= 20) return m.p;
+  const s = remaining(m.curve, T, 1), e = remaining(m.curve, T, 2);
+  return { ...m.p, S: m.p.S.map(v => v * s), E: m.p.E.map(v => v * e) };
+}
+
+// Shape numbers of a section with outer size 1 and wall q: area, second moment, shear area, local buckling factor.
+// Tube: square. I-section: flanges half as wide as it is high, the same wall everywhere, bent over the strong axis
+function shapeOf(form, q) {
+  if (form === "solid") return { A: 1, I: 1 / 12, As: 5 / 6, plate: Infinity };
+  const k = Math.PI ** 2 / (12 * (1 - .3 ** 2)), inner = 1 - 2 * q;
+  if (form === "tube") return { A: 1 - inner ** 2, I: (1 - inner ** 4) / 12, As: 2 * q * (1 - q), plate: 4 * k * (q / inner) ** 2 };
+  const Iz = (2 * q * .5 ** 3 + inner * q ** 3) / 12;
+  return { A: q + inner * q, I: (.5 - (.5 - q) * inner ** 3) / 12, As: q * (1 - q), plate: .43 * k * (q / ((.5 - q) / 2)) ** 2,
+    Iz, warp: (1 - q) ** 2 / 4, twist: (q ** 3 + inner * q ** 3) / 3 / Iz };
+}
+
+// Smallest outer size (m) of a beam with wall q that keeps deflection, stress and buckling
+function outerSize(form, q, { F, L, d, k }, E, S, shear) {
+  const c = shapeOf(form, q), M = F * L / 4, W = 2 * c.I;
+  // Deflection from bending and from shear: B/b⁴ + C/b² = d. Newton's method on logarithms
+  const B = F * L ** 3 / (48 * E * c.I), C = F * L * shear / (4 * E * c.As);
+  let stiff = (B / d) ** (1 / 4);
+  for (let i = 0; i < 5; i++) { const u = B / stiff ** 4, v = C / stiff ** 2; stiff *= ((u + v) / d) ** ((u + v) / (4 * u + 2 * v)); }
+  const strong = (k * M / (W * S)) ** (1 / 3);
+  let slim = (k * M / (W * c.plate * E)) ** (1 / 3);   // the thin wall buckles
+  if (form === "i") {
+    // The whole beam tips over sideways. Yield and tipping share the load: k·M·(1/My + 1/Mcr) = 1
+    let b = strong;
+    for (let i = 0; i < 7; i++) {
+      const flat = c.warp * b ** 2, twist = L ** 2 * c.twist / (Math.PI ** 2 * shear), Mcr = Math.PI ** 2 * E * c.Iz * b ** 4 / L ** 2 * Math.sqrt(flat + twist);
+      const y = k * M / (W * S * b ** 3), z = k * M / Mcr, slope = (3 * y + (4 + flat / (flat + twist)) * z) / (y + z);
+      b *= (y + z) ** (1 / slope);
+    }
+    if (b > strong * 1.02) slim = Math.max(slim, b);
+    return { stiff, strong: Math.max(strong, b), slim, area: c.A };
+  }
+  return { stiff, strong, slim, area: c.A };
+}
+
+// The lightest beam of a form: the wall is made as thin as buckling, the smallest wall and the space allow
+function thinBeam(form, s, E, S, shear, [most, wall], cap) {
+  const thinnest = 1 / most, thickest = form === "tube" ? .25 : .125, tmin = wall / 1000;
+  const size = q => { const o = outerSize(form, q, s, E, S, shear); return { ...o, b: Math.max(o.stiff, o.strong, o.slim) }; };
+  const fits = q => { const { b } = size(q); return b <= cap && b * q >= tmin; };
+  let lo = thinnest, hi = thickest;
+  if (!fits(lo)) {
+    if (fits(hi)) { for (let i = 0; i < 22; i++) { const m = Math.sqrt(lo * hi); if (fits(m)) hi = m; else lo = m; } lo = hi; }
+    else lo = thickest;
+  }
+  // Area against wall has one lowest point: search it between the thinnest wall that fits and the thickest
+  let a = Math.log(lo), b = Math.log(thickest);
+  const area = x => { const o = size(Math.exp(x)); return o.area * o.b ** 2; }, g = (Math.sqrt(5) - 1) / 2;
+  let x1 = b - g * (b - a), x2 = a + g * (b - a), f1 = area(x1), f2 = area(x2);
+  for (let i = 0; i < 18; i++) {
+    if (f1 <= f2) { b = x2; x2 = x1; f2 = f1; x1 = b - g * (b - a); f1 = area(x1); }
+    else { a = x1; x1 = x2; f1 = f2; x2 = a + g * (b - a); f2 = area(x2); }
+  }
+  let q = area(Math.log(lo)) <= Math.min(f1, f2) ? lo : Math.exp(f1 <= f2 ? x1 : x2);
+  const o = size(q), b0 = Math.max(o.b, tmin / q);   // a tiny part still needs the smallest wall
+  const by = b0 > o.b * 1.001 ? "wall" : o.stiff >= o.b * .999 ? "stiff" : o.slim >= o.b * .999 ? "slim" : "strong";
+  return { size: b0, wall: b0 * q, area: o.area * b0 ** 2, by };
+}
+
+// Smallest section that keeps deflection and stress. E and S in Pa, lengths in m
+function section(s, form, E, S, shear, limits) {
+  const L = s.L / 1000, W = s.W / 1000, d = s.d / 1000, F = s.F, k = s.sf, load = { F, L, d, k };
+  let stiff, strong;
+  if (s.shape === "tie") {
+    stiff = F * L / (E * d); strong = F * k / S;
+    const area = Math.max(stiff, strong);
+    return { size: Math.sqrt(4 * area / Math.PI) * 1000, volume: area * L, by: stiff >= strong ? "stiff" : "strong", wall: null };
+  }
+  if (s.shape === "panel") {
+    const B = F * L ** 3 / (4 * E * W), C = .3 * F * L * shear / (E * W);
+    stiff = (B / d) ** (1 / 3);
+    for (let i = 0; i < 8; i++) { const u = B / stiff ** 3, v = C / stiff; stiff *= ((u + v) / d) ** ((u + v) / (3 * u + v)); }
+    strong = Math.sqrt(1.5 * F * L * k / (W * S));
+    const size = Math.max(stiff, strong);
+    return { size: size * 1000, volume: W * size * L, by: stiff >= strong ? "stiff" : "strong", wall: null };
+  }
+  if (form === "solid") {
+    const o = outerSize("solid", 0, load, E, S, shear), size = Math.max(o.stiff, o.strong);
+    return { size: size * 1000, volume: size ** 2 * L, by: o.stiff >= o.strong ? "stiff" : "strong", wall: null };
+  }
+  const o = thinBeam(form, load, E, S, shear, limits, bulkLimit(s, form) / 1000);
+  return { size: o.size * 1000, volume: o.area * L, by: o.by, wall: o.wall * 1000 };
+}
+
+// Deeper than this a beam or panel no longer bends the way the formulas assume
+const bulkLimit = (s, form = "solid") => s.shape === "tie" ? s.max : Math.min(s.max, s.L / (form === "solid" ? 5 : 10));
+
+// Cheapest way to make the part, without its material: volume in m³, wall in mm
+function making(m, volume, wall, n, perKg, mass) {
+  const V = volume * 1000, surface = V ** (2 / 3);
+  let best = null;
+  for (const key of m.routes) {
+    const r = PROCESSES[key];
+    if (r.thin && wall > 8) continue;
+    const once = (r.tool ? r.tool[0] + r.tool[1] * surface : 0) + r.setup * RATE;
+    const each = RATE * (r.fix + r.surf * surface) * m.work + (r.litre || 0) * V;
+    const make = once / n + each, waste = mass * perKg * r.waste;
+    if (!best || make + waste < best.make + best.waste) best = { key, make, waste, share: r.waste };
+  }
+  return best;
+}
+
+// The part in one material and form: typical value, and the range from its best to its worst grade
+function partIn(m, p, s, form) {
+  const GPa = 1e9, MPa = 1e6, limits = m.forms[form] || [15, 1, 1.2];
+  const typ = section(s, form, mid(p.E) * GPa, p.S[0] * MPa, m.shear, limits);
+  const best = section(s, form, p.E[1] * GPa, p.S[1] * MPa, m.shear, limits), worst = section(s, form, p.E[0] * GPa, p.S[0] * MPa, m.shear, limits);
+  const mass = typ.volume * mid(p.rho), lo = best.volume * p.rho[0], hi = worst.volume * p.rho[1];
+  const stock = form === "solid" ? 1 : limits[2], perKg = mid(p.eur) * stock;
+  const made = making(m, typ.volume, typ.wall ?? typ.size, s.n, perKg, mass), keep = 1 + made.share;
+  const material = mass * perKg * keep;
+  return { by: typ.by, form, wall: typ.wall, how: made.key, material, make: made.make, fits: atMost([best.size, worst.size], bulkLimit(s, form)),
+    typ: { size: typ.size, mass, cost: material + made.make, foot: mass * mid(p.co2) },
+    // Making a part costs between 0.6 and 1.6 times the estimate
+    range: { size: [best.size, worst.size].sort((a, b) => a - b), mass: [lo, hi], cost: [lo * p.eur[0] * stock * keep + made.make * .6, hi * p.eur[1] * stock * keep + made.make * 1.6], foot: [lo * p.co2[0], hi * p.co2[1]] } };
+}
+// "any" takes the form that suits the goal best among those the material comes in
+function makePart(m, p, s) {
+  if (s.shape !== "beam") return partIn(m, p, s, "solid");
+  if (s.section !== "any") return partIn(m, p, s, s.section);
+  return ["solid", ...Object.keys(m.forms)].map(f => partIn(m, p, s, f)).reduce((a, b) => b.fits > a.fits || (b.fits === a.fits && b.typ[s.goal] < a.typ[s.goal]) ? b : a);
+}
+
+// 2 = the whole range keeps the limit, 1 = part of it, 0 = none
+const atLeast = (r, v) => r[0] >= v ? 2 : r[1] >= v ? 1 : 0;
+const atMost = (r, v) => r[1] <= v ? 2 : r[0] <= v ? 1 : 0;
+
+function judge(m, p, part, s) {
+  const marks = {};
+  for (const [key, v] of Object.entries(s.limits)) {
+    const { prop, dir } = LIMITS[key];
+    marks[key] = (dir === "min" ? atLeast : atMost)(p[prop], v);
+  }
+  if (s.T > 20) marks.heat = atLeast(p.T, s.T);
+  marks.size = part.fits;
+  if (s.shape === "beam" && s.section !== "any" && s.section !== "solid") marks.form = m.forms[s.section] ? 2 : 0;
+  if (s.flags.has("salt")) marks.salt = m.salt;
+  if (s.flags.has("insulator")) marks.insulator = m.insulator ? 2 : 0;
+  if (s.flags.has("clear")) marks.clear = m.clear ? 2 : 0;
+  const values = Object.values(marks);
+  return { marks, level: Math.min(...values) };
+}
+
+// Sizing is the slow step and does not depend on the limits, so moving a slider reuses it
+const sized = { key: "", parts: null };
+function sizeAll(s) {
+  const key = JSON.stringify([s.shape, s.section, s.goal, ...Object.keys(NUMBERS).map(k => s[k])]);
+  if (sized.key !== key) { sized.key = key; sized.parts = MATERIALS.map(m => { const p = atTemperature(m, s.T); return { p, part: makePart(m, p, s) }; }); }
+  return sized.parts;
+}
+
+let result = null;
+function evaluate(s) {
+  const sizes = sizeAll(s);
+  const rows = MATERIALS.map((m, i) => {
+    const { p, part } = sizes[i], { marks, level } = judge(m, p, part, s);
+    return { m, p, part, marks, level: s.hidden.has(m.family) ? 0 : level, hidden: s.hidden.has(m.family), fits: level };
+  });
+  const byId = new Map(rows.map(r => [r.m.id, r]));
+  const left = rows.filter(r => r.level > 0).sort((a, b) => a.part.typ[s.goal] - b.part.typ[s.goal]);
+  const winner = left.find(r => r.level === 2) || left[0] || null;
+  // What each limit rules out, and what only it rules out
+  const why = {};
+  for (const r of rows) {
+    if (r.hidden) continue;
+    const failed = Object.keys(r.marks).filter(k => r.marks[k] === 0);
+    for (const k of failed) {
+      why[k] ||= { out: 0, solo: 0 };
+      why[k].out++;
+      if (failed.length === 1) why[k].solo++;
+    }
+  }
+  return { rows, byId, left, winner, why, pass: left.filter(r => r.level === 2).length, some: left.filter(r => r.level === 1).length };
+}
+
+const valueOf = (row, prop) => PROPS[prop].part ? row.part.range[prop] : row.p[prop];
+const centreOf = (row, prop) => PROPS[prop].part ? row.part.typ[prop] : row.p[prop] && mid(row.p[prop]);
+
+// Full range of every property over all materials, for the sliders and the small range bars
+const EXTENT = Object.fromEntries(Object.keys(PROPS).filter(k => !PROPS[k].part).map(k => {
+  const all = MATERIALS.map(m => m.p[k]).filter(Boolean);
+  return [k, [Math.min(...all.map(r => r[0])), Math.max(...all.map(r => r[1]))]];
+}));
+
+// ===================================================================
+//  Link: every input is kept behind the # of the address
+// ===================================================================
+const limitRange = key => { const [lo, hi] = EXTENT[LIMITS[key].prop]; return [lo / 2, hi * 2]; };   // what a limit may be set to
+const known = (value, list) => list.includes(value) ? value : null;
+function encodeState() {
+  const q = new URLSearchParams();
+  for (const k of ["shape", "section", ...Object.keys(NUMBERS), "goal"]) q.set(k, state[k]);
+  for (const [k, v] of Object.entries(state.limits)) q.set(k, v);
+  if (state.flags.size) q.set("need", [...state.flags].join("."));
+  if (state.hidden.size) q.set("hide", [...state.hidden].join("."));
+  q.set("x", state.x); q.set("y", state.y);
+  if (state.zoom) q.set("zoom", "1");
+  q.set("ref", state.ref);
+  if (state.compare.length) q.set("cmp", state.compare.join("."));
+  return q.toString();
+}
+// Reads a link. Anything unknown or out of range is left at its default; returns false if that happened
+function decodeState(text) {
+  const q = new URLSearchParams(text), next = fromExample("arm");
+  let clean = true;
+  // Not one of our links at all: start with the first example
+  if (![...q.keys()].some(k => k in NUMBERS || k in LIMITS || ["shape", "section", "goal", "need", "hide", "x", "y", "ref", "cmp"].includes(k))) { state = next; return false; }
+  const take = (key, read, use) => {
+    if (!q.has(key)) return;
+    const v = read(q.get(key));
+    if (v === null) clean = false; else use(v);
+  };
+  const number = ([lo, hi], whole) => t => { const v = Number(t); return t.trim() !== "" && v >= lo && v <= hi && (!whole || Number.isInteger(v)) ? v : null; };
+  const many = list => t => { const all = t.split("."), good = [...new Set(all)].filter(v => list.includes(v)); if (good.length !== all.length) clean = false; return good; };
+  take("shape", t => known(t, SHAPES), v => next.shape = v);
+  take("section", t => known(t, SECTIONS), v => next.section = v);
+  take("goal", t => known(t, GOALS), v => next.goal = v);
+  for (const [k, n] of Object.entries(NUMBERS)) take(k, number(n.range, n.whole), v => next[k] = v);
+  next.limits = {};
+  for (const [k, l] of Object.entries(LIMITS)) take(k, number(limitRange(k)), v => next.limits[k] = v);
+  take("need", many(FLAGS), v => next.flags = new Set(v));
+  take("hide", many(Object.keys(FAMILIES)), v => next.hidden = new Set(v));
+  take("x", t => known(t, Object.keys(PROPS)), v => next.x = v);
+  take("y", t => known(t, Object.keys(PROPS)), v => next.y = v);
+  next.zoom = q.get("zoom") === "1";
+  take("ref", t => known(t, [...BY_ID.keys()]), v => next.ref = v);
+  take("cmp", many([...BY_ID.keys()]), v => next.compare = v.slice(0, 5));
+  state = next;
+  return clean;
+}
+let hashTimer = 0;
+function saveLink() {
+  clearTimeout(hashTimer);
+  hashTimer = setTimeout(() => { try { history.replaceState(null, "", "#" + encodeState()); } catch (e) {} }, 400);
+}
+
+// ===================================================================
+//  Words and numbers
+// ===================================================================
+const t = (key, vars) => {
+  const text = key.split(".").reduce((o, k) => o?.[k], TEXT[lang]);
+  return vars ? text.replace(/\{(\w+)\}/g, (_, k) => vars[k]) : text;
+};
+const locale = () => lang === "de" ? "de-DE" : "en-GB";
+const nf = {};
+function fmt(v, digits = 3) {
+  if (!Number.isFinite(v)) return "–";
+  const key = locale() + digits + (Math.abs(v) >= 1000);
+  // From 1,000 upwards whole numbers are easier to read than rounded ones
+  nf[key] ||= new Intl.NumberFormat(locale(), Math.abs(v) >= 1000 ? { maximumFractionDigits: 0 } : { maximumSignificantDigits: digits });
+  return nf[key].format(v);
+}
+const range = r => !r ? "–" : r[0] === r[1] ? fmt(r[0]) : `${fmt(r[0])}–${fmt(r[1])}`;
+const propName = k => PROPS[k][lang];
+const shortName = m => m.short[lang];
+const isDark = () => { const d = document.documentElement.dataset.theme; return d ? d === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; };
+
+// Builds an element: h("p", { class: "x" }, "text", child)
+function h(tag, attrs = {}, ...children) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (v === true) el.setAttribute(k, "");
+    else if (v !== false && v != null) el.setAttribute(k, v);
+  }
+  el.append(...children.filter(c => c != null && c !== false));
+  return el;
+}
+const NS = "http://www.w3.org/2000/svg";
+function svg(tag, attrs = {}, ...children) {
+  const el = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) if (v != null) el.setAttribute(k, v);
+  el.append(...children);
+  return el;
+}
+const markPath = (kind, r) => ({
+  circle: `M${-r} 0a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`,
+  square: `M${-r * .88} ${-r * .88}h${r * 1.76}v${r * 1.76}h${-r * 1.76}z`,
+  diamond: `M0 ${-r * 1.25}L${r * 1.25} 0L0 ${r * 1.25}L${-r * 1.25} 0z`,
+  triangle: `M0 ${-r * 1.2}L${r * 1.15} ${r * .85}H${-r * 1.15}z`,
+}[kind]);
+const colour = m => `var(--${FAMILIES[m.family].group})`;
+const levelKey = l => ["out", "some", "pass"][l];
+const GLYPH = { pass: "●", some: "○", out: "×" };
+
+function toast(text) {
+  $("toast").textContent = text;
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => { $("toast").textContent = ""; }, 3500);
+}
+
+// Why a material fails or is borderline, in words
+function reasons(row) {
+  const want = row.hidden ? 0 : row.level;
+  if (row.hidden) return [t("reason.family")];
+  if (want === 2) return [];
+  return Object.keys(row.marks).filter(k => row.marks[k] === want).map(k => LIMITS[k] ? t("limit." + k) : (want === 1 && TEXT[lang].reasonSome[k]) || t("reason." + k));
+}
+const hot = () => state.T > 20;
+// Strength and stiffness carry the working temperature in their name when it is not room temperature
+const propAt = k => hot() && (k === "S" || k === "E") ? t("atT", { name: propName(k), T: fmt(state.T) }) : propName(k);
+const unitOf = k => k === "n" ? t("pieces") : NUMBERS[k].unit;
+
+// ===================================================================
+//  Inputs
+// ===================================================================
+const numLabel = k => {
+  if (k === "d" && state.shape === "tie") return t("num.dTie");
+  if (k === "max") return t({ tie: "num.maxTie", beam: "num.max", panel: "num.maxPanel" }[state.shape]);
+  return t("num." + k);
+};
+const invalid = new Set();
+
+function buildInputs() {
+  const seg = (key, keys, label, words) => {
+    $(key).setAttribute("aria-label", label);
+    $(key).replaceChildren(...keys.map(k => h("button", { type: "button", "aria-pressed": String(state[key] === k), "data-k": k, onclick: () => { state[key] = k; refresh(); $(key).querySelector(`[data-k=${k}]`).focus({ preventScroll: true }); } }, t(`${words}.${k}`))));
+  };
+  const beam = state.shape === "beam";
+  seg("shape", SHAPES, t("shapeLabel"), "shape");
+  seg("section", SECTIONS, t("sectionLabel"), "section");
+  seg("goal", GOALS, t("goal"), "goals");
+  $("section").hidden = $("sectionName").hidden = !beam;
+  $("sectionHint").textContent = beam ? t("sectionHint." + state.section) : state.shape === "tie" ? t("tieHint") : "";
+
+  $("numbers").replaceChildren(...Object.entries(NUMBERS).filter(([, n]) => !n.only || n.only === state.shape).map(([k, n]) => {
+    const input = h("input", { type: "number", inputmode: "decimal", step: n.whole ? 1 : "any", min: n.range[0], max: n.range[1], "data-num": k });
+    input.value = state[k];
+    input.addEventListener("input", () => {
+      const v = input.valueAsNumber, ok = v >= n.range[0] && v <= n.range[1] && (!n.whole || Number.isInteger(v));
+      input.classList.toggle("bad", !ok);
+      if (ok) { invalid.delete(k); state[k] = v; } else invalid.add(k);
+      update();
+    });
+    return h("label", { class: "num" }, numLabel(k), input, h("span", {}, unitOf(k)));
+  }), h("p", { class: "hint", id: "bulk" }));
+  invalid.clear();
+
+  $("limitList").replaceChildren(...Object.entries(LIMITS).map(([k, l]) => {
+    const [lo, hi] = limitRange(k), unit = PROPS[l.prop].unit;
+    // The same limit as a number, for an exact value
+    const typed = h("input", { type: "number", inputmode: "decimal", step: "any", min: lo, max: hi, id: "n-" + k, placeholder: t("any"), "aria-label": t("typed", { name: t("limit." + k), unit }) });
+    const error = h("p", { class: "hint limit-err", role: "alert", hidden: true }, t("limitErr", { name: t("limit." + k), lo: fmt(lo), hi: fmt(hi), unit }));
+    typed.addEventListener("input", () => {
+      const v = typed.valueAsNumber, empty = typed.value === "" && !typed.validity.badInput, ok = empty || (v >= lo && v <= hi);
+      typed.classList.toggle("bad", !ok); error.hidden = ok;
+      if (!ok) return;
+      if (empty) delete state.limits[k]; else state.limits[k] = v;
+      update();
+    });
+    // Leaving the field puts back the value that counts
+    typed.addEventListener("change", () => { typed.classList.remove("bad"); error.hidden = true; typed.value = state.limits[k] ?? ""; });
+    const slider = h("input", { type: "range", min: 0, max: 100, step: 1, id: "l-" + k, "aria-label": t("limit." + k) });
+    slider.addEventListener("input", () => {
+      const v = sliderValue(k, +slider.value);
+      if (v === null) delete state.limits[k]; else state.limits[k] = v;
+      typed.value = v ?? ""; typed.classList.remove("bad"); error.hidden = true;   // Safari leaves the focus in the number field
+      update();
+    });
+    return h("div", { class: "limit", id: "b-" + k },
+      h("div", { class: "limit-top" }, h("span", {}, t("limit." + k)), h("span", { class: "typed" }, h("span", { "aria-hidden": "true" }, l.dir === "min" ? "≥" : "≤"), typed, h("small", { "aria-hidden": "true" }, unit))),
+      svg("svg", { viewBox: "0 0 1000 11", preserveAspectRatio: "none", "aria-hidden": "true" }, svg("path", { class: "off", "vector-effect": "non-scaling-stroke", stroke: "var(--out)", "stroke-width": 1.2, fill: "none" }), svg("path", { class: "on", "vector-effect": "non-scaling-stroke", stroke: "var(--ink)", "stroke-width": 1.4, fill: "none" })),
+      slider, error);
+  }));
+  $("flagList").replaceChildren(...FLAGS.map(f => {
+    const box = h("input", { type: "checkbox" });
+    box.checked = state.flags.has(f);
+    box.addEventListener("change", () => { box.checked ? state.flags.add(f) : state.flags.delete(f); update(); });
+    return h("label", { class: "check" }, box, t("flag." + f));
+  }));
+}
+
+// Slider position 0–100 on a logarithmic scale; the "no limit" end switches the limit off
+const place = (prop, v) => { const [lo, hi] = EXTENT[prop]; return Math.min(1, Math.max(0, Math.log(v / lo) / Math.log(hi / lo))); };
+function sliderValue(key, pos) {
+  const { prop, dir } = LIMITS[key], [lo, hi] = EXTENT[prop];
+  if (dir === "min" ? pos <= 0 : pos >= 100) return null;
+  const raw = lo * (hi / lo) ** (pos / 100), unit = 10 ** Math.floor(Math.log10(raw));
+  // Round to numbers a person would type: 1, 1.2, 1.5, 2, 2.5, 3 ...
+  const nice = [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 7, 8, 9, 10].reduce((a, b) => Math.abs(Math.log(b * unit / raw)) < Math.abs(Math.log(a * unit / raw)) ? b : a) * unit;
+  return +nice.toPrecision(3);
+}
+function syncLimits() {
+  for (const [k, { prop, dir }] of Object.entries(LIMITS)) {
+    const v = state.limits[k], on = v !== undefined, slider = $("l-" + k);
+    // Leave a slider alone while its own rounding agrees with it, so the thumb does not jump under the finger
+    if ((sliderValue(k, +slider.value) ?? undefined) !== v) slider.value = on ? Math.min(99, Math.max(1, Math.round(place(prop, v) * 100))) : dir === "min" ? 0 : 100;
+    const text = on ? t(dir === "min" ? "atLeast" : "atMost", { v: `${fmt(v)} ${PROPS[prop].unit}` }) : t("any");
+    if (document.activeElement !== $("n-" + k)) $("n-" + k).value = v ?? "";
+    slider.setAttribute("aria-valuetext", text);
+    $("b-" + k).classList.toggle("on", on);
+    let kept = "", lost = "";
+    for (const { p } of result.rows) {
+      const x = (place(prop, mid(p[prop])) * 1000).toFixed(1), ok = !on || (dir === "min" ? atLeast : atMost)(p[prop], v) > 0;
+      if (ok) kept += `M${x} 0V11`; else lost += `M${x} 3V11`;
+    }
+    $("b-" + k).querySelector(".on").setAttribute("d", kept);
+    $("b-" + k).querySelector(".off").setAttribute("d", lost);
+  }
+  const n = Object.keys(state.limits).length + state.flags.size;
+  $("limitCount").textContent = n ? t("limitsOn", { n }) : t("limitsNone");
+  $("limitReset").hidden = !n;
+}
+
+function drawSketch() {
+  const ink = { stroke: "var(--ink)", "stroke-width": 1.5, fill: "none", "stroke-linejoin": "round" }, soft = { ...ink, stroke: "var(--ink-2)", "stroke-width": 1 };
+  const body = { ...ink, fill: "var(--accent-soft)" }, text = { fill: "var(--ink-2)", "font-size": 12, "text-anchor": "middle" };
+  const arrow = (x1, y1, x2, y2) => { const a = Math.atan2(y2 - y1, x2 - x1), p = d => `${x2 - 8 * Math.cos(a + d)} ${y2 - 8 * Math.sin(a + d)}`; return svg("path", { ...ink, stroke: "var(--accent)", d: `M${x1} ${y1}L${x2} ${y2}M${p(.45)}L${x2} ${y2}L${p(-.45)}` }); };
+  const word = (x, y, s) => { const el = svg("text", { ...text, x, y }); el.textContent = s; return el; };
+  const len = svg("path", { ...soft, d: "M50 80H250M50 76V84M250 76V84" });
+  let parts;
+  if (state.shape === "tie") parts = [
+    svg("path", { ...ink, d: "M50 18V54M50 22l-8 6M50 32l-8 6M50 42l-8 6" }), svg("rect", { ...body, x: 50, y: 28, width: 200, height: 16 }), arrow(252, 36, 284, 36), word(270, 26, "F")];
+  else {
+    const supports = svg("path", { ...ink, d: "M56 50l-8 12h16zM244 50l-8 12h16z" });
+    parts = state.shape === "beam"
+      ? [svg("rect", { ...body, x: 50, y: 36, width: 200, height: 14 }), supports, arrow(150, 6, 150, 33), word(162, 17, "F")]
+      : [svg("path", { ...body, d: "M50 42L78 26H278L250 42V50H50zM50 42H250M250 42L278 26V34L250 50" }), supports, svg("path", { ...soft, "stroke-dasharray": "3 3", d: "M150 42L178 26" }), arrow(164, 4, 164, 31), word(176, 15, "F")];
+  }
+  // The cross-section of the best beam, beside it
+  if (state.shape === "beam") {
+    const form = state.section !== "any" ? state.section : result.winner?.part.form || "solid";
+    parts.push(svg("path", { ...body, "fill-rule": "evenodd", d: { solid: "M266 6h22v22h-22z", tube: "M266 6h22v22h-22zM270 10h14v14h-14z", i: "M269 4h16v4h-6v18h6v4h-16v-4h6v-18h-6z" }[form] }));
+  }
+  $("sketch").replaceChildren(...parts, len, word(150, 75, "L"));
+}
+
+// ===================================================================
+//  Chart
+// ===================================================================
+const chart = { w: 0, h: 0, now: new Map(), nodes: new Map(), raf: 0, box: null };
+const smooth = matchMedia("(prefers-reduced-motion: reduce)");
+
+// Slope of the equal-weight (cost, CO₂) line, or null if these axes have none
+const LINE_GOAL = { rho: "mass", eurL: "cost", co2L: "foot" };
+const SLOPE = { E: { tie: 1, beam: 2, panel: 3 }, S: { tie: 1, beam: 1.5, panel: 2 } };
+// Only for solid parts: a tube can be thinner in one material than in another, which bends the line
+const lineInfo = () => SLOPE[state.y] && LINE_GOAL[state.x] && (state.shape !== "beam" || state.section === "solid") ? { slope: SLOPE[state.y][state.shape], goal: LINE_GOAL[state.x] } : null;
+
+function domainOf(prop, rows) {
+  let lo = Infinity, hi = 0;
+  for (const r of rows) { const v = valueOf(r, prop); if (v) { lo = Math.min(lo, v[0]); hi = Math.max(hi, v[1]); } }
+  let a = Math.log10(lo), b = Math.log10(hi);
+  const pad = Math.max((b - a) * .06, .06);
+  a -= pad; b += pad;
+  if (b - a < .5) { const c = (a + b) / 2; a = c - .25; b = c + .25; }
+  return [a, b];
+}
+function ticksOf([a, b]) {
+  const steps = b - a < 1.2 ? [1, 1.5, 2, 3, 4, 5, 6, 8] : b - a < 2.6 ? [1, 2, 5] : [1], out = [];
+  for (let e = Math.floor(a); e <= Math.ceil(b); e++) for (const s of steps) { const l = e + Math.log10(s); if (l >= a && l <= b) out.push({ l, v: s * 10 ** e }); }
+  const most = 9;
+  return out.length > most && steps.length === 1 ? out.filter((x, i) => i % Math.ceil(out.length / most) === 0) : out;
+}
+
+function hull(points) {
+  const p = [...points].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const half = list => { const s = []; for (const q of list) { while (s.length > 1 && cross(s[s.length - 2], s[s.length - 1], q) <= 0) s.pop(); s.push(q); } s.pop(); return s; };
+  return [...half(p), ...half([...p].reverse())];
+}
+
+// Is a point inside a convex outline?
+function within([x, y], pts) {
+  let side = 0;
+  return pts.every(([x0, y0], i) => {
+    const [x1, y1] = pts[(i + 1) % pts.length], c = Math.sign((x1 - x0) * (y - y0) - (y1 - y0) * (x - x0));
+    if (!c || !side) { side ||= c; return true; }
+    return c === side;
+  });
+}
+
+function layoutChart(animate) {
+  const wrap = $("chartWrap"), w = Math.round(wrap.clientWidth);
+  if (!w) return;
+  const small = w < 560, ht = Math.round(small ? Math.min(w * 1.02, 460) : Math.min(w * .62, 560));
+  chart.w = w; chart.h = ht;
+  $("chart").setAttribute("viewBox", `0 0 ${w} ${ht}`);
+  $("chart").style.height = ht + "px";
+  const box = chart.box = { l: small ? 46 : 58, r: w - 10, t: 12, b: ht - 44 };
+  // Zoomed: the survivors, the reference and the chosen material; otherwise everything that is not hidden
+  const shown = result.rows.filter(r => !r.hidden);
+  let focus = state.zoom ? shown.filter(r => r.level > 0 || r.m.id === state.ref || r.m.id === chosenId()) : shown;
+  if (!focus.length) focus = result.rows;
+  const dx = domainOf(state.x, focus), dy = domainOf(state.y, focus);
+  const X = l => box.l + (l - dx[0]) / (dx[1] - dx[0]) * (box.r - box.l), Y = l => box.b - (l - dy[0]) / (dy[1] - dy[0]) * (box.b - box.t);
+  chart.scale = { X, Y, dx, dy };
+  const goalPos = new Map();
+  for (const r of result.rows) {
+    const vx = valueOf(r, state.x), vy = valueOf(r, state.y);
+    if (!vx || !vy || r.hidden) { goalPos.set(r.m.id, null); continue; }
+    const [x0, x1] = vx.map(v => X(Math.log10(v))), [y1, y0] = vy.map(v => Y(Math.log10(v)));
+    goalPos.set(r.m.id, { x: (x0 + x1) / 2, y: (y0 + y1) / 2, rx: Math.max((x1 - x0) / 2, 5), ry: Math.max((y1 - y0) / 2, 5) });
+  }
+  cancelAnimationFrame(chart.raf);
+  drawAxes();
+  if (!animate || smooth.matches || !chart.now.size) { chart.now = goalPos; drawMarks(); return; }
+  const from = chart.now, start = performance.now(), time = 420;
+  const step = now => {
+    const k = Math.min(1, Math.max(0, now - start) / time), e = 1 - (1 - k) ** 3;
+    chart.now = new Map([...goalPos].map(([id, to]) => {
+      const a = from.get(id);
+      return [id, !to || !a ? to : { x: a.x + (to.x - a.x) * e, y: a.y + (to.y - a.y) * e, rx: a.rx + (to.rx - a.rx) * e, ry: a.ry + (to.ry - a.ry) * e }];
+    }));
+    drawMarks(k < 1);
+    if (k < 1) chart.raf = requestAnimationFrame(step);
+  };
+  chart.raf = requestAnimationFrame(step);
+}
+
+const measure = document.createElement("canvas").getContext("2d");
+function textWidth(s, size, weight) { measure.font = `${weight} ${size}px "IBM Plex Sans", sans-serif`; return measure.measureText(s).width; }
+
+function buildChart() {
+  const root = $("chart");
+  chart.nodes.clear();
+  const layer = name => chart[name] = svg("g", { class: name });
+  root.replaceChildren(
+    svg("defs", {}, svg("clipPath", { id: "plot" }, chart.clip = svg("rect", {}))),
+    layer("frame"),
+    svg("g", { "clip-path": "url(#plot)" }, layer("hulls"), layer("line"), layer("faint"), layer("marks")),
+    layer("labels"));
+  for (const m of MATERIALS) {
+    const blob = svg("ellipse", {}), dot = svg("path", { d: markPath(FAMILIES[m.family].mark, 3.6) });
+    chart.nodes.set(m.id, { g: svg("g", {}, blob, dot), blob, dot });
+  }
+}
+
+function drawAxes() {
+  const { X, Y, dx, dy } = chart.scale, b = chart.box, out = [];
+  for (const [k, v] of Object.entries({ x: b.l, y: b.t, width: b.r - b.l, height: b.b - b.t })) chart.clip.setAttribute(k, v);
+  const text = (attrs, s) => { const el = svg("text", attrs); el.textContent = s; return el; };
+  // Numbers that would touch are left out, round ones (1, 10, 100, then 2 and 5) go first
+  const used = [], rank = v => { const s = +(v / 10 ** Math.floor(Math.log10(v) + 1e-9)).toFixed(1); return s === 1 ? 0 : s === 2 || s === 5 ? 1 : 2; };
+  for (const { l, v } of ticksOf(dx).sort((p, q) => rank(p.v) - rank(q.v) || p.l - q.l)) {
+    out.push(svg("path", { d: `M${X(l)} ${b.t}V${b.b}`, stroke: "var(--grid)" }));
+    const half = textWidth(fmt(v), 11.5, 400) / 2, x = Math.min(X(l), chart.w - half - 1);
+    if (used.some(u => Math.abs(u.x - x) < u.half + half + 7)) continue;
+    used.push({ x, half });
+    out.push(text({ x, y: b.b + 17, "text-anchor": "middle" }, fmt(v)));
+  }
+  for (const { l, v } of ticksOf(dy)) out.push(svg("path", { d: `M${b.l} ${Y(l)}H${b.r}`, stroke: "var(--grid)" }), text({ x: b.l - 7, y: Y(l) + 4, "text-anchor": "end" }, fmt(v)));
+  out.push(svg("path", { d: `M${b.l} ${b.t}V${b.b}H${b.r}`, stroke: "var(--ink-2)", fill: "none" }),
+    text({ x: b.r, y: b.b + 36, "text-anchor": "end" }, `${propAt(state.x)}, ${PROPS[state.x].unit} →`),
+    text({ x: b.l + 7, y: b.t + 12, class: "halo" }, `↑ ${propAt(state.y)}, ${PROPS[state.y].unit}`));
+  chart.frame.replaceChildren(...out);
+}
+
+function drawMarks(moving = false) {
+  const b = chart.box, groups = {}, front = [], back = [], chosen = chosenId();
+  for (const r of result.rows) {
+    const p = chart.now.get(r.m.id), n = chart.nodes.get(r.m.id);
+    if (!p) continue;
+    const c = colour(r.m), picked = r.m.id === chosen;
+    n.blob.setAttribute("cx", p.x); n.blob.setAttribute("cy", p.y); n.blob.setAttribute("rx", p.rx); n.blob.setAttribute("ry", p.ry);
+    n.dot.setAttribute("transform", `translate(${p.x} ${p.y})${picked ? " scale(1.5)" : ""}`);
+    const look = r.level === 2 ? [c, .32, c, 1, c, c] : r.level === 1 ? [c, .06, c, 1, "var(--surface)", c] : ["none", 0, "var(--out)", .55, "var(--out)", "none"];
+    n.blob.setAttribute("fill", look[0]); n.blob.setAttribute("fill-opacity", look[1]); n.blob.setAttribute("stroke", picked ? "var(--ink)" : look[2]);
+    n.blob.setAttribute("stroke-opacity", picked ? 1 : look[3]); n.blob.setAttribute("stroke-width", picked ? 2 : 1);
+    n.dot.setAttribute("fill", look[4]); n.dot.setAttribute("stroke", look[5]); n.dot.setAttribute("stroke-width", 1.3);
+    n.dot.setAttribute("opacity", r.level ? 1 : .8);
+    (r.level || picked ? front : back).push(n.g);
+    // Zoomed in, only the survivors shape the coloured areas; the rest would cover the view
+    if (state.zoom && !r.level) continue;
+    const pts = groups[r.m.family] ||= [];
+    for (let a = 0; a < 12; a++) pts.push([p.x + p.rx * Math.cos(a * Math.PI / 6), p.y + p.ry * Math.sin(a * Math.PI / 6)]);
+  }
+  chart.faint.replaceChildren(...back);
+  chart.marks.replaceChildren(...front);
+  const outline = Object.entries(groups).map(([f, pts]) => ({ f, pts: hull(pts) }));
+  chart.hulls.replaceChildren(...outline.map(({ f, pts }) => svg("path", { d: "M" + pts.map(q => q.map(v => v.toFixed(1)).join(" ")).join("L") + "z",
+    fill: `var(--${FAMILIES[f].group})`, stroke: `var(--${FAMILIES[f].group})`, "stroke-width": 14, "stroke-linejoin": "round", opacity: .075 })));
+  drawLine(b);
+  if (moving) chart.labels.replaceChildren(); else drawLabels(outline);
+}
+
+// Dashed line through the reference: everything on it gives a part of equal weight, cost or CO₂
+function drawLine(b) {
+  const info = lineInfo(), ref = chart.now.get(state.ref);
+  chart.lineBox = null;
+  if (!info || !ref) { chart.line.replaceChildren(); return; }
+  const { dx, dy } = chart.scale;
+  const px = (b.r - b.l) / (dx[1] - dx[0]), py = (b.b - b.t) / (dy[1] - dy[0]);
+  const m = -info.slope * py / px, at = x => ref.y + m * (x - ref.x);
+  chart.line.replaceChildren(svg("path", { d: `M${b.l} ${at(b.l)}L${b.r} ${at(b.r)}`, stroke: "var(--ink-2)", "stroke-width": 1.5, "stroke-dasharray": "6 4" }));
+  chart.lineBox = { at, m, info };
+}
+
+function drawLabels(outline) {
+  const b = chart.box, taken = [], out = [];
+  const small = chart.w < 560;
+  const free = r => r.x >= b.l + 2 && r.x + r.w <= b.r - 2 && r.y >= b.t + 16 && r.y + r.h <= b.b - 2 && !taken.some(q => r.x < q.x + q.w && r.x + r.w > q.x && r.y < q.y + q.h && r.y + r.h > q.y);
+  // A name must not land on another family's area, where it would mislabel it
+  let self = null;
+  const foreign = r => outline.some(o => o.f !== self && [0, .25, .5, .75, 1].some(k => [-6, r.h / 2, r.h + 6].some(dy => within([r.x + r.w * k, r.y + dy], o.pts))));
+  const put = (s, cls, spots, size, weight, clear) => {
+    const w = textWidth(s, size, weight) + 4, ht = size + 3;
+    for (const [x, y, anchor] of spots) {
+      const r = { x: anchor === "end" ? x - w : anchor === "middle" ? x - w / 2 : x, y: y - size, w, h: ht };
+      if (!free(r) || (clear && foreign(r))) continue;
+      taken.push(r);
+      const el = svg("text", { x, y, class: cls + " halo", "text-anchor": anchor });
+      el.textContent = s;
+      out.push(el);
+      return true;
+    }
+    return false;
+  };
+  // First the materials that matter: chosen, reference, best three
+  const names = [...new Set([chosenId(), state.ref, ...result.left.slice(0, small ? 3 : 5).map(r => r.m.id)])].filter(Boolean);
+  for (const id of names) { const p = chart.now.get(id); if (p && p.x > b.l && p.x < b.r && p.y > b.t && p.y < b.b) taken.push({ x: p.x - 5, y: p.y - 5, w: 10, h: 10 }); }
+  for (const id of names) {
+    const p = chart.now.get(id);
+    if (!p || p.x < b.l || p.x > b.r || p.y < b.t || p.y > b.b) continue;
+    const near = [[p.x, p.y - p.ry - 5, "middle"], [p.x + p.rx + 5, p.y + 4, "start"], [p.x - p.rx - 5, p.y + 4, "end"], [p.x, p.y + p.ry + 14, "middle"], [p.x + 8, p.y - 8, "start"], [p.x - 8, p.y - 8, "end"], [p.x + 8, p.y + 16, "start"], [p.x - 8, p.y + 16, "end"], [p.x, p.y - p.ry - 20, "middle"], [p.x, p.y + p.ry + 29, "middle"]];
+    put(shortName(BY_ID.get(id)), "mat-label", near, 12.5, 500);
+  }
+  if (chart.lineBox) {
+    const { at, info } = chart.lineBox, s = t("lineLabel." + info.goal, { ref: shortName(BY_ID.get(state.ref)) });
+    const spots = [];
+    for (let i = 1; i < 40; i++) { const x = b.l + (b.r - b.l) * ((i * 7 + 12) % 40) / 40, y = at(x); if (y > b.t + 20 && y < b.b - 6) spots.push([x + 8, y + 14, "start"], [x - 8, y - 6, "end"]); }
+    put(s, "", spots, 11.5, 400, true);
+  }
+  for (const { f, pts } of outline) {
+    const inside = pts.filter(([x, y]) => x > b.l && x < b.r && y > b.t && y < b.b);
+    if (!inside.length || (small && state.zoom)) continue;
+    self = f;
+    const by = (i, s) => inside.reduce((a, q) => s * q[i] > s * a[i] ? q : a), top = by(1, -1), low = by(1, 1), left = by(0, -1), right = by(0, 1);
+    put(FAMILIES[f][lang], "fam-label", [[top[0], top[1] - 11, "middle"], [low[0], low[1] + 20, "middle"], [right[0] + 11, right[1] + 4, "start"], [left[0] - 11, left[1] + 4, "end"], [top[0], top[1] - 25, "middle"], [low[0], low[1] + 34, "middle"], [right[0] + 11, right[1] + 18, "start"], [left[0] - 11, left[1] - 10, "end"], [left[0] - 11, left[1] + 18, "end"]], 11.5, 400, true);
+  }
+  chart.labels.replaceChildren(...out);
+}
+
+// The bubble under the pointer, or the nearest one within reach of a finger
+function nearest(ev) {
+  const r = $("chart").getBoundingClientRect(), x = (ev.clientX - r.left) * chart.w / r.width, y = (ev.clientY - r.top) * chart.h / r.height;
+  let best = null, score = 28;
+  for (const row of result.rows) {
+    const p = chart.now.get(row.m.id);
+    if (!p || p.x < chart.box.l || p.x > chart.box.r || p.y < chart.box.t || p.y > chart.box.b) continue;
+    const d = Math.hypot(x - p.x, y - p.y) + (row.level ? 0 : 8);
+    if (d < score) { score = d; best = row; }
+  }
+  return best && { row: best, p: chart.now.get(best.m.id) };
+}
+function showTip(hit) {
+  const tip = $("tip");
+  if (!hit) { tip.hidden = true; return; }
+  const { row, p } = hit, why = reasons(row);
+  const line = k => h("div", {}, `${range(valueOf(row, k)?.map(v => +v.toPrecision(3)))} ${PROPS[k].unit} `, h("span", {}, propAt(k)));
+  tip.replaceChildren(h("b", {}, row.m.name[lang]), line(state.y), line(state.x), h("div", {}, h("span", {}, `${GLYPH[levelKey(row.level)]} ${t(levelKey(row.level))}${why.length ? ": " + why.join(", ") : ""}`)));
+  tip.hidden = false;
+  const k = $("chart").clientWidth / chart.w, x = p.x * k, y = p.y * k, w = tip.offsetWidth, ht = tip.offsetHeight;
+  tip.style.left = Math.max(4, Math.min(x + 14 + w > chart.w ? x - w - 14 : x + 14, chart.w - w - 4)) + "px";
+  tip.style.top = Math.max(4, Math.min(y - ht / 2, chart.h - ht - 4)) + "px";
+}
+
+// ===================================================================
+//  Results
+// ===================================================================
+const chosenId = () => state.chosen || result.winner?.m.id || state.ref;
+// Euros never show more than cents
+const money = (v, digits = 3) => fmt(v, v < 1 ? Math.max(1, Math.min(digits, 3 + Math.floor(Math.log10(v)))) : digits);
+const amount = (goal, v) => goal === "cost" ? money(v) : fmt(v);
+const shapeKey = part => part.form === "solid" ? state.shape : part.form;
+const partText = (goal, part) => goal === "size" ? t("sizeText." + shapeKey(part), { v: fmt(part.typ.size), w: fmt(part.wall, 2) }) : `${amount(goal, part.typ[goal])}\u00a0${PROPS[goal].unit}`;
+const costLine = part => t("costLine", { a: money(part.material), b: money(part.make, 2), how: PROCESSES[part.how][lang], n: fmt(state.n) });
+
+function renderAnswer() {
+  const w = result.winner, ref = result.byId.get(state.ref), box = $("answer"), out = [];
+  if (!w) {
+    const solo = Object.entries(result.why).sort((a, b) => b[1].solo - a[1].solo)[0];
+    out.push(h("p", { class: "answer-name" }, t("nothing")), h("p", { class: "answer-why" }, t("nothingWhy") + " " + (solo && solo[1].solo ? t("relax", { limit: limitName(solo[0]), n: solo[1].solo }) : t("relaxNone"))));
+  } else {
+    const next = result.left.filter(r => r !== w && r.level === w.level).slice(0, 2);
+    const by = t("decides." + w.part.by + (state.shape === "tie" ? "Tie" : ""));
+    out.push(h("p", { class: "answer-kicker" }, t(`best.${state.goal}.${state.shape}`)), h("p", { class: "answer-name" }, w.m.name[lang]),
+      h("p", { class: "answer-why" }, (w.level === 1 ? t("bestPart") + " " : "") + by + (next.length ? " " + t("runner", { list: next.map(r => `${shortName(r.m)} (${partText(state.goal, r.part)})`).join(", ") }) : "")));
+    out.push(h("div", { class: "tiles" }, ...["mass", "cost", "foot", "size"].map(k => {
+      const v = w.part.typ[k], change = v / ref.part.typ[k] - 1;
+      const pct = `${change > 0 ? "+" : "−"}${fmt(Math.abs(change) * 100, 2)} %`.replace(" %", lang === "de" ? " %" : "%");
+      const name = shortName(ref.m);
+      const thin = k === "size" && w.part.form !== "solid";
+      const sub = thin ? t("shapeLine." + w.part.form, { w: fmt(w.part.wall, 2) }) : w === ref ? t("isRef") : Math.abs(change) < .005 ? t("same", { ref: name }) : change >= 2 && k !== "size" ? t("times", { v: fmt(change + 1, 2), ref: name }) : t("versus", { v: pct, ref: name });
+      return h("div", { class: "tile" }, h("div", { class: "label" }, t("tile." + k)), h("div", { class: "value" }, amount(k, v), h("small", {}, " " + (k === "size" ? t("sizeUnit." + shapeKey(w.part)) : PROPS[k].unit))), h("div", { class: "sub" }, sub));
+    })), h("p", { class: "cost-line" }, costLine(w.part)));
+    if (hot() && w.m.creep !== null && state.T >= w.m.creep) out.push(h("p", { class: "cost-line" }, t("creep")));
+  }
+  const gone = MATERIALS.length - result.left.length;
+  out.push(h("div", { class: "tally" }, ...[["pass", result.pass], ["some", result.some], ["out", gone]].map(([k, n]) => h("span", {}, h("span", { class: "glyph", "aria-hidden": "true" }, GLYPH[k]), t("tally." + k, { n })))));
+  box.replaceChildren(...out);
+  $("peekName").textContent = w ? `${shortName(w.m)}: ${partText(state.goal, w.part)}` : t("nothing");
+  $("peekSub").textContent = t("tally.pass", { n: result.pass }) + (result.some ? ", " + t("tally.some", { n: result.some }) : "");
+}
+
+const limitName = k => LIMITS[k] ? t("limit." + k) : k === "size" ? t("whySize") : k === "heat" ? t("num.T") : k === "form" ? t("whyForm") : t("flag." + k);
+
+let rankAll = false;
+function renderRank() {
+  const g = state.goal, list = result.left, show = rankAll ? list : list.slice(0, 8);
+  $("rankTitle").textContent = t("rankTitle." + g);
+  $("rankHint").textContent = list.length ? t("rankHint") : t("rankNone");
+  // Bars share one scale. One very wide range must not squash the rest, so it is cut at twice the longest bar
+  const longest = Math.max(...show.map(r => r.part.typ[g]), 0), top = Math.min(Math.max(...show.map(r => r.part.range[g][1]), 0), longest * 1.6);
+  const pct = v => Math.min(100, v / top * 100).toFixed(2) + "%";
+  $("rank").replaceChildren(...show.map((r, i) => {
+    const [lo, hi] = r.part.range[g], why = reasons(r);
+    return h("li", {}, h("button", { type: "button", "aria-current": r.m.id === chosenId() ? "true" : null, onclick: () => choose(r.m.id, true) },
+      h("span", { class: "r-no" }, String(i + 1)), h("span", { class: "r-name" }, r.m.name[lang]), h("span", { class: "r-val" }, partText(g, r.part)),
+      h("span", { class: "r-bar" + (r.level === 1 ? " part" : ""), style: `--c:${colour(r.m)}`, "aria-hidden": "true" }, h("i", { style: `width:${pct(r.part.typ[g])}` }), h("u", { style: `left:${pct(lo)};width:calc(${pct(hi)} - ${pct(lo)})` })),
+      h("span", { class: "r-sub" }, partText("size", r.part) + (why.length ? ` · ${t("some")}: ${why.join(", ")}` : ""))));
+  }));
+  $("rankMore").hidden = list.length <= 8;
+  $("rankMore").textContent = rankAll ? t("rankLess") : t("rankMore", { n: list.length });
+}
+
+function rangeBar(prop, r, c) {
+  if (!r) return h("span", { class: "rng" });
+  const a = place(prop, r[0]) * 100, b = place(prop, r[1]) * 100;
+  return h("span", { class: "rng", style: `--c:${c}`, "aria-hidden": "true" }, h("i", { style: `left:min(${a.toFixed(1)}%, calc(100% - 4px));width:${(b - a).toFixed(1)}%` }));
+}
+const about = (m, k) => m.rough.has(k) ? "~ " : "";
+// Where strength, stiffness and density, and their loss in the heat, come from
+function origin(m) {
+  const list = keys => keys.map(k => h("a", { href: SOURCES[k][1], target: "_blank", rel: "noopener" }, SOURCES[k][0]));
+  const fill = (key, keys) => { const [a, b] = t(key).split("{src}"); return [a, ...list(keys).flatMap((el, i) => i ? [i === keys.length - 1 ? t("and") : ", ", el] : [el]), b]; };
+  const { from, to = Infinity } = m.curve, known = from && state.T <= to;
+  return h("p", { class: "hint" }, ...(CHECKED[m.id] ? fill("checked", CHECKED[m.id]) : PARTLY[m.id] ? fill("partly", PARTLY[m.id]) : [t("unchecked")]),
+    ...(hot() ? [" ", ...(known ? fill("hotFrom", [from]) : [t("hotGuess")])] : []));
+}
+
+function renderDetail() {
+  const row = result.byId.get(chosenId()), m = row.m, why = reasons(row), key = levelKey(row.level), inList = state.compare.includes(m.id);
+  const part = h("p", { class: "as-part" }, h("span", {}, t("partOf")), h("br"), ["size", "mass", "cost", "foot"].map(k => partText(k, row.part)).join(", "), h("br"), h("span", {}, costLine(row.part)));
+  $("detail").replaceChildren(h("h2", {}, t("chosen")), h("p", { class: "mat-name" }, m.name[lang]),
+    h("p", { class: "state" }, h("span", { class: "glyph", "aria-hidden": "true" }, GLYPH[key]), h("b", {}, t(key)), why.length ? ": " + why.join(", ") : "", ` · ${FAMILIES[m.family][lang]}`),
+    part,
+    ...TABLE_PROPS.map(k => {
+      const p = row.p[k], kept = hot() && (k === "S" || k === "E") ? ` · ${t("ofCold", { v: fmt(p[0] / m.p[k][0] * 100, 2) })}` : "";
+      return h("div", { class: "prop" }, h("span", {}, propAt(k)), h("span", {}, about(m, k) + range(p) + " ", p ? h("small", {}, PROPS[k].unit + kept) : null), rangeBar(k, p, colour(m)));
+    }),
+    h("div", { class: "prop" }, h("span", {}, t("flag.salt")), h("span", {}, t("saltWord")[m.salt])),
+    h("p", { class: "mat-note" }, [t("note." + m.family), TEXT[lang].noteBy[m.id]].filter(Boolean).reverse().join(" ")),
+    hot() && m.creep !== null && state.T >= m.creep ? h("p", { class: "mat-note" }, t("creep")) : "",
+    origin(m), m.rough.size ? h("p", { class: "hint" }, t("roughNote")) : "",
+    h("div", { class: "btn-row" },
+      h("button", { type: "button", class: "pill", onclick: () => { state.compare = inList ? state.compare.filter(id => id !== m.id) : [...state.compare, m.id].slice(-5); update(); } }, t(inList ? "removeCompare" : "addCompare")),
+      h("button", { type: "button", class: "pill", "aria-pressed": String(state.ref === m.id), onclick: () => { state.ref = m.id; update(); } }, t(state.ref === m.id ? "isRefBtn" : "makeRef"))));
+}
+
+function renderWhy() {
+  const list = Object.entries(result.why).sort((a, b) => b[1].out - a[1].out);
+  if (!list.length) { $("why").replaceChildren(h("p", { class: "subtitle", style: "margin:0" }, t("whyNone"))); return; }
+  const n = MATERIALS.length;
+  $("why").replaceChildren(h("p", { class: "subtitle" }, t("whyHint")), h("div", { class: "why" }, ...list.map(([k, v]) => h("div", {},
+    h("span", {}, limitName(k)), h("span", { class: "num" }, t("whyLine", { n: v.out }) + (v.solo ? ", " + t("whySolo", { n: v.solo }) : "")),
+    h("span", { class: "bar", "aria-hidden": "true" }, v.out - v.solo ? h("i", { style: `width:${(v.out - v.solo) / n * 100}%` }) : null, v.solo ? h("i", { class: "solo", style: `width:${v.solo / n * 100}%` }) : null)))));
+}
+
+function renderCompare() {
+  const own = state.compare.length > 0;
+  const ids = own ? state.compare : [...new Set([...result.left.slice(0, 3).map(r => r.m.id), state.ref])];
+  const rows = ids.map(id => result.byId.get(id));
+  $("compareHint").replaceChildren(t(own ? "compareOwn" : "compareAuto"), ...(own ? [" ", h("button", { class: "text-btn", type: "button", onclick: () => { state.compare = []; update(); } }, t("compareReset"))] : []));
+  const head = h("tr", {}, h("th", {}, h("span", { class: "vh" }, t("material"))), ...rows.map(r => h("th", { scope: "col" }, shortName(r.m), own ? h("br") : null, own ? h("button", { class: "x", type: "button", "aria-label": `${t("remove")}: ${shortName(r.m)}`, onclick: () => { state.compare = state.compare.filter(id => id !== r.m.id); update(); } }, t("remove")) : null)));
+  const line = k => {
+    const { better, part, unit } = PROPS[k], values = rows.map(r => centreOf(r, k));
+    const good = values.filter(Number.isFinite), best = !better || good.length < 2 ? null : better > 0 ? Math.max(...good) : Math.min(...good);
+    const name = part ? t("tile." + k) : propAt(k);
+    return h("tr", {}, h("th", { scope: "row" }, `${name}, ${unit}`), ...rows.map((r, i) => h("td", { class: best !== null && values[i] === best ? "better" : null }, part ? amount(k, values[i]) : about(r.m, k) + range(r.p[k]))));
+  };
+  $("compareTable").replaceChildren(h("thead", {}, head), h("tbody", {},
+    h("tr", {}, h("th", { scope: "row" }, t("status")), ...rows.map(r => h("td", { style: "white-space:normal" }, `${GLYPH[levelKey(r.level)]} ${t(levelKey(r.level))}`))),
+    line("mass"), line("cost"),
+    ...[["mat", "material"], ["make", "make"]].map(([word, k]) => h("tr", { class: "part-of" }, h("th", { scope: "row" }, `${t(word)}, €`), ...rows.map(r => h("td", {}, money(r.part[k], k === "make" ? 2 : 3))))),
+    line("foot"), line("size"),
+    state.shape === "beam" ? h("tr", { class: "part-of" }, h("th", { scope: "row" }, t("form")), ...rows.map(r => h("td", { style: "white-space:normal" }, r.part.form === "solid" ? t("formWord.solid") : t("shapeLine." + r.part.form, { w: fmt(r.part.wall, 2) })))) : "",
+    ...TABLE_PROPS.map(line),
+    h("tr", {}, h("th", { scope: "row" }, t("flag.salt")), ...rows.map(r => h("td", {}, t("saltWord")[r.m.salt])))));
+}
+
+function renderData() {
+  if (!$("dataMore").open) return;
+  const q = $("search").value.trim().toLowerCase();
+  const match = m => !q || [m.name.en, m.name.de, m.short.en, m.short.de, FAMILIES[m.family][lang]].some(s => s.toLowerCase().includes(q));
+  const rows = result.rows.filter(r => match(r.m));
+  $("dataTable").replaceChildren(h("thead", {}, h("tr", {}, h("th", { scope: "col" }, t("material")), h("th", { scope: "col" }, t("status")), ...TABLE_PROPS.map(k => h("th", { scope: "col" }, `${propName(k)}, ${PROPS[k].unit}`)), h("th", { scope: "col" }, t("flag.salt")))),
+    h("tbody", {}, ...(rows.length ? rows.map(r => h("tr", {}, h("td", {}, h("button", { class: "text-btn", style: "text-align:left;border:0;padding:0", type: "button", onclick: () => choose(r.m.id, true) }, r.m.name[lang])), h("td", {}, `${GLYPH[levelKey(r.level)]} ${t(levelKey(r.level))}`), ...TABLE_PROPS.map(k => h("td", {}, about(r.m, k) + range(r.m.p[k]))), h("td", {}, t("saltWord")[r.m.salt]))) : [h("tr", {}, h("td", { colspan: TABLE_PROPS.length + 3 }, t("noMatch")))])));
+}
+
+function renderChartFrame() {
+  for (const b of $("views").children) {
+    const [x, y] = VIEWS[b.dataset.k], on = state.x === x && state.y === y, box = $("views");
+    b.setAttribute("aria-pressed", String(on));
+    if (on && (b.offsetLeft < box.scrollLeft || b.offsetLeft + b.offsetWidth > box.scrollLeft + box.clientWidth)) box.scrollLeft = b.offsetLeft - 20;
+  }
+  $("xSel").value = state.x; $("ySel").value = state.y;
+  $("zoom").setAttribute("aria-pressed", String(state.zoom));
+  for (const b of $("legend").children) b.setAttribute("aria-pressed", String(!state.hidden.has(b.dataset.k)));
+  $("legendCount").textContent = state.hidden.size ? t("groupsHidden", { n: state.hidden.size }) : "";
+  const info = lineInfo(), ref = shortName(BY_ID.get(state.ref));
+  $("chartHint").textContent = info ? t(`lineHint.${state.y}.${info.goal}`, { shape: t("shapeWord." + state.shape), ref }) : GOALS.includes(state.x) && GOALS.includes(state.y) ? t("tradeHint") : t("plainHint");
+  $("chart").setAttribute("aria-label", t("chartLabel", { x: propAt(state.x), y: propAt(state.y), pass: result.pass, some: result.some }));
+}
+
+// ===================================================================
+//  Update
+// ===================================================================
+function choose(id, scroll) {
+  state.chosen = id;
+  update();
+  // Only move the page if the details are out of sight
+  const r = $("detail").getBoundingClientRect();
+  if (scroll && (r.top < 0 || r.top > innerHeight - 160)) $("detail").scrollIntoView({ block: "start" });
+}
+
+function update() {
+  const bad = [...invalid];
+  document.body.classList.toggle("invalid", bad.length > 0);
+  $("error").hidden = !bad.length;
+  if (bad.length) { $("error").textContent = bad.map(k => t(NUMBERS[k].whole ? "numErrWhole" : "numErr", { name: numLabel(k), lo: fmt(NUMBERS[k].range[0]), hi: fmt(NUMBERS[k].range[1]), unit: unitOf(k) })).join(" "); return; }
+  result = evaluate(state);
+  const cut = bulkLimit(state), thin = bulkLimit(state, "tube"), beam = state.shape === "beam";
+  $("bulk").textContent = beam && state.section === "any" ? (thin < state.max ? t("tooBoth", { v: fmt(cut), w: fmt(thin) }) : "")
+    : beam && state.section !== "solid" ? (thin < state.max ? t("tooDeep", { v: fmt(thin) }) : "") : cut < state.max ? t("tooThick", { v: fmt(cut) }) : "";
+  drawSketch(); syncLimits(); renderAnswer(); renderChartFrame(); renderRank(); renderDetail(); renderWhy(); renderCompare(); renderData();
+  layoutChart(true);
+  for (const b of $("examples").querySelectorAll("button")) b.setAttribute("aria-pressed", String(sameAsExample(b.dataset.k)));
+  saveLink();
+}
+function sameAsExample(key) {
+  const e = fromExample(key), num = Object.keys(NUMBERS).filter(k => !NUMBERS[k].only || NUMBERS[k].only === e.shape);
+  const same = (a, b) => a.size === b.size && [...a].every(v => b.has(v));
+  return ["shape", "goal", ...(e.shape === "beam" ? ["section"] : []), ...num].every(k => e[k] === state[k]) && JSON.stringify(Object.entries(e.limits).sort()) === JSON.stringify(Object.entries(state.limits).sort()) && same(e.flags, state.flags) && !state.hidden.size;
+}
+// After a change that also changes which inputs exist
+function refresh() { buildInputs(); update(); }
+
+function applyLanguage() {
+  document.documentElement.lang = lang;
+  document.title = t("docTitle");
+  document.querySelectorAll("[data-t]").forEach(el => { el.textContent = t(el.dataset.t, { n: MATERIALS.length }); });
+  $("lang").textContent = t("langBtn"); $("lang").lang = lang === "de" ? "en" : "de";
+  $("theme").textContent = t(isDark() ? "themeLight" : "themeDark");
+  $("home").href = lang === "de" ? "../de/" : "../";
+  $("legalLink").href = "../impressum.html" + (lang === "en" ? "#en" : ""); $("privacyLink").href = "../datenschutz.html" + (lang === "en" ? "#en" : "");
+  $("search").placeholder = t("search"); $("search").setAttribute("aria-label", t("search"));
+  $("method").innerHTML = METHOD[lang];   // fixed text from this file
+  $("examples").setAttribute("aria-label", t("examples"));
+  $("examples").replaceChildren(h("span", {}, t("examples")), ...Object.keys(EXAMPLES).map(k => h("button", { type: "button", class: "pill", "data-k": k, onclick: () => { const { ref } = state; state = { ...fromExample(k), ref }; rankAll = false; refresh(); } }, t("ex." + k))));
+  $("views").setAttribute("aria-label", t("chart"));
+  $("views").replaceChildren(...Object.entries(VIEWS).map(([k, [x, y]]) => h("button", { type: "button", class: "pill", "data-k": k, onclick: () => { state.x = x; state.y = y; if (k === "trade") state.zoom = true; update(); } }, t("view." + k))));
+  for (const id of ["xSel", "ySel"]) {
+    const group = (label, part) => h("optgroup", { label }, ...Object.keys(PROPS).filter(k => !!PROPS[k].part === part).map(k => h("option", { value: k }, propName(k))));
+    $(id).replaceChildren(group(t("groupProps"), false), group(t("groupPart"), true));
+  }
+  $("legend").replaceChildren(...Object.entries(FAMILIES).map(([k, f]) => h("button", { type: "button", "data-k": k, "aria-label": t("familyToggle", { name: f[lang] }), onclick: () => { state.hidden.has(k) ? state.hidden.delete(k) : state.hidden.add(k); update(); } },
+    svg("svg", { viewBox: "-6 -6 12 12", "aria-hidden": "true" }, svg("path", { d: markPath(f.mark, 4.4), fill: `var(--${f.group})` })), f[lang])));
+  $("groupKey").replaceChildren(...["metal", "poly", "nat"].map(g => h("span", {}, svg("svg", { viewBox: "-6 -6 12 12", "aria-hidden": "true" }, svg("circle", { r: 5, fill: `var(--${g})` })), t("groups." + g))));
+  const key = (fill, stroke, dot, word) => h("span", {}, svg("svg", { viewBox: "0 0 20 12", "aria-hidden": "true" }, svg("ellipse", { cx: 10, cy: 6, rx: 9, ry: 5, fill, "fill-opacity": .32, stroke }), svg("circle", { cx: 10, cy: 6, r: 2.6, fill: dot, stroke, "stroke-width": 1.2 })), word);
+  $("stateKey").replaceChildren(key("var(--ink-2)", "var(--ink-2)", "var(--ink-2)", t("pass")), key("none", "var(--ink-2)", "var(--surface)", t("some")), key("none", "var(--out)", "var(--out)", t("out")));
+  refresh();
+}
+
+function toCsv() {
+  // German spreadsheets expect ; between cells and a comma in numbers
+  const de = lang === "de", sep = de ? ";" : ",", num = v => v == null ? "" : de ? String(v).replace(".", ",") : String(v);
+  const cell = v => /[";,\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
+  const word = de ? ["min", "max"] : ["low", "high"];
+  const head = [t("material"), t("status"), ...["mass", "cost", "foot", "size"].map(k => `${t("tile." + k)} (${PROPS[k].unit})`), `${t("mat")} (€)`, `${t("make")} (€)`, t("form"), ...TABLE_PROPS.flatMap(k => word.map(w => `${propName(k)} ${w} (${PROPS[k].unit})`)), t("flag.salt"), t("rough")];
+  const order = [...result.left, ...result.rows.filter(r => !r.level)];
+  const lines = order.map(r => [r.m.name[lang], t(levelKey(r.level)), ...["mass", "cost", "foot", "size"].map(k => num(+r.part.typ[k].toPrecision(4))), num(+r.part.material.toPrecision(3)), num(+r.part.make.toPrecision(2)), t("formWord." + r.part.form), ...TABLE_PROPS.flatMap(k => r.m.p[k] ? r.m.p[k].map(num) : ["", ""]), t("saltWord")[r.m.salt], [...r.m.rough].map(propName).join(" / ")]);
+  return "\ufeff" + [head, ...lines].map(l => l.map(cell).join(sep)).join("\r\n") + "\r\n";
+}
+
+// ===================================================================
+//  Events
+// ===================================================================
+$("lang").addEventListener("click", () => {
+  lang = lang === "de" ? "en" : "de";
+  try { history.replaceState(null, "", location.pathname + (lang === "de" ? "?lang=de" : "") + "#" + encodeState()); } catch (e) {}
+  applyLanguage();
+});
+$("theme").addEventListener("click", () => {
+  document.documentElement.dataset.theme = isDark() ? "light" : "dark";
+  try { localStorage.setItem("theme", document.documentElement.dataset.theme); } catch (e) {}   // same choice as on the portfolio
+  $("theme").textContent = t(isDark() ? "themeLight" : "themeDark");
+});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { $("theme").textContent = t(isDark() ? "themeLight" : "themeDark"); });
+$("xSel").addEventListener("change", e => { state.x = e.target.value; update(); });
+$("ySel").addEventListener("change", e => { state.y = e.target.value; update(); });
+$("zoom").addEventListener("click", () => { state.zoom = !state.zoom; update(); });
+$("rankMore").addEventListener("click", () => { rankAll = !rankAll; renderRank(); });
+$("limitReset").addEventListener("click", () => { state.limits = {}; state.flags.clear(); refresh(); $("limitGroup").querySelector("summary").focus({ preventScroll: true }); });
+$("search").addEventListener("input", () => { $("dataMore").open = true; renderData(); });
+$("dataMore").addEventListener("toggle", renderData);
+$("chart").addEventListener("pointermove", ev => { if (ev.pointerType === "mouse") showTip(nearest(ev)); });
+$("chart").addEventListener("pointerleave", ev => { if (ev.pointerType === "mouse") showTip(null); });
+$("chart").addEventListener("click", ev => { const hit = nearest(ev); showTip(hit); if (hit) choose(hit.row.m.id, false); });
+document.addEventListener("pointerdown", ev => { if (!ev.target.closest("#chart")) $("tip").hidden = true; });
+
+document.querySelectorAll(".menu-panel button").forEach(b => b.addEventListener("click", () => { $("menu").open = false; }));
+document.addEventListener("click", ev => { if (!ev.target.closest("#menu")) $("menu").open = false; });
+document.addEventListener("keydown", ev => { if (ev.key === "Escape") { $("tip").hidden = true; if ($("menu").open) { $("menu").open = false; $("menu").querySelector("summary").focus(); } } });
+$("btnLink").addEventListener("click", async () => {
+  const url = location.href.split("#")[0] + "#" + encodeState();
+  try { await navigator.clipboard.writeText(url); toast(t("linkCopied")); } catch (e) { prompt(t("linkCopy"), url); }
+});
+$("btnCsv").addEventListener("click", () => {
+  const url = URL.createObjectURL(new Blob([toCsv()], { type: "text/csv;charset=utf-8" })), a = h("a", { href: url, download: t("file") + ".csv" });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+$("btnPrint").addEventListener("click", () => print());
+
+// Phones: the bar at the bottom shows the answer until the answer itself is on screen
+$("peek").addEventListener("click", () => $("answer").scrollIntoView({ block: "start" }));
+new IntersectionObserver(([e]) => $("peek").classList.toggle("away", e.isIntersecting || e.boundingClientRect.top < 0), { rootMargin: "0px 0px -80px 0px" }).observe($("answer"));
+
+// Redraw when the chart gets a new width, including for printing
+let lastWidth = 0;
+new ResizeObserver(() => { const w = $("chartWrap").clientWidth; if (w && w !== lastWidth) { lastWidth = w; $("tip").hidden = true; layoutChart(false); } }).observe($("chartWrap"));
+document.fonts?.ready.then(() => layoutChart(false));
+
+// A link pasted into a tab that already shows the page
+addEventListener("hashchange", () => {
+  if (location.hash.slice(1) === encodeState()) return;
+  if (!decodeState(location.hash.slice(1))) toast(t("badLink"));
+  refresh();
+});
+
+// On a phone the limits start folded, so the page is not one long list of sliders
+if (matchMedia("(max-width: 960px)").matches) $("limitGroup").open = false;
+// The names of the ten material groups and the method take a whole phone screen each, so they start folded there
+const phone = matchMedia("(max-width: 760px)");
+const fold = () => { $("legendBox").open = $("methodBox").open = !phone.matches; };
+phone.addEventListener("change", fold);
+fold();
+buildChart();
+const linkOk = !location.hash || decodeState(location.hash.slice(1));
+applyLanguage();
+if (!linkOk) toast(t("badLink"));
+</script>
+</body>
+</html>
