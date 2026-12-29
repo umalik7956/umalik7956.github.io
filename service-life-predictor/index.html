@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nTD+165AR4jeRn4Phlh1w8gMgjMoJNJqxoFT5g3dvWE=' 'sha256-NIfesB6w/7YUbxblX/+6rYS/zHMNxdfrk0aINSQouUU=' 'sha256-W/1s9G+/aYdQhL9tYIrPzZ1F1gx73s4L1iI52NZHG1s='; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nTD+165AR4jeRn4Phlh1w8gMgjMoJNJqxoFT5g3dvWE=' 'sha256-DdETb7r8jFsPPZ1ANhzV24wmFqTVifS2jvlZZV6R5E4=' 'sha256-W/1s9G+/aYdQhL9tYIrPzZ1F1gx73s4L1iI52NZHG1s='; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Service Life Predictor – From Ageing Tests to Years | Umar Malik</title>
 <meta name="description" content="Predict how long a plastic part lasts from ageing tests at higher temperatures: Arrhenius fit, 95% interval and plain warnings, in the browser. By Umar Malik.">
@@ -695,6 +695,7 @@ const SHAPES = { exponential: { log: true, free: false }, linear: { log: false, 
 const REACHED = 0.95;   // share of the change after which the end of life counts as reached,
 const BACK = 0.90;      // unless most of the later measurements are back below this share
 const BEYOND = 1.25;    // the property does not level off there if half of the values past the end of life are beyond this
+const NO_ENERGY = 1e-3; // kJ/mol. Less is only rounding: 100 °C would age a material just 0.01 % faster than 20 °C
 
 const inverseKelvin = celsius => 1 / (celsius + 273.15);
 const exp = x => Math.exp(Math.min(x, 700));      // without an overflow for lives beyond any meaning
@@ -811,7 +812,7 @@ function fit(rows, shape, end, oven = 0, drop = 0) {
   const joint = fitCurves(data, arrhenius, [own.start, my - slope * mx, slope, ...temps.map(() => 0)], free, { n: own.n, noise, held: coef => coef.slice(2) });
   const cov = [1, 2].map(i => [1, 2].map(j => joint.cov[i][j]));
   if (!cov.flat().every(Number.isFinite)) throw new BadData("The measurements do not show how the ageing depends on the temperature. Results from longer ageing times or more temperatures are needed.");
-  if (joint.coef[1] <= 0) throw new BadData("The material does not age faster at higher temperatures, so there is nothing to extrapolate. Check the temperature column.");
+  if (joint.coef[1] < NO_ENERGY) throw new BadData("The material does not age faster at higher temperatures, so there is nothing to extrapolate. Check the temperature column.");
 
   // Do the lives lie on one line, as closely as measurements and ovens allow? The further they are off, the less sure
   // is the prediction (Birge ratio)
@@ -1032,7 +1033,7 @@ function nextTests(result, service, unit, longest) {
       const after = fit([...result.rows, ...expectedRows(result, celsius, time * per, usualNumber(result))], result.shape, result.end, result.oven, result.drop);
       if (after.tests.every(test => test.visible || test.temperature !== celsius)) found.push([`${short(celsius)} °C for ${grouped(time)} ${unit}`, after]);
     } catch (error) {
-      if (!(error instanceof BadData)) throw error;     // some studies are so unclear that one more test turns the fit around
+      if (!(error instanceof BadData)) throw error;     // some studies are so unclear that they cannot be fitted with one more test
     }
   }
   const width = ([, after]) => lifeAt(after, service)[2] / cautiousAt(after, service);
