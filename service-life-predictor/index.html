@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nTD+165AR4jeRn4Phlh1w8gMgjMoJNJqxoFT5g3dvWE=' 'sha256-NIfesB6w/7YUbxblX/+6rYS/zHMNxdfrk0aINSQouUU=' 'sha256-W/1s9G+/aYdQhL9tYIrPzZ1F1gx73s4L1iI52NZHG1s='; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Service Life Predictor – From Ageing Tests to Years | Umar Malik</title>
+<meta name="description" content="Predict how long a plastic part lasts from ageing tests at higher temperatures: Arrhenius fit, 95% interval and plain warnings, in the browser. By Umar Malik.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<style>
+  /* Same paper, ink and type as the portfolio; without its font files the page falls back to system fonts */
+  @font-face { font-family: "Newsreader"; src: url(../assets/fonts/newsreader.woff2) format("woff2"); font-weight: 400 500; font-display: swap; }
+  @font-face { font-family: "IBM Plex Sans"; src: url(../assets/fonts/plex-sans.woff2) format("woff2"); font-weight: 400 500; font-display: swap; }
+  :root {
+    color-scheme: light;
+    --serif: "Newsreader", Georgia, serif; --sans: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --page: #f4f1ea; --surface: #faf8f3; --surface-2: #f4f1ea; --ink: #17181c; --ink-2: #5d5d61;
+    --grid: #e2ddd1; --axis: #c2bcad; --border: #d6d0c3; --on-ink: #f4f1ea; --accent: #2a3f9e; --accent-soft: color-mix(in srgb, #2a3f9e 10%, transparent);
+    --warn: #8a6d12; --good: #2f7355; --critical: #a8242f;
+    /* The prediction, and the test temperatures from the coldest to the hottest: one hue, even steps, checked for colour-blind readers in both themes */
+    --life: #3249a9; --t0: #f38594; --t1: #db6f82; --t2: #c35a70; --t3: #ac465e; --t4: #94314d; --t5: #7e1b3d; --t6: #67002d;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --page: #111215; --surface: #18191d; --surface-2: #111215; --ink: #ece8df; --ink-2: #a6a29a;
+      --grid: #2c2d31; --axis: #4a4b50; --border: #35363b; --on-ink: #111215; --accent: #9fb1ff; --accent-soft: color-mix(in srgb, #9fb1ff 14%, transparent);
+      --warn: #d8bd62; --good: #7fc4a2; --critical: #f08a90;
+      --life: #8296f0; --t0: #913e56; --t1: #a75167; --t2: #bd6579; --t3: #d4798b; --t4: #eb8d9d; --t5: #ffa5b1; --t6: #fec7cc;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #111215; --surface: #18191d; --surface-2: #111215; --ink: #ece8df; --ink-2: #a6a29a;
+    --grid: #2c2d31; --axis: #4a4b50; --border: #35363b; --on-ink: #111215; --accent: #9fb1ff; --accent-soft: color-mix(in srgb, #9fb1ff 14%, transparent);
+    --warn: #d8bd62; --good: #7fc4a2; --critical: #f08a90;
+    --life: #8296f0; --t0: #913e56; --t1: #a75167; --t2: #bd6579; --t3: #d4798b; --t4: #eb8d9d; --t5: #ffa5b1; --t6: #fec7cc;
+  }
+  * { box-sizing: border-box; font-synthesis: none; }
+  [hidden] { display: none !important; }
+  body { margin: 0; font-family: var(--sans); background: var(--page); color: var(--ink); -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; }
+  button, input, select { font: inherit; color: inherit; touch-action: manipulation; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  p { margin: 0; text-wrap: pretty; } b, strong { font-weight: 500; }
+  a { color: var(--accent); text-underline-offset: 3px; }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* ---------- Header ---------- */
+  .top { max-width: 1400px; margin: 0 auto; padding: 22px 32px 18px; display: flex; justify-content: space-between; align-items: flex-end; gap: 14px 24px; flex-wrap: wrap; }
+  .topline { border-bottom: 1px solid var(--ink); }
+  .eyebrow { font-size: .85rem; color: var(--ink-2); }
+  h1 { font-family: var(--serif); font-size: 2.3rem; line-height: 1.1; margin: 6px 0; font-weight: 400; letter-spacing: -.025em; }
+  .top p { color: var(--ink-2); max-width: 760px; line-height: 1.45; }
+  .row { display: flex; gap: 8px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; background: transparent; border: 1px solid var(--border); border-radius: 2px; color: var(--ink); min-height: 38px; padding: 6px 13px; font-size: .9rem; white-space: nowrap; font-weight: 500; cursor: pointer; }
+  .btn:hover { border-color: var(--ink); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .btn.solid { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+  .btn.solid:hover { background: var(--accent); border-color: var(--accent); }
+  .btn:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* ---------- Layout ---------- */
+  main { max-width: 1400px; margin: 0 auto; padding: 18px 32px 24px; display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 18px; align-items: start; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 2px; padding: 16px 18px; margin-bottom: 16px; min-width: 0; }
+  h2 { font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-2); margin: 0 0 10px; font-weight: 500; }
+  h3 { font-family: var(--serif); font-weight: 500; font-size: 1.28rem; letter-spacing: -.01em; margin: 0 0 8px; }
+  .note { font-size: .84rem; color: var(--ink-2); line-height: 1.5; }
+
+  /* ---------- Inputs ---------- */
+  .picks { display: grid; gap: 6px; }
+  .pick { display: flex; justify-content: space-between; gap: 10px; align-items: center; min-height: 40px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 2px; background: var(--surface-2); cursor: pointer; text-align: left; font-size: .87rem; line-height: 1.25; }
+  .pick small { color: var(--ink-2); font-size: .74rem; text-align: right; }
+  .pick:hover { border-color: var(--ink-2); }
+  .pick[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); background: var(--surface); }
+  .picks + .note { margin-top: 10px; }
+  .field { display: block; font-size: .85rem; font-weight: 500; }
+  .field + .field, .field + .note, .note + .field { margin-top: 12px; }
+  .field > span { display: block; margin-bottom: 5px; }
+  .field input, .field select { width: 100%; }
+  .field + .note.under { margin-top: 5px; font-size: .78rem; }
+  input:not([type]), select { padding: 7px 9px; min-height: 38px; border: 1px solid var(--border); border-radius: 0; background: var(--surface-2); font-variant-numeric: tabular-nums; }
+  input:not([type]):focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .open { display: flex; align-items: center; gap: 12px; }
+  .alert { color: var(--critical); font-size: .84rem; line-height: 1.45; margin-top: 10px; }
+  .pair { display: grid; grid-template-columns: minmax(0, 1fr) 112px; gap: 10px; margin: 12px 0; } .pair .field { margin: 0; }
+  #sheetField, #columns { margin-top: 12px; }
+  #columns { border: 0; padding: 0; margin-inline: 0; } #columns legend { font-size: .85rem; font-weight: 500; padding: 0 0 4px; }
+  .choice { display: flex; gap: 9px; padding: 5px 0; font-size: .87rem; line-height: 1.35; cursor: pointer; }
+  .choice input { width: 17px; height: 17px; margin: 1px 0 0; accent-color: var(--accent); flex: none; }
+  .choice small { display: block; color: var(--ink-2); font-size: .78rem; }
+  .sheet { max-height: 312px; overflow-y: auto; border: 1px solid var(--border); background: var(--surface-2); scrollbar-width: thin; }
+  .sheet table { table-layout: fixed; } .sheet th:first-child { width: 27%; } .sheet th:nth-child(2) { width: 33%; }
+  .sheet th { position: sticky; top: 0; background: var(--surface); padding: 7px 9px; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; z-index: 1; }
+  .sheet td { padding: 0; border-right: 1px solid var(--grid); } .sheet td:last-child { border-right: 0; }
+  .sheet input:not([type]) { width: 100%; border: 0; background: transparent; text-align: right; min-height: 32px; padding: 4px 9px; }
+  .sheet input:not([type]):focus { box-shadow: inset 0 0 0 2px var(--accent); }
+  #clear { margin-top: 12px; }
+  details > summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; color: var(--ink-2); } [open] > summary::after { content: "−"; }
+  summary h2, summary h3 { margin: 0; } [open] > summary { margin-bottom: 12px; }
+  .shapes { border: 0; padding: 0; margin: 0 0 12px; }
+
+  /* ---------- Results ---------- */
+  #results { align-self: stretch; } .hint { position: sticky; top: 18px; }
+  .result { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 14px 24px; }
+  .result .big { font-family: var(--serif); font-size: 2.1rem; line-height: 1.15; letter-spacing: -.015em; margin: 4px 0 6px; }
+  .result p { font-size: .92rem; line-height: 1.5; } .result .label, .result .sub { color: var(--ink-2); font-size: .85rem; }
+  .result .whole { grid-column: 1 / -1; border-top: 1px solid var(--border); padding-top: 12px; color: var(--ink-2); font-size: .85rem; }
+  .checks { list-style: none; margin: 0; padding: 0; font-size: .92rem; line-height: 1.5; }
+  .checks li { position: relative; padding: 9px 0 9px 30px; border-top: 1px solid var(--grid); text-wrap: pretty; }
+  .checks li:first-child { border-top: 0; padding-top: 0; } .checks li:last-child { padding-bottom: 0; }
+  .checks svg { position: absolute; left: 0; top: 11px; width: 19px; height: 19px; fill: none; stroke: var(--good); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .checks li:first-child svg { top: 2px; } .checks .failed svg { stroke: var(--warn); }
+  .charts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+  .plot { position: relative; user-select: none; -webkit-user-select: none; }
+  .plot svg { display: block; width: 100%; height: auto; }
+  .plot text { font-family: var(--sans); font-size: 12px; fill: var(--ink-2); }
+  .plot .strong { fill: var(--ink); font-weight: 500; } .plot .large { font-size: 14px; }
+  .plot .halo { paint-order: stroke; stroke: var(--surface); stroke-width: 5px; stroke-linejoin: round; }
+  .plot .gridline { stroke: var(--grid); } .plot .axis { stroke: var(--axis); }
+  .plot .line { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .plot .dash { stroke-dasharray: 6 5; stroke-linecap: butt; }
+  .plot .life { stroke: var(--life); } .plot .band { fill: var(--life); opacity: .14; } .plot .band.wide { opacity: .07; }
+  .plot .dot { stroke: var(--surface); stroke-width: 1.5; } .plot .hollow { fill: var(--surface); stroke-width: 1.5; }
+  .plot .end { stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 6 4; } .plot .cross { stroke: var(--axis); }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .8rem; color: var(--ink-2); margin-bottom: 6px; }
+  .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+  .plot + .note { margin-top: 8px; }
+  .tip { position: absolute; top: 0; left: 0; pointer-events: none; background: var(--surface); border: 1px solid var(--border); border-radius: 2px; padding: 7px 10px; font-size: .8rem; line-height: 1.45; box-shadow: 0 8px 24px rgb(0 0 0 / .16); white-space: nowrap; z-index: 3; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: .87rem; font-variant-numeric: tabular-nums; }
+  th, td { padding: 7px 14px 7px 0; border-bottom: 1px solid var(--grid); text-align: left; vertical-align: top; }
+  th { font-weight: 500; } thead th { color: var(--ink-2); font-size: .8rem; }
+  #data th, #data td:nth-child(2), #lives th, #lives td, #tests th, #tests td { white-space: nowrap; }
+  #next .field { max-width: 260px; margin-bottom: 12px; } .scroll + .note { margin-top: 10px; }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 32px; align-items: start; }
+  .method p { font-size: .92rem; line-height: 1.6; color: var(--ink-2); break-inside: avoid; margin-bottom: 12px; } .method strong { color: var(--ink); display: block; }
+  .method { columns: 2; column-gap: 40px; }
+  .hint h3 { margin-bottom: 6px; } .hint p { line-height: 1.55; font-size: .95rem; max-width: 640px; } .hint p + p { margin-top: 10px; }
+  .legal { max-width: 1400px; margin: 0 auto; padding: 0 32px 28px; font-size: .85rem; color: var(--ink-2); } .legal a { color: inherit; }
+  .peek { display: none; }
+  .dropping main { outline: 2px dashed var(--accent); outline-offset: -8px; }
+
+  @media (max-width: 1180px) { .charts, .two { grid-template-columns: minmax(0, 1fr); } .charts { gap: 0; } .method { columns: 1; } }
+  @media (max-width: 860px) {
+    main { grid-template-columns: minmax(0, 1fr); padding: 14px 14px 20px; gap: 0; }
+    .top { padding: 12px 14px 14px; } h1 { font-size: 1.9rem; margin: 4px 0; } .top p { font-size: .93rem; }
+    .card { padding: 14px; margin-bottom: 12px; }
+    .legal { padding: 0 14px 84px; }
+    input:not([type]), select { font-size: 16px; }
+    /* The answer stays in view while the inputs are being changed */
+    .peek { position: fixed; inset: auto 0 0; z-index: 5; display: block; background: var(--surface); border-top: 1px solid var(--ink); padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); color: var(--ink); text-decoration: none; font-size: .88rem; line-height: 1.4; }
+  }
+  @media (max-width: 600px), (min-width: 861px) and (max-width: 1080px) { .result { grid-template-columns: 1fr 1fr; } .result > :first-child { grid-column: 1 / -1; } .result .big { font-size: 1.7rem; } .result > :first-child .big { font-size: 2.1rem; } }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+  .paper { display: none; }
+  @page { margin: 15mm 13mm; }
+  @media print {
+    :root:root:root { color-scheme: light; --page: #fff; --surface: #fff; --surface-2: #fff; --ink: #17181c; --ink-2: #5d5d61; --grid: #e2ddd1; --axis: #c2bcad; --border: #d6d0c3; --accent: #2a3f9e; --warn: #8a6d12; --good: #2f7355;
+      --life: #3249a9; --t0: #f38594; --t1: #db6f82; --t2: #c35a70; --t3: #ac465e; --t4: #94314d; --t5: #7e1b3d; --t6: #67002d; }
+    * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    .topline, aside, .peek, .legal, summary::after, #next { display: none !important; } .paper { display: block; margin-bottom: 14px; } .paper h1 { font-size: 1.9rem; }
+    main { display: block; padding: 0; max-width: none; } .card { border: 0; padding: 0; margin: 0 0 22px; } #answer > .card.result { border: 1px solid var(--border); padding: 14px 16px; }
+    .result { grid-template-columns: 1.5fr 1fr 1fr; } .charts { grid-template-columns: 1fr 1fr; gap: 22px; } .two { display: block; } .two > :first-child { margin-bottom: 20px; } .method { columns: auto; }
+    [target]::after { content: " (" attr(href) ")"; }
+    .charts .card, tr, .checks li, .result { break-inside: avoid; } h3 { break-after: avoid; }
+  }
+</style>
+<script>
+  // Before the first paint: the theme chosen on the portfolio
+  try { const t = localStorage.getItem("theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<header class="topline">
+  <div class="top">
+    <div>
+      <div class="eyebrow">A tool by <a href="../">Umar Malik</a></div>
+      <h1>Service Life Predictor</h1>
+      <p>From ageing tests at higher temperatures to the life at service temperature, and how sure that is. An estimate for planning, not a guarantee.</p>
+    </div>
+    <div class="row"><button class="btn" id="save" type="button">Save the study</button><button class="btn" id="print" type="button">Print or save as PDF</button></div>
+  </div>
+</header>
+
+<main id="main">
+  <!-- ======================= INPUTS ======================= -->
+  <aside>
+    <section class="card">
+      <h2>Measurements</h2>
+      <div class="picks" id="picks"></div>
+      <p class="note" id="about"></p>
+    </section>
+    <section class="card" id="own" aria-label="My own measurements">
+      <div class="open"><label class="btn solid"><input class="vh" type="file" id="file" accept=".csv,.txt,.xlsx,.xlsm">Open a file</label><p class="note">Excel, CSV or a saved study</p></div>
+      <p class="alert" id="alert" role="alert" hidden></p>
+      <label class="field" id="sheetField" hidden><span>Sheet</span><select id="sheet"></select></label>
+      <fieldset id="columns" hidden><legend>Columns with the measured value</legend><div id="columnList"></div></fieldset>
+      <div class="pair">
+        <label class="field"><span>Measured property</span><input id="label" placeholder="OIT (min)" autocomplete="off"></label>
+        <label class="field"><span>Ageing times in</span><select id="unit"></select></label>
+      </div>
+      <div class="sheet" id="table"><table><thead><tr><th scope="col">°C</th><th scope="col" id="timeHead"></th><th scope="col" id="valueHead"></th></tr></thead><tbody id="cells"></tbody></table></div>
+      <p class="note" id="more" hidden></p>
+      <button class="btn" id="clear" type="button">Clear</button>
+    </section>
+    <section class="card">
+      <h2>Question</h2>
+      <label class="field"><span>Service temperature (°C)</span><input id="service" inputmode="text" autocomplete="off"></label>
+      <label class="field"><span>End-of-life value</span><input id="end" inputmode="text" autocomplete="off" aria-describedby="endNote"></label>
+      <p class="note under" id="endNote">The measured value at which the material no longer does its job. The tests have to reach it before the values level off.</p>
+    </section>
+    <details class="card" id="fine">
+      <summary><h2>Curve and ovens</h2></summary>
+      <fieldset class="shapes"><legend class="vh">How the property changes</legend>
+        <label class="choice"><input type="radio" name="shape" value="exponential"><span>Exponential<small>The same share every hour, as usual for OIT</small></span></label>
+        <label class="choice"><input type="radio" name="shape" value="linear"><span>Linear<small>The same amount every hour</small></span></label>
+        <label class="choice"><input type="radio" name="shape" value="flexible"><span>Flexible<small>A slow start or a slowdown, fitted to the data. Suits the carbonyl index</small></span></label>
+      </fieldset>
+      <label class="field"><span>Accuracy of the ovens (± °C)</span><input id="oven" inputmode="decimal" autocomplete="off"></label>
+      <label class="field"><span>Possible drop of the activation energy (%)</span><input id="drop" inputmode="decimal" autocomplete="off" aria-describedby="dropNote"></label>
+      <p class="note under" id="dropNote">Some polymers age with a lower activation energy at low temperatures and do not last as long as the tests suggest. The cautious interval allows for this. 0 switches it off.</p>
+    </details>
+  </aside>
+
+  <!-- ======================= RESULTS ======================= -->
+  <div id="results">
+    <div class="paper"><p class="note" id="printed"></p><h1 id="studyName"></h1><p class="note" id="studyAbout"></p></div>
+    <section class="card hint" id="hint" hidden></section>
+    <div id="answer" hidden>
+      <section class="card result" id="result" aria-label="Result"></section>
+      <section class="card" id="warnings"><h3 class="vh">How far it can be trusted</h3><ul class="checks" id="failed"></ul></section>
+      <div class="charts">
+        <section class="card"><h3>How long it lasts at each temperature</h3><div class="plot" id="lifePlot"></div><p class="note" id="lifeNote"></p></section>
+        <section class="card"><h3>How it aged in the tests</h3><div class="legend" id="legend"></div><div class="plot" id="agePlot"></div><p class="note" id="ageNote"></p></section>
+      </div>
+      <details class="card" id="passedCard"><summary><h3 id="passedTitle"></h3></summary><ul class="checks" id="passed"></ul></details>
+      <details class="card"><summary><h3>Life at other temperatures</h3></summary><div class="scroll"><table id="lives"></table></div></details>
+      <details class="card" id="next"><summary><h3>What to test next</h3></summary>
+        <label class="field"><span id="longestLabel"></span><input id="longest" inputmode="decimal" autocomplete="off"></label>
+        <div class="scroll"><table id="tests"></table></div><p class="note" id="testsNote"></p></details>
+      <details class="card"><summary><h3>All measurements and settings</h3></summary><div class="two"><div class="scroll"><table id="data"></table></div><div class="scroll"><table id="settings"></table></div></div></details>
+      <details class="card"><summary><h3>How it works and what it cannot know</h3></summary><div class="method" id="method"></div></details>
+    </div>
+  </div>
+</main>
+<a class="peek" id="peek" href="#results"></a>
+<footer class="legal"><a href="../impressum.html#en">Legal notice</a> · <a href="../datenschutz.html#en">Privacy</a></footer>
+
+<script>
+"use strict";
+/* ============================================================================
+   Model: reads measurements, fits them and judges the result. Nothing in this script touches the page,
+   so model.test.mjs runs it as it is. The same calculation exists in Python, and the results agree.
+   ============================================================================ */
+
+class BadData extends Error {}      // the data cannot be used; the message tells the user why
+
+const HOURS = { hours: 1, days: 24, weeks: 168, months: 730.5, years: 8766 };
+const sum = list => list.reduce((total, x) => total + x, 0);
+const range = n => Array.from({ length: n }, (_, i) => i);
+const unique = list => [...new Set(list)].sort((a, b) => a - b);
+const group = (list, key) => { const groups = new Map(); for (const x of list) { const k = key(x); groups.has(k) ? groups.get(k).push(x) : groups.set(k, [x]); } return groups; };
+const median = list => { const s = [...list].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+const short = (value, digits = 6) => String(+value.toPrecision(digits));
+const grouped = value => (+value.toPrecision(6)).toLocaleString("en-US", { maximumFractionDigits: 20 });
+
+/* ---------- Numbers the way people write them, in English and in German ---------- */
+
+const text = cell => cell == null ? "" : String(cell).trim();
+
+/** The number in a cell if this is the decimal sign, else null. */
+function numberIn(cell, sign) {
+  if (typeof cell === "number") return cell;
+  let s = text(cell).replace(/(?<=\d)[ \u00a0\u2009\u202f'’](?=\d{3}(?!\d))/g, "").replaceAll("−", "-");
+  if (sign === ",") s = s.replace(/[.,]/g, c => c === "." ? "," : ".");
+  if (/^[+-]?[1-9]\d{0,2}(,\d{3})+(\.\d*)?$/.test(s)) s = s.replaceAll(",", "");
+  return /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s) && Number.isFinite(Number(s)) ? Number(s) : null;
+}
+
+/** The cells as numbers, null where there is none. Takes 59.8, 59,8, 1,234.5 and 1 234,5.
+    Where 1.000 could be one or one thousand, the decimal sign of the other cells settles it, else the usual one. */
+function readNumbers(cells, usual = null) {
+  const readings = cells.map(cell => [numberIn(cell, "."), numberIn(cell, ",")]);
+  const signs = new Set(readings.filter(([a, b]) => (a === null) !== (b === null)).map(([, b]) => b === null ? "." : ","));
+  const sign = signs.size === 1 ? [...signs][0] : usual;
+  return readings.map(([point, comma], i) => {
+    if (point === null || comma === null || point === comma) return point === null ? comma : point;
+    if (sign) return sign === "." ? point : comma;
+    const [small, large] = [point, comma].sort((a, b) => Math.abs(a) - Math.abs(b));
+    throw new BadData(`“${cells[i]}” can mean ${short(large, 15)} or ${short(small, 15)}. Write thousands without a separator (${short(large, 15)}), or give decimals one more digit (${small.toFixed(4)}).`);
+  });
+}
+
+/** The sign of a limit such as <0.5, and the cell without it. */
+function limitOf(cell) {
+  const sign = typeof cell === "string" && cell.match(/^\s*([<>≤≥])=?/);
+  return sign ? [{ "≤": "<", "≥": ">" }[sign[1]] || sign[1], cell.slice(sign[0].length)] : ["", cell];
+}
+const isValue = cell => { const c = limitOf(cell)[1]; return numberIn(c, ".") !== null || numberIn(c, ",") !== null; };
+
+/* ---------- What the columns of a table hold ----------
+   In the usual table the ageing temperature, the ageing time and the measured value have a column each. Many tables
+   have a column for every temperature instead, and “60 °C” stands in its heading, or a column for every time.
+   Whatever could be read in two ways is refused, because nobody would notice a mix-up. */
+
+const UNITS = { hours: "h|hrs?|hours?|std|stunden?", days: "d|days?|tag(?:en?)?", weeks: "wk|weeks?|wochen?",
+  months: "mo|months?|monat(?:en?)?", years: "yrs?|years?|jahr(?:en?)?" };      // in English and German
+const UNIT = Object.values(UNITS).join("|"), ANY_UNIT = UNIT.replace(/[a-z]/g, c => `[${c.toUpperCase()}${c}]`);
+const DEGREES = "(?:[°º˚]\\s*[Cc]|℃|[Dd][Ee][Gg]\\.?\\s*[Cc])", CHAR = "[\\p{L}\\p{N}_]", OTHER = "[^\\p{L}\\p{N}_]";
+// A temperature or a time in a heading, such as 60 °C, 60 ± 1 °C or 1 000 h, but not ± 1 °C alone
+const ACCURACY = "(?:\\s*±\\s*\\d[\\d.,]*)?";
+const TEMPERATURE = `(?<![\\d.,±])(?<!±\\s)((?:(?<![^\\s(\\[])[+\\-−])?\\d[\\d.,]*)${ACCURACY}\\s*(?:${DEGREES}|C)(?!\\p{L})`;
+const TIME = `(?<![\\d.,'’±])(?<!±\\s)(\\d{1,3}(?:\\s\\d{3})+|\\d[\\d.,'’]*)${ACCURACY}\\s*(${ANY_UNIT})(?!\\p{L})`;
+const EITHER = new RegExp(`${TEMPERATURE}|${TIME}`, "gu");
+const word = names => new RegExp(`(?<!\\p{L})(?:${names})(?!\\p{L})`, "iu");
+const finds = (pattern, heading) => new RegExp(pattern, "u").test(heading);
+
+const NOTHING = "No measurements were found. The file needs columns with the temperature in °C, the time and the measured value, without units in the cells.";
+const UNCLEAR = "The headings do not tell the columns apart. Name them “Ageing temperature (°C)”, “Ageing time (h)” and, for example, “OIT (min)”. If every temperature has its own column, name them “Ageing time (h)”, “60 °C”, “70 °C” and so on.";
+const nameless = c => `Column ${c + 1} of the file has numbers but no heading. Give it one. If these are decimals after a comma, separate the columns with semicolons.`;
+
+/** Where the measurements begin, the unit of the times, and what belongs to each column with measured values: its
+    temperature, its time, its number and its name. The temperature and the time are the number of the column they
+    stand in, or a text such as “60” from the headings. */
+function layout(rows) {
+  const first = firstRow(rows);
+  if (first < 0) throw new BadData(NOTHING);
+  const numeric = numericColumns(rows.slice(first));
+  let heads = rows.slice(0, first).map(row => row.map(cell => text(cell).replace("+/-", "±")));
+  // Titles are left out: they stand alone at the left
+  heads = heads.filter(row => row.some(Boolean) && (!row[0] || new Set(["", ...row]).size > 2 || isName(row[0])));
+  if (!heads.length && numeric.length === 3) return [first, null, [[...numeric, ""]]];    // in the order asked for
+  if (!heads.length) throw new BadData(UNCLEAR);
+  const texts = inFull(heads);
+  const [at, after] = [TEMPERATURE, TIME].map(pattern => stated(pattern, numeric, texts));
+  return [first, ...(fromColumns(heads, numeric, at, after) || fromHeadings(heads, numeric, texts, at, after))];
+}
+
+const numericColumns = rows => range(rows[0]?.length ?? 0).filter(c => rows.some(row => isValue(row[c])));
+
+/** Where the measurements begin: at the first two numbers in a row that do not belong to the headings. */
+function firstRow(rows) {
+  const numeric = numericColumns(rows);
+  let above = (rows[0] ?? []).map(() => "");
+  return rows.findIndex(row => {
+    const texts = row.map(text), numbers = numeric.filter(c => isValue(row[c])), named = numeric.filter(c => isName(above[c]));
+    let alone = named.filter(c => above.filter(name => name === above[c]).length === 1);
+    if (!alone.length) alone = numeric.slice(0, 1);
+    // Headings can be numbers too: those of the specimens, or temperatures or times that share a name above them
+    const heading = numeric.some(c => isName(texts[c])) || !alone.some(c => numbers.includes(c)) &&
+      (["1", "2"].every(n => numbers.some(c => texts[c] === n)) || numbers.every(c => named.includes(c)));
+    if (numbers.length > 1 && !heading) return true;
+    above = spread(texts).map((cell, c) => cell || above[c]);
+    return false;
+  });
+}
+
+/** A row of headings in which merged cells count for all columns they cover. */
+const spread = row => { let left = ""; return row.map(cell => left = cell || left); };
+
+/** How clearly does a heading name the ageing temperatures? From 0, not at all, to 4. “Tg (°C)” is a property. */
+function namesTemperature(heading) {
+  const symbol = heading.match(new RegExp(`^(T?)${OTHER}*(?:in\\s+)?(${DEGREES}|(?<=${OTHER})C)?${OTHER}*$`, "u"));
+  return isCalled(/temp/i, TEMPERATURE, heading) || (symbol ? Boolean(symbol[1]) + Boolean(symbol[2]) : 0);
+}
+
+/** The same for the ageing times. “Std” can be the standard deviation, and “d” or “t (mm)” a thickness. */
+function namesTime(heading) {
+  const called = isCalled(/time|zeit|dauer|duration/i, TIME, heading);
+  if (called || finds(TIME, heading) || word("[mcµμ]?m").test(heading) || heading.toLowerCase() === "d") return called;
+  return finds(`^t(?!${CHAR})`, heading) + word(`(?!std)(?:${UNIT})`).test(heading);
+}
+
+/** 3 for “Time (h)”, 4 for “Ageing time (h)”, and 0 for “Induction time (min)” or “Time 24 h”, which is one time. */
+function isCalled(words, pattern, heading) {
+  if (!words.test(heading) || /indu[ck]tion/i.test(heading) || finds(pattern, heading.split(/[([/]/)[0])) return 0;
+  return 3 + /age?ing|alterung/i.test(heading);
+}
+const isName = heading => namesTemperature(heading) || namesTime(heading);
+
+/** The headings of each column from the lowest one up. 60 below or beside “Temperature (°C)” becomes 60 °C. */
+function inFull(heads) {
+  const rows = heads.map((row, i) => i < heads.length - 1 ? spread(row) : [...row]);
+  rows.forEach((row, i) => {
+    const beside = i < rows.length - 1 ? row.find(Boolean) : "";     // the lowest headings are for the columns
+    row.forEach((cell, c) => {
+      const above = i ? rows[i - 1][c] : "", name = isName(above) ? above : beside;
+      if (isValue(cell) && isName(name)) row[c] = namesTemperature(name) ? `${cell} °C` : `${cell} ${unitIn(name) ?? ""}`;
+    });
+  });
+  return rows[0].map((_, c) => [...new Set(rows.map(row => row[c]).reverse().filter(Boolean))]);
+}
+
+/** The temperatures or times in the headings of each column with numbers, by the number in them. */
+function stated(pattern, numeric, texts) {
+  const found = numeric.map(c => new Map(texts[c].flatMap(heading =>
+    [...heading.matchAll(new RegExp(pattern, "gu"))].map(match => [match[1], match]))));
+  // Those of a test, such as OIT at 200 °C, are left out: they stand together with 60 °C, with 70 °C and so on
+  const beside = number => new Set(found.filter(numbers => numbers.has(number)).flatMap(numbers => [...numbers.keys()])).size - 1;
+  return new Map(numeric.map((c, i) => [c, new Map([...found[i]].filter(([number]) => beside(number) < 2))]));
+}
+const vary = places => new Set([...places.values()].filter(p => p.size).map(p => [...p.keys()].sort().join("|"))).size > 1;
+
+/** The usual layout, with a column for the temperatures and one for the times. Null if it is not that one. */
+function fromColumns(heads, numeric, at, after) {
+  let heading = heads.at(-1);
+  if (heads.length > 1 && heading.some(cell => finds(`^${OTHER}*${DEGREES}${OTHER}*$`, cell)))    // a row of units
+    heading = heading.map((unit, c) => { const name = heads.at(-2)[c]; return name && unit ? `${name} (${unit.replace(/^[[\]()]+|[[\]()]+$/g, "")})` : name || unit; });
+  const ranks = [namesTemperature, namesTime].map(names => heading.map(names)), best = ranks.map(row => Math.max(...row));
+  const [temperature, time] = ranks.map((row, i) => row.filter(rank => rank === best[i]).length === 1 ? row.indexOf(best[i]) : null);
+  if (temperature === null || time === null || temperature === time) return null;
+  // A heading such as “h” means hours, unless other headings say 0 h and 1000 h
+  if (best[0] === 1 && vary(at) || best[1] === 1 && vary(after)) throw new BadData(UNCLEAR);
+  if (finds(`°\\s*F|fahrenheit|kelvin|(?<!${CHAR})[KF](?!${CHAR})`, heading[temperature]))
+    throw new BadData(`The ageing temperatures have to be in °C. The file says “${heading[temperature]}”.`);
+  const others = numeric.filter(c => c !== temperature && c !== time);
+  for (const c of others) if (!heading.slice(c).some(Boolean)) throw new BadData(nameless(c));
+  const values = others.filter(c => heading[c]);      // not the numbers of the rows
+  if (!values.length) throw new BadData(NOTHING);
+  return [unitIn(heading[time]), values.map(c => [temperature, time, c, heading[c]])];
+}
+
+/** The layout of a table with temperatures or times in its headings, for example with a column per temperature. */
+function fromHeadings(heads, numeric, texts, at, after) {
+  // The lowest heading that says something about temperatures or times tells what a column holds
+  const telling = texts.map(column => column.find(heading => isName(heading) || finds(EITHER.source, heading)) ?? "");
+  const temperatures = numeric.filter(c => namesTemperature(telling[c]));
+  let times = numeric.filter(c => namesTime(telling[c]) && !temperatures.includes(c));
+  const first = Math.max(numeric.findIndex(c => telling[c]), 0);
+  if (first === 1 && !heads.some(row => row[numeric[0]]) && !temperatures.length && !times.length && ![...after.values()].some(p => p.size))
+    times = numeric.slice(0, 1);     // only the times at the left can do without a heading
+  if (temperatures.length && times.length && temperatures.length !== times.length) throw new BadData(UNCLEAR);
+  const values = numeric.slice(first).filter(c => !temperatures.includes(c) && !times.includes(c));   // before stand the numbers of the rows
+  for (const c of values) if (!heads.some(row => row[c])) throw new BadData(nameless(c));
+  const warm = places("temperature, such as “60 °C”", temperatures, at, values, texts, telling);
+  const long = places("time, such as “0 h” or “1000 h”", times, after, values, texts, telling);
+  const columns = values.map((c, i) => {
+    const own = [warm[i], long[i]], said = own.filter(Array.isArray).map(match => match[0]);
+    const name = [...texts[c]].reverse().map(heading => without(said, heading)).filter(part => part && !isName(part) && !isValue(part)).join(" ");
+    return [...own.map(place => Array.isArray(place) ? place[1] : place), c, name];
+  });
+  const units = new Set(long.map(place => Array.isArray(place) ? place[2] : telling[place].replace(new RegExp(TEMPERATURE, "gu"), "")));
+  return [unitIn([...units].sort().join(", ")), columns];
+}
+
+/** Where the columns with values have their temperature or time: in another column, or in their headings. */
+function places(what, known, found, values, texts, telling) {
+  if (known.length) {
+    // Each column with values belongs to the last of them before it
+    const own = values.map(c => known.length > 1 ? known.filter(k => k < c).at(-1) : known[0]);
+    const names = new Set(known.map(k => telling[k].replace(EITHER, "")));
+    if (vary(found) || !known.every(k => own.includes(k)) || !own.every(k => known.includes(k)) || names.size > 1) throw new BadData(UNCLEAR);
+    return own;
+  }
+  const numbers = new Set([...found.values()].flatMap(p => [...p.keys()]));
+  if (!numbers.size) throw new BadData(UNCLEAR);
+  const own = [];
+  for (const c of values) {
+    const match = [...found.get(c).values()][0], same = texts.filter(column => column.join("\n") === texts[c].join("\n")).length;
+    if (found.get(c).size === 1 && !(match.index && /\s/.test(match[1]))) own.push(match);      // “OIT 1 100 h” is not clear
+    else if (own.length && same === numbers.size) own.push(own.at(-1));     // like SD in “60 °C, SD, 70 °C, SD”, it belongs to the column before it
+    else throw new BadData(`The heading “${[...texts[c]].reverse().join(" ")}” does not clearly say the ageing ${what}. Add it, or delete the column.`);
+  }
+  return own;
+}
+
+/** OIT (min) for “OIT at 60 °C (min)”. */
+function without(said, heading) {
+  const joint = "(?:[\\s,;:@/_–-]|(?<!\\p{L})(?:at|bei|after|nach)(?!\\p{L}))*";
+  for (const part of said) heading = heading.replace(new RegExp(joint + part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + joint, "gu"), " ");
+  return heading.replace(/\(\s*\)|\[\s*\]|(?<=[([])\s+/g, "").trim().split(/\s+/).join(" ");
+}
+
+/** The unit of the ageing times, null if their heading does not say it. */
+function unitIn(heading) {
+  const known = Object.keys(UNITS).filter(unit => word(UNITS[unit]).test(heading));
+  const thousands = new RegExp(`(\\d|³|tsd|tausend|thousand)[\\s.·*x×]*(${UNIT})(?!\\p{L})`, "iu").test(heading);
+  if (known.length > 1 || thousands || !known.length && word(`s|se[ck]${CHAR}*|min${CHAR}*|kh`).test(heading))
+    throw new BadData(`The ageing times have to be in hours, days, weeks, months or years. The file says “${heading}”.`);
+  return known[0] ?? null;
+}
+
+/* ---------- Measurements from tables ---------- */
+
+const CELLS = 100000, TOO_LARGE = "This file is too large to be read here. Copy the measurements into a file of their own.";     // more than any study has
+
+/** The rows of a text from a CSV file or from the clipboard, and the decimal sign that is usual with its separator. */
+function readText(content) {
+  let rows;
+  for (const separator of ";\t,") {     // in this order, because German files use the comma for decimals
+    rows = splitText(content, separator);
+    const usual = separator === "," ? "." : null, width = Math.max(...rows.map(row => row.length));
+    if (rows.length * width > CELLS) throw new BadData(TOO_LARGE);
+    rows = rows.map(row => [...row, ...Array(width - row.length).fill("")]);
+    if (separator === "," || rows.some(row => row.filter(isValue).length > 1)) return [rows, usual];
+  }
+}
+
+function splitText(content, separator) {
+  const rows = [[]], end = /\r\n|\r|\n/y, quoted = /"((?:[^"]|"")*)"/y, plain = new RegExp(`[^${separator}\r\n]*`, "y");
+  const take = pattern => { pattern.lastIndex = place; const match = pattern.exec(content); if (match) place = pattern.lastIndex; return match; };
+  let place = 0;
+  while (true) {
+    const cell = content[place] === '"' ? take(quoted)?.[1].replaceAll('""', '"') : take(plain)[0];
+    rows.at(-1).push(cell);
+    if (cell !== undefined && place >= content.length) return rows;
+    if (cell !== undefined && content[place] === separator) place++;
+    else if (cell !== undefined && take(end)) { if (place >= content.length) return rows; rows.push([]); }
+    else throw new BadData("This file could not be read. Save it again as .csv or .xlsx.");
+  }
+}
+
+const UNNAMED = "Value";    // stands in for the heading of the measured values
+
+/** The measurements in the rows of a table, as texts, each with the heading of its column, and the unit of the time. */
+function measurements(rows, usual = null) {
+  if (!rows) throw new BadData(TOO_LARGE);
+  const [first, unit, columns] = layout(rows), cells = [], names = [];
+  rows.slice(first).forEach((row, i) => {
+    for (const [temperature, time, value, name] of columns) if (text(row[value])) {     // else nothing was measured
+      cells.push([first + i + 1, [...[temperature, time].map(place => typeof place === "string" ? place : row[place]), row[value]]]);
+      names.push(name || UNNAMED);
+    }
+  });
+  const table = numbersIn(cells, "file", usual).map((row, i) => ({ ...row, heading: names[i] }));
+  table.sort((a, b) => a.temperature - b.temperature || a.time - b.time);
+  return { unit, table: table.map(row => ({ heading: row.heading, cells: [short(row.temperature, 15), short(row.time, 15), row.limit + short(row.value, 15)] })) };
+}
+
+/** A label and the rows for the columns with these headings. Specimens may stand side by side. */
+function choose(data, headings) {
+  let labels = new Set(headings);
+  if (labels.size > 1)     // OIT 1 (min) and OIT 2 (min) are both OIT (min)
+    labels = new Set(headings.map(heading => heading.replace(/[\s_#-]*(?<!\d)\d{1,2}(?=\s*[([]|$)/g, "")));
+  return [labels.size === 1 ? [...labels][0] : UNNAMED, data.table.filter(row => headings.includes(row.heading)).map(row => row.cells)];
+}
+
+/** The numbers in cells, which come as pairs of a row number and its temperature, time and value. */
+function numbersIn(cells, place, usual) {
+  const limits = cells.map(([, row]) => limitOf(row[2]));
+  const numbers = readNumbers(cells.flatMap(([, row], i) => [row[0], row[1], limits[i][1]]), usual);
+  return cells.map(([i, row], k) => {
+    const own = numbers.slice(3 * k, 3 * k + 3);
+    row.forEach((cell, c) => {
+      if (!text(cell)) throw new BadData(`Row ${i} of the ${place} is incomplete: ${row.map(x => text(x) || "?").join(", ")}.`);
+      if (own[c] === null) throw new BadData(`Row ${i} of the ${place}: “${cell}” is not a number.${c === 2 ? " Limits such as <0.5 are fine." : ""}`);
+    });
+    return { temperature: own[0], time: own[1], value: own[2], limit: limits[k][0] };
+  });
+}
+
+/** The rows that can be used, as numbers, with the time in hours. usual is the decimal sign where both are possible. */
+function check(table, unit, usual = null) {
+  const cells = table.map((row, i) => [i + 1, row]).filter(([, row]) => row.some(text));
+  if (!cells.length) throw new BadData("There are no measurements yet.");
+  if (!unit) throw new BadData("The file does not give the unit of the ageing times. Please choose it.");
+  const rows = numbersIn(cells, "table", usual), temperatures = unique(rows.map(row => row.temperature));
+  if (rows.some(row => row.time < 0)) throw new BadData("Ageing times cannot be negative.");
+  if (temperatures[0] < -100 || temperatures.at(-1) > 400)
+    throw new BadData(`Ageing temperatures run from ${short(temperatures[0])} to ${short(temperatures.at(-1))} °C. Is the temperature in the first column?`);
+  if (unique(rows.filter(row => row.time > 0).map(row => row.temperature)).length < 2)
+    throw new BadData("Ageing results from at least two temperatures are needed, better three or more.");
+  if (unique(rows.map(row => row.time)).length < 2) throw new BadData("Results from at least two ageing times are needed.");
+  return rows.map(({ time, ...row }) => ({ ...row, hours: time * HOURS[unit] }));
+}
+
+/* ---------- Statistics ---------- */
+
+function logGamma(x) {      // Lanczos approximation
+  const series = [676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059, 12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+  const t = x + 6.5, total = series.reduce((a, c, i) => a + c / (x + i), 0.99999999999980993);
+  return 0.5 * Math.log(2 * Math.PI) + (x - 0.5) * Math.log(t) - t + Math.log(total);
+}
+
+/** The regularised incomplete beta function, as a continued fraction. */
+function beta(x, a, b) {
+  if (x <= 0 || x >= 1) return x <= 0 ? 0 : 1;
+  if (x > (a + 1) / (a + b + 2)) return 1 - beta(1 - x, b, a);
+  const small = 1e-300, safe = v => Math.abs(v) < small ? small : v;
+  let c = 1, d = 1 / safe(1 - (a + b) * x / (a + 1)), result = d;
+  for (let m = 1, change = 0; m < 10000 && Math.abs(change - 1) > 1e-15; m++) {
+    for (const k of [m * (b - m) * x / ((a + 2 * m - 1) * (a + 2 * m)), -(a + m) * (a + b + m) * x / ((a + 2 * m) * (a + 2 * m + 1))]) {
+      d = 1 / safe(1 + k * d); c = safe(1 + k / c); change = c * d; result *= change;
+    }
+  }
+  return result / a * Math.exp(logGamma(a + b) - logGamma(a) - logGamma(b) + a * Math.log(x) + b * Math.log1p(-x));
+}
+const tBeyond = (t, dof) => beta(dof / (dof + t * t), dof / 2, 0.5) / 2;     // chance of a t value above a positive one
+const fBeyond = (f, free, dof) => f > 0 ? beta(dof / (dof + free * f), dof / 2, free / 2) : 1;
+
+/** The t value with this chance of a higher one, for chances up to one half. */
+function tValue(chance, dof) {
+  let low = 0, high = 1;
+  while (tBeyond(high, dof) > chance) high *= 2;
+  for (let i = 0; i < 60; i++) { const mid = (low + high) / 2; tBeyond(mid, dof) > chance ? low = mid : high = mid; }
+  return high;
+}
+/** The value below which this share of a normal distribution lies, which is a t distribution without end. */
+const normalValue = share => share === 0.5 ? 0 : share < 0.5 ? -tValue(share, 1e6) : tValue(1 - share, 1e6);
+
+/* ---------- Least squares ---------- */
+
+/** Solves a system with a symmetric matrix by elimination. */
+function solve(matrix, right) {
+  const rows = matrix.map((row, i) => [...row, right[i]]), n = rows.length;
+  for (let i = 0; i < n; i++) for (let k = i + 1; k < n; k++) {
+    const f = rows[k][i] / rows[i][i];
+    if (f) for (let j = i; j <= n; j++) rows[k][j] -= f * rows[i][j];
+  }
+  const x = Array(n);
+  for (let i = n - 1; i >= 0; i--) { x[i] = rows[i][n]; for (let j = i + 1; j < n; j++) x[i] -= rows[i][j] * x[j]; x[i] /= rows[i][i]; }
+  return x;
+}
+
+/** The products of all pairs of columns. */
+const products = columns => columns.map(a => columns.map(b => { let total = 0; for (let i = 0; i < a.length; i++) total += a[i] * b[i]; return total; }));
+
+/** How the deviations change with each parameter, as columns. */
+function slopes(deviations, x) {
+  return x.map((value, i) => {
+    const step = 1e-6 * Math.max(Math.abs(value), 1), beside = sign => deviations(x.map((v, j) => j === i ? v + sign * step : v));
+    const up = beside(1), down = beside(-1);
+    return up.map((u, k) => (u - down[k]) / (2 * step));
+  });
+}
+
+const NO_FIT = "No curve of this shape fits the measurements. Try another shape.";
+
+/** The parameters with the smallest sum of squared deviations (Levenberg-Marquardt). */
+function leastSquares(deviations, x) {
+  let off = deviations(x), cost = sum(off.map(v => v * v)), damping = 1e-3;
+  if (!Number.isFinite(cost)) throw new BadData(NO_FIT);
+  for (let step = 0; step < 1000; step++) {
+    const jac = slopes(deviations, x), normal = products(jac), right = jac.map(column => -sum(column.map((v, i) => v * off[i])));
+    let gain = 0, better = false;
+    for (; !better && damping < 1e16; damping = better ? Math.max(damping / 10, 1e-12) : damping * 4) {
+      const move = solve(normal.map((row, i) => row.map((v, j) => i === j ? v * (1 + damping) || 1 : v)), right);
+      const next = x.map((v, i) => v + move[i]), nextOff = deviations(next), nextCost = sum(nextOff.map(v => v * v));
+      better = nextCost < cost;
+      if (better) { gain = 1 - nextCost / cost; [x, off, cost] = [next, nextOff, nextCost]; }
+    }
+    if (!better || gain < 1e-10 && damping < 1) return { x, off, cost };
+  }
+  throw new BadData(NO_FIT);
+}
+
+/** Covariance of fitted parameters. One that the measurements say nothing about gets an infinite variance. */
+function covariance(jac) {
+  const size = jac.map(column => Math.hypot(...column)), seen = range(jac.length).filter(i => size[i] > 1e-8 * Math.max(...size));
+  const cov = jac.map(() => jac.map(() => Infinity));
+  const [values, vectors] = eigen(products(seen.map(i => jac[i].map(v => v / size[i]))));
+  if (seen.length && Math.max(...values) < 1e12 * Math.min(...values))     // else they cannot be told apart
+    seen.forEach((i, a) => seen.forEach((j, b) => { cov[i][j] = sum(values.map((v, k) => vectors[a][k] * vectors[b][k] / v)) / size[i] / size[j]; }));
+  return cov;
+}
+
+/** Eigenvalues and eigenvectors, in columns, of a symmetric matrix (Jacobi rotations). */
+function eigen(matrix) {
+  const n = matrix.length, a = matrix.map(row => [...row]), vectors = range(n).map(i => range(n).map(j => +(i === j)));
+  for (let sweep = 0; sweep < 60; sweep++) {
+    let turned = false;
+    for (let p = 0; p < n; p++) for (let q = p + 1; q < n; q++) {
+      if (Math.abs(a[p][q]) <= 1e-16 * Math.sqrt(Math.abs(a[p][p] * a[q][q]))) continue;
+      const slant = (a[q][q] - a[p][p]) / (2 * a[p][q]), t = (slant < 0 ? -1 : 1) / (Math.abs(slant) + Math.hypot(slant, 1)), c = 1 / Math.hypot(t, 1), s = t * c;
+      const turn = (row, col, get, set) => { for (let k = 0; k < n; k++) { const x = get(k, row), y = get(k, col); set(k, row, c * x - s * y); set(k, col, s * x + c * y); } };
+      turn(p, q, (k, i) => a[k][i], (k, i, v) => { a[k][i] = v; });
+      turn(p, q, (k, i) => a[i][k], (k, i, v) => { a[i][k] = v; });
+      turn(p, q, (k, i) => vectors[k][i], (k, i, v) => { vectors[k][i] = v; });
+      turned = true;
+    }
+    if (!turned) break;
+  }
+  return [a.map((row, i) => row[i]), vectors];
+}
+
+/* ---------- From measurements to a predicted life ----------
+   Every ageing curve is described by its life: the time it needs to reach the end-of-life value. One model is fitted
+   to all measurements together:
+
+       value(t) = start + (end - start) * (t / life) ** n
+       life(T)  = life_ref * exp(Ea / R * (1 / T - 1 / T_ref))      (Arrhenius)
+
+   The start value is shared, because all specimens come from the same unaged material. An exponential curve is the
+   same model on a logarithmic scale.
+
+   Many properties level off at the end of life. So the first measurement there only says by when the end of life was
+   reached, and the later ones say nothing new. Such a bound keeps the curve from being slower, but it is no measured
+   life. If the study shows that the property goes on changing, the first value past the end of life counts like any
+   other. A limit such as <0.5 or >60 is a bound too, on one side of the curve or on the other. */
+
+const R = 8.314462618e-3;       // gas constant in kJ/(mol K)
+// Curve shapes: on a logarithmic scale, exponent n fitted instead of 1
+const SHAPES = { exponential: { log: true, free: false }, linear: { log: false, free: false }, flexible: { log: false, free: true } };
+const REACHED = 0.95;   // share of the change after which the end of life counts as reached,
+const BACK = 0.90;      // unless most of the later measurements are back below this share
+const BEYOND = 1.25;    // the property does not level off there if half of the values past the end of life are beyond this
+
+const inverseKelvin = celsius => 1 / (celsius + 273.15);
+const exp = x => Math.exp(Math.min(x, 700));      // without an overflow for lives beyond any meaning
+
+/** How far a value has come on the way from the start (0) to the end of life (1), and the way back. */
+function shareOf(value, shape, start, end) {
+  if (SHAPES[shape].log) [value, start, end] = [value, start, end].map(v => Math.log(Math.max(v, 0)));
+  return (value - start) / (end - start);
+}
+const valueAt = (share, shape, start, end) => SHAPES[shape].log ? start * (end / start) ** share : start + (end - start) * share;
+
+/** What a limit says: the ageing has come at least (1) or at most (-1) as far as the value. 0 without a limit. */
+const sideOf = (limit, start, end) => !limit ? 0 : (limit === "<") === (end < start) ? 1 : -1;
+
+/** The median of the unaged specimens, or else of the first ones at the lowest temperature. */
+function unagedValue(rows, end) {
+  let first = rows.filter(row => row.hours === 0);
+  if (!first.length) {
+    first = rows.filter(row => row.temperature === Math.min(...rows.map(r => r.temperature)));
+    first = first.filter(row => row.hours === Math.min(...first.map(r => r.hours)));
+  }
+  const unaged = median(first.map(row => row.value)), falling = sum(rows.map(row => row.hours * (row.value - unaged))) < 0;
+  if (falling ? unaged <= end : unaged >= end) {
+    const [way, other, side] = falling ? ["fall", "rise", "lower"] : ["rise", "fall", "higher"];
+    throw new BadData(`The values ${way} with ageing from about ${short(unaged, 3)}, so the end-of-life value has to be ${side} than that, not ${short(end)}. If they should ${other}, the tests are still too short to show it.`);
+  }
+  return unaged;
+}
+
+/** Finds out what the measurements say.
+    over    the end of life was reached by then. Only the first of these measurements count.
+    done    how far the ageing has come
+    used    it has come exactly this far, apart from the scatter
+    side    or else at least (1) or at most (-1) this far. So it is with limits, and at the end of life, unless the
+            property clearly goes on changing.
+    Medians and majorities decide, so that a single mixed-up specimen does not. */
+function untilEnd(rows, shape, unaged, end) {
+  const share = value => shareOf(value, shape, unaged, end);
+  const all = rows.map(row => ({ ...row, done: share(row.value), side: sideOf(row.limit, unaged, end) }));
+  const vague = all.find(row => row.side < 0 && row.done >= REACHED);
+  if (vague) throw new BadData(`“${vague.limit}${short(vague.value)}” does not say whether the end-of-life value of ${short(end)} was reached. Leave it out, or choose another end of life.`);
+  const reached = new Map(), past = [];
+  for (const [temperature, test] of group(all, row => row.temperature)) {
+    const times = unique(test.map(row => row.hours)), byTime = group(test, row => row.hours);
+    const done = times.map(hours => share(median(byTime.get(hours).map(row => row.value))));
+    // If the end of life was reached at the first, second, ... time or never: how many medians contradict it?
+    const against = range(times.length + 1).map(i => done.filter((d, k) => k < i ? d >= REACHED : d < BACK).length);
+    const at = against.lastIndexOf(Math.min(...against));
+    reached.set(temperature, times[at] ?? Infinity);
+    past.push(...done.slice(at).filter(Number.isFinite));
+  }
+  const typical = past.length ? median(past) : 0, most = typical > BEYOND ? (1 + typical) / 2 : -Infinity;
+  return all.map(row => {
+    const before = row.hours < reached.get(row.temperature), first = row.hours === reached.get(row.temperature);
+    const counts = before || first && row.done < most, side = counts ? row.side : +first;
+    return { ...row, over: !before, done: counts ? row.done : REACHED, used: counts && !side, side };
+  });
+}
+
+/** Least squares for the start value, the coefficients of the lives and, if it is free, the exponent n.
+    lives gives the ln(life) at every ageing temperature. A curve may be further than a value with side 1, and less
+    far than one with side -1. held returns extra deviations that keep coefficients close to a value known before. */
+function fitCurves(data, lives, guess, free, { n = 1, noise = 1, held = () => [] } = {}) {
+  const logHours = data.map(row => Math.log(row.hours)), size = guess.length;
+  const deviations = ([start, ...rest]) => {
+    const coef = rest.slice(0, size - 1), power = free ? Math.exp(rest[size - 1]) : 1, life = lives(coef);
+    return [...data.map((row, i) => {
+      const curve = row.hours ? start + (1 - start) * Math.exp(Math.min(power * (logHours[i] - life[row.test]), 50)) : start;
+      return row.side * (curve - row.done) > 0 ? 0 : (curve - row.done) / noise;
+    }), ...held(coef)];
+  };
+  // With a free n there can be two solutions. Searches from both sides of the guess find the better one
+  const found = (free ? [0.5, 2].map(side => [...guess, Math.log(n * side)]) : [guess]).map(start => leastSquares(deviations, start));
+  const { x, off, cost } = found.reduce((best, search) => search.cost < best.cost ? search : best);
+  const jac = slopes(deviations, x).map(column => column.map((v, i) => data[i]?.side ? 0 : v));     // without the bounds
+  return { start: x[0], coef: x.slice(1, size), n: free ? Math.exp(x[size]) : 1, cov: covariance(jac), misfit: cost, off, jac };
+}
+
+/** Fits the model to the rows from check().
+    oven is the stated accuracy of the ageing temperatures in ± °C. Its standard uncertainty is taken as oven / √3, as
+    usual for a tolerance (GUM 4.3.7). drop is by how many percent the activation energy may be lower below an ageing
+    temperature. It only matters for the cautious interval. */
+function fit(rows, shape, end, oven = 0, drop = 0) {
+  const { log, free } = SHAPES[shape];
+  if (log && end <= 0) throw new BadData(`An exponential curve never falls to ${short(end)}. Enter an end-of-life value above zero, or choose another shape.`);
+  const unaged = unagedValue(rows, end);
+  rows = untilEnd(rows, shape, unaged, end);
+  let data = rows.filter(row => row.used || row.side);
+  if (!data.every(row => Number.isFinite(row.done))) throw new BadData("An exponential curve needs values above zero. Leave out readings of zero, or enter the detection limit instead, such as <0.5.");
+  const temps = unique(data.filter(row => row.hours > 0).map(row => row.temperature)), kelvin = temps.map(inverseKelvin);
+  // Unaged specimens belong to every temperature, whichever one they are listed under
+  data = data.map(row => ({ ...row, row, test: Math.max(temps.indexOf(row.temperature), 0) }));
+  const ref = sum(kelvin) / temps.length, uncertainty = oven / Math.sqrt(3), used = data.filter(row => row.used);
+  const times = [...group(used.filter(row => row.hours > 0), row => row.test).values()].map(test => new Set(test.map(row => row.hours)).size);
+  if (times.length < 2) throw new BadData("At too many temperatures the end of life had passed by the first measurement, or there are only limits. Results from shorter ageing times are needed.");
+  if (free && Math.max(...times) < 2) throw new BadData("A flexible curve needs results from at least two ageing times at the same temperature, besides the unaged ones.");
+  const parameters = 1 + free + times.length, dof = used.length - parameters;
+  if (dof < 1) throw new BadData(`There are too few measurements for this curve: ${used.length} can be used, at least ${parameters + 1} are needed.`);
+
+  // Every ageing temperature with a life of its own. The search starts at the longest ageing time
+  const separate = coef => coef, longest = temps.map((_, i) => Math.log(Math.max(...data.filter(row => row.test === i).map(row => row.hours))));
+  const own = fitCurves(data, separate, [0, ...longest], free);
+  const noise = Math.max(Math.sqrt(own.misfit / dof), 1e-6), error = temps.map((_, i) => noise * Math.sqrt(own.cov[i + 1][i + 1]));
+  const visible = error.map(e => e < 0.5);      // the ageing rate is at least twice its standard error
+  if (visible.filter(Boolean).length < 2) throw new BadData(free
+    ? "There is not enough visible ageing to settle a flexible curve. It needs several ageing times with a clear change, or try another shape."
+    : "The ageing is too small compared with the scatter around the curves. Results from longer ageing times are needed, or another curve shape.");
+
+  // All temperatures tied together by the Arrhenius equation. How far every oven is off its setting is fitted too, in
+  // units of the uncertainty, and held close to 0
+  const arrhenius = coef => temps.map((T, i) => coef[0] + coef[1] * (inverseKelvin(T + coef[i + 2] * uncertainty) - ref) / R);
+  const shown = temps.map((_, i) => i).filter(i => visible[i]), x = shown.map(i => (kelvin[i] - ref) / R), y = shown.map(i => own.coef[i]);
+  const mx = sum(x) / x.length, my = sum(y) / y.length, slope = sum(x.map((v, i) => (v - mx) * (y[i] - my))) / sum(x.map(v => (v - mx) ** 2));
+  const joint = fitCurves(data, arrhenius, [own.start, my - slope * mx, slope, ...temps.map(() => 0)], free, { n: own.n, noise, held: coef => coef.slice(2) });
+  const cov = [1, 2].map(i => [1, 2].map(j => joint.cov[i][j]));
+  if (!cov.flat().every(Number.isFinite)) throw new BadData("The measurements do not show how the ageing depends on the temperature. Results from longer ageing times or more temperatures are needed.");
+  if (joint.coef[1] <= 0) throw new BadData("The material does not age faster at higher temperatures, so there is nothing to extrapolate. Check the temperature column.");
+
+  // Do the lives lie on one line, as closely as measurements and ovens allow? The further they are off, the less sure
+  // is the prediction (Birge ratio)
+  const spare = Math.max(times.length - 2, 1), off = (joint.misfit - own.misfit / noise ** 2) / spare, wider = Math.max(off, 1), t = tValue(0.025, dof);
+  const tests = temps.map((temperature, i) => ({ temperature, life: exp(own.coef[i]), low: exp(own.coef[i] - t * error[i]), high: exp(own.coef[i] + t * error[i]),
+    visible: visible[i], reached: rows.some(row => row.over && row.temperature === temperature) }));
+  const bent = !free && Math.max(...times) > 1 && dof > 1 ? fitCurves(data, separate, [own.start, ...own.coef], true) : null;
+  const furthest = own.off.reduce((best, v, i) => Math.abs(v) > Math.abs(own.off[best]) ? i : best, 0);
+  return { rows, shape, end, oven, drop, start: valueAt(own.start, shape, unaged, end), n: own.n, energy: joint.coef[1], logRef: joint.coef[0], ref, noise,
+    cov: cov.map(row => row.map(v => v * wider)), dof, t, bends: bendsOf(joint, kelvin.map(k => (k - ref) / R), data, wider), tests,
+    lineP: fBeyond(off, spare, dof), shapeP: shapeCheck(used, parameters, own, bent), furthest: rows.indexOf(data[furthest].row) };
+}
+
+/** What changes if the activation energy is lower below one of the ageing temperatures, for every kJ/mol.
+    The curves of the colder tests push away from their measurements, the parameters give way, and the misfit grows by
+    what is left, in proportion to the drop (slope) and to its square (curvature). */
+function bendsOf(joint, x, data, wider) {
+  const known = joint.cov.map(row => row.map(v => Number.isFinite(v) ? v : 0));
+  return x.map(place => {
+    const push = joint.jac[2].map((_, i) => data[i] ? -joint.jac[1][i] * Math.max(x[data[i].test] - place, 0) : 0);
+    const pull = joint.jac.map(column => -sum(column.map((v, i) => v * push[i]))), give = known.map(row => sum(row.map((v, i) => v * pull[i])));
+    const left = push.map((v, i) => v + sum(joint.jac.map((column, k) => column[i] * give[k])));
+    return { place, level: give[1], energy: give[2], slope: 2 * sum(left.map((v, i) => v * joint.off[i])) / wider, curvature: sum(left.map(v => v * v)) / wider };
+  });
+}
+
+/** p-value: do the measurements follow the curves? Null if there are too few to tell. Two other descriptions must not
+    come much closer: the averages of repeated measurements, and curves with a free exponent (bent). */
+function shapeCheck(used, parameters, own, bent) {
+  const averages = [...group(used, row => row.hours ? `${row.test} ${row.hours}` : "unaged").values()], found = [];
+  const chance = (smaller, free, dof) => fBeyond((own.misfit - smaller) / free / Math.max(smaller / dof, 1e-12), free, dof);
+  if (parameters < averages.length && averages.length < used.length) {
+    const repeated = sum(averages.map(place => { const mean = sum(place.map(row => row.done)) / place.length; return sum(place.map(row => (row.done - mean) ** 2)); }));
+    found.push(chance(repeated, averages.length - parameters, used.length - averages.length));
+  }
+  if (bent) found.push(chance(bent.misfit, 1, used.length - parameters - 1));
+  return found.length ? Math.min(1, found.length * Math.min(...found)) : null;
+}
+
+/** Standard error of the logarithm of a life. */
+const errorAt = (result, x) => Math.sqrt(result.cov[0][0] + 2 * x * result.cov[0][1] + x * x * result.cov[1][1]);
+
+/** Hours to the end-of-life value at a temperature: best estimate and 95% interval. */
+function lifeAt(result, celsius) {
+  const x = (inverseKelvin(celsius) - result.ref) / R, log = result.logRef + result.energy * x, spread = result.t * errorAt(result, x);
+  return [exp(log), exp(log - spread), exp(log + spread)];
+}
+
+/** Lower end of the cautious interval. Its upper end is that of the 95% interval.
+    It is the shortest life on all lines with a bend that the measurements do not speak against. As with the 95%
+    interval, the misfit may be larger than the smallest one by up to the square of t. */
+function cautiousAt(result, celsius) {
+  const x = (inverseKelvin(celsius) - result.ref) / R, lines = result.bends.flatMap(bend => range(21).map(i => {
+    const lower = i / 20 * result.drop / 100 * result.energy;
+    return { misfit: bend.slope * lower + bend.curvature * lower ** 2, log: result.logRef + result.energy * x + lower * (bend.level + bend.energy * x - Math.max(x - bend.place, 0)) };
+  }));
+  const least = Math.min(...lines.map(line => line.misfit)), room = line => result.t ** 2 - (line.misfit - least);
+  const shortest = Math.min(...lines.filter(line => room(line) >= 0).map(line => line.log - Math.sqrt(room(line)) * errorAt(result, x)));
+  return Math.min(exp(shortest), lifeAt(result, celsius)[1]);
+}
+const energyRange = result => [-1, 1].map(side => result.energy + side * result.t * Math.sqrt(result.cov[1][1]));
+/** How many times faster the material ages if it is 10 °C warmer. */
+const fasterAt = (result, celsius) => Math.exp(result.energy / R * (inverseKelvin(celsius) - inverseKelvin(celsius + 10)));
+/** Value after a time, for a material that reaches the end-of-life value after life. */
+const curveAt = (result, life, hours) => valueAt((hours / life) ** result.n, result.shape, result.start, result.end);
+
+/** Further measurements where the fit expects them, with the usual scatter. */
+function expectedRows(result, celsius, hours, count) {
+  const done = (hours / lifeAt(result, celsius)[0]) ** result.n;
+  return range(count).map(i => ({ temperature: celsius, hours, limit: "", value: valueAt(done + result.noise * normalValue((i + 0.5) / count), result.shape, result.start, result.end) }));
+}
+
+/** p-value: do further measurements, all at one temperature and time, agree with the fit? */
+function agreement(result, rows) {
+  const [expected, most, least] = lifeAt(result, rows[0].temperature).map(life => Math.min((rows[0].hours / life) ** result.n, 1));
+  const found = rows.map(row => {
+    const done = Math.min(shareOf(row.value, result.shape, result.start, result.end), 1);     // beyond it nothing counts
+    return sideOf(row.limit, result.start, result.end) * (expected - done) <= 0 ? done : expected;
+  });
+  const error = Math.hypot(result.noise / Math.sqrt(rows.length), (most - least) / 2 / result.t);
+  return 2 * tBeyond(Math.abs(sum(found) / found.length - expected) / error, result.dof);
+}
+
+/* ---------- Words for times and values ---------- */
+
+/** A time the way people say it: 70 years, 8.2 months, 12 days. */
+function duration(hours) {
+  if (hours > 1e6 * HOURS.years) return "over a million years";
+  if (hours < 1) return "under an hour";
+  const unit = ["years", "months", "days"].find(u => hours >= 2 * HOURS[u]) ?? "hours", amount = +(hours / HOURS[unit]).toPrecision(2);
+  return `${amount.toLocaleString("en-US")} ${amount === 1 ? unit.slice(0, -1) : unit}`;
+}
+
+/** An interval the way people say it: 55 to 90 years, 8.2 months to 3 years. */
+function span(low, high) {
+  const [from, to] = [duration(low), duration(high)], cut = from.lastIndexOf(" ");
+  return from === to ? from : `${to.endsWith(from.slice(cut)) ? from.slice(0, cut) : from} to ${to}`;
+}
+
+/** Round temperatures from low to high, but not many more than ten. */
+function roundTemperatures(low, high) {
+  const step = [5, 10, 20, 50, 100].find(s => (high - low) / s <= 10), first = Math.ceil(low / step);
+  return range(Math.max(Math.ceil(high / step) - first, 0)).map(i => (first + i) * step);
+}
+
+/** A label like "OIT (min)" and a value, taken apart for a sentence: "OIT", "0.5 min". */
+function withUnit(label, value) {
+  const parts = label.trim().match(/^(.+?)\s*[([]([^()[\]\d][^()[\]]*)[)\]]$/);     // not OIT (200 °C)
+  return parts ? [parts[1], `${short(value)} ${parts[2]}`] : [label, short(value)];
+}
+
+/** Which event ends the predicted life. */
+function meaning(result, label) {
+  const [name, amount] = withUnit(label, result.end);
+  return `End of life: ${name} has ${result.end < result.start ? "fallen" : "risen"} to ${amount}.`;
+}
+
+/* ---------- How far can the prediction be trusted? Every check says so in plain words ---------- */
+
+const FAILED = 0.05;    // a check with a p-value below this has failed
+const pText = value => value < 0.001 ? "p < 0.001" : `p = ${short(value, 2)}`;
+const listed = temperatures => temperatures.map(t => short(t)).join(", ").replace(/, ([^,]*)$/, " and $1") + " °C";
+const placeText = (row, unit) => `at ${short(row.temperature)} °C after ${grouped(row.hours / HOURS[unit])} ${unit}`;
+
+/** p-value: do the measurements in there agree with the others? 1 if the others do not fit each other either. */
+function agreementOf(rows, there, shape, end, oven) {
+  try {
+    const others = fit(rows.filter(row => !there.includes(row)), shape, end, oven);
+    return (others.shapeP ?? 0) >= FAILED ? agreement(others, there) : 1;
+  } catch (error) {
+    if (error instanceof BadData) return 1;
+    throw error;
+  }
+}
+
+/** Where measurements do not fit the others: "at 55 °C after 2,000 hours". Null if there is no such place. */
+function oddOnes(rows, shape, end, oven, unit) {
+  const sets = [...group(rows, row => `${row.temperature} ${row.hours}`).values()];
+  if (sets.length > 100) return null;      // it would take too long
+  const chances = sets.map(there => agreementOf(rows, there, shape, end, oven)), least = Math.min(...chances);
+  return least < FAILED / sets.length ? placeText(sets[chances.indexOf(least)][0], unit) : null;    // as many chances to be odd
+}
+
+/** All checks for a service temperature, the failed ones first. A wrong curve shape spoils everything after it. */
+function checks(result, service, unit) {
+  const found = [], add = (passed, title, words) => found.push({ passed, title, text: words });
+  const { tests, rows, shape, end, oven } = result, shown = tests.filter(test => test.visible).map(test => test.temperature);
+
+  if (result.shapeP === null) add(false, "The curve shape could not be checked", "That takes several ageing times at the same temperature, best with several specimens each.");
+  else if (result.shapeP < FAILED) {
+    const odd = oddOnes(rows, shape, end, oven, unit);
+    add(false, "The curve shape does not fit the measurements", `They deviate from the curves by more than their own scatter (${pText(result.shapeP)}), which can shift the predicted life by a large factor. ` +
+      (odd ? `Those ${odd} do not fit the others, so check them first. If they are right, try another shape.`
+        : "Try another shape. If the values level off before the end of life, enter an end-of-life value that they still reach."));
+  } else {
+    add(true, "No sign of a wrong curve shape", `The measurements deviate from the curves by no more than their own scatter (${pText(result.shapeP)}).`);
+    // One wrong value among repeated ones widens the scatter, and so it does not speak against the curve shape
+    const odd = rows[result.furthest];
+    if (agreementOf(rows, [odd], shape, end, oven) < FAILED / rows.length) add(false, `The value ${odd.limit}${short(odd.value)} ${placeText(odd, unit)} does not fit the others`,
+      "Check it for a typing error: a single wrong value can shift the predicted life and widen the interval. If it is right, leave it in.");
+  }
+
+  if (result.lineP < FAILED) add(false, "The ageing does not follow the Arrhenius equation", `The lives at the ageing temperatures scatter more around the line than the measurements and the ovens explain (${pText(result.lineP)}). The interval has been widened for this. Look for a temperature at which the material ages in a different way.`);
+  else if (shown.length < 3) add(false, "Two ageing temperatures are not enough for a check", "Two points always lie on a line. It takes a third temperature with visible ageing to see whether the ageing follows the Arrhenius equation.");
+  else add(true, "No sign that the ageing departs from the Arrhenius equation", `The lives at ${shown.length} ageing temperatures lie on one line, within the accuracy of the measurements and the ovens (${pText(result.lineP)}). The more temperatures, the more this says.`);
+
+  const [, low, high] = lifeAt(result, service);
+  if (high > 10 * low) add(false, "The data do not pin the life down", `The interval runs from ${span(low, high)}. More ageing temperatures, more specimens or longer tests narrow it.`);
+
+  const coldest = shown[0], hottest = shown.at(-1);
+  if (service > hottest) add(false, `The service temperature is ${short(service - hottest)} °C above the hottest test`, "No test shows how the material ages there. It may soften, melt or age in another way.");
+  else if (service >= coldest) add(true, "The service temperature lies within the tested range", "The prediction does not reach beyond the ageing temperatures.");
+  else add(false, `The prediction reaches ${short(coldest - service)} °C below the coldest test${coldest === tests[0].temperature ? "" : " with visible ageing"}`,
+    "No test shows how the material ages there. With some polymers the activation energy is lower at low temperatures, and then they do not last as long. " +
+    (result.drop ? `Only the cautious interval allows for this, for a drop of up to ${short(result.drop)}%.` : "The interval does not allow for this."));
+
+  const missing = tests.filter(test => !test.reached).map(test => test.temperature), count = tests.length - missing.length;
+  const extended = `At ${listed(missing)} the curve is extended beyond the last measurement.`;
+  if (!missing.length) add(true, "The tests ran to the end-of-life value at every temperature", "The curves are not extended beyond the measurements.");
+  else if (count >= 2) add(true, `The tests ran to the end-of-life value at ${count} of ${tests.length} temperatures`, extended);
+  else add(false, `The end-of-life value was ${count ? "reached at only one temperature" : "never reached"}`, extended + " Longer tests would show whether the ageing goes on in the same way.");
+
+  if (oven === 0) add(false, "The ovens are taken as exact", "Real ovens are off by a little. In simulated studies with ovens off by up to 1 °C, leaving this out made the interval miss the true life in one study out of seven.");
+  const hidden = reached => tests.filter(test => !test.visible && test.reached === reached).map(test => test.temperature);
+  if (hidden(false).length) add(false, `Hardly any ageing at ${listed(hidden(false))} yet`, "The change is still lost in the scatter of the measurements, so these tests add little.");
+  if (hidden(true).length) add(false, `At ${listed(hidden(true))} the ageing was over between two measurements`, "These tests only show by when the end of life was reached. Measurements before that would show how fast the material ages there.");
+  if (tests[0].temperature > 273) add(false, "Are the temperatures in kelvin?", "All of them are above 273. The calculation expects °C.");
+  return [...found.filter(item => !item.passed), ...found.filter(item => item.passed)];
+}
+
+/* ---------- Tables for the page ---------- */
+
+/** The cautious interval, or nothing if it is switched off. */
+const cautiousText = (result, celsius) => result.drop ? span(cautiousAt(result, celsius), lifeAt(result, celsius)[2]) : "";
+/** Round temperatures around the tests and the service temperature, and those of the tests. */
+const around = (result, service) => { const tested = result.tests.map(test => test.temperature); return unique([...roundTemperatures(Math.min(service, tested[0]), Math.max(service, tested.at(-1))), ...tested]); };
+
+/** The life at the service temperature, at round temperatures around the tests and in the tests themselves. */
+function livesTable(result, service) {
+  return unique([service, ...around(result, service)]).map(temperature => {
+    const [life, low, high] = lifeAt(result, temperature), test = result.tests.find(own => own.temperature === temperature);
+    return [`${short(temperature)} °C`, duration(life), span(low, high), cautiousText(result, temperature), test?.visible ? duration(test.life) : ""];
+  });
+}
+
+/** How many values the study has for a temperature and time. */
+const usualNumber = result => Math.floor(median([...group(result.rows, row => `${row.temperature} ${row.hours}`).values()].map(rows => rows.length)));
+
+/** Which further test would narrow the interval the most? Every temperature is tried out: results that lie where the
+    fit expects them join the study, and everything is fitted again. The longer a test runs the more it tells, but only
+    until the end of life is reached. So every test is planned to end shortly before that, or after the longest ageing
+    time that is possible. The most useful one comes first. */
+function nextTests(result, service, unit, longest) {
+  const found = [], per = HOURS[unit];
+  for (const celsius of around(result, service)) {
+    const time = Math.min(longest, +(0.9 * lifeAt(result, celsius)[1] / per).toPrecision(2));
+    try {
+      const after = fit([...result.rows, ...expectedRows(result, celsius, time * per, usualNumber(result))], result.shape, result.end, result.oven, result.drop);
+      if (after.tests.every(test => test.visible || test.temperature !== celsius)) found.push([`${short(celsius)} °C for ${grouped(time)} ${unit}`, after]);
+    } catch (error) {
+      if (!(error instanceof BadData)) throw error;     // some studies are so unclear that one more test turns the fit around
+    }
+  }
+  const width = ([, after]) => lifeAt(after, service)[2] / cautiousAt(after, service);
+  found.sort((a, b) => width(a) - width(b));
+  return [["No further test", result], ...found.slice(0, 5)].map(([name, after]) => [name, span(...lifeAt(after, service).slice(1)), cautiousText(after, service)]);
+}
+</script>
+<script>
+"use strict";
+/* ============================================================================
+   Page: the examples, files, inputs, charts and texts
+   ============================================================================ */
+
+const $ = id => document.getElementById(id);
+const esc = value => String(value).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+/* ---------- The example studies: two from the literature and two simulated ones ---------- */
+
+const DEFAULTS = { service: "20", end: "", shape: "exponential", oven: "1", drop: "20" };
+// Per ageing temperature the ageing times, each with its values. The simulated materials have a true life in years at 20 °C and an activation energy
+const EXAMPLES = [
+  { name: "Polyamide 66, strength", kind: "Measured", label: "Flexural strength (MPa)", unit: "hours", end: "117.5", service: "80",
+    about: "Polyamide 66 with 25% glass fibre and a flame retardant, for circuit breakers. Averages of at least five specimens, measured by A. Salvi, F. Marzullo, M. Ostrowska and G. Dotelli, Polymers 17 (2025) 509, CC BY 4.0. The end of life is 80% of the unaged strength.",
+    link: "https://doi.org/10.3390/polym17040509", known: "The authors of the study calculated 22 years at 80 °C.",
+    data: "160: 0 146.9, 360 125.0, 720 117.3, 1080 109.5; 180: 16 147.2, 64 136.7, 128 126.4, 192 121.3, 408 100.6; 200: 4 153.3, 16 143.9, 32 137.0, 48 132.1, 64 124.9; 210: 2 157.0, 8 151.4, 16 145.0, 24 135.4, 36 124.1" },
+  { name: "HDPE geogrid, OIT", kind: "Measured", label: "OIT (min)", unit: "months", end: "32.5", service: "20",
+    about: "HDPE geogrid in simulated landfill leachate. Averages of three specimens, measured by A. Kiersnowska, W. Fabianowski and E. Koda, Polymers 12 (2020) 1874, CC BY 4.0, and read from their Figure 5. The end-of-life value, half of the unaged OIT, is an assumption.",
+    link: "https://doi.org/10.3390/polym12091874",
+    data: "25: 0 65.1, 2 61.6, 4 58.1, 6 50.6, 8 44.5, 10 43.2, 12 40.33; 45: 2 57.7, 4 44.6, 6 37.4, 8 33.3, 10 26.65, 12 22.18; 75: 2 27.4, 4 16.15, 6 6.15, 8 0" },
+  { name: "HDPE pipe, OIT", kind: "Simulated", label: "OIT (min)", unit: "hours", end: "0.5", service: "20", years: 60, energy: 65,
+    data: "55: 0 64.1 61.6 54.1, 1000 55.1 53.2 49.1, 2000 45.9 45.2 44.9, 4000 32.1 33.5 30.2, 8000 16.9 16.5 18; 65: 0 58.6 56.4 58.8, 1000 44.4 43.4 49.2, 2000 35.6 26.5 28.3, 4000 17.7 17.4 18.3, 8000 5.49 6.39 4.94; 75: 0 70.7 63.2 63.3, 1000 30.4 27.8 32.2, 2000 16.9 15.2 15.9, 4000 4.66 4.35 4.65, 8000 0.403 0.401 0.384; 85: 0 64.4 61.6 56.2, 1000 19.2 17.4 19.5, 2000 5.03 5.89 5.47, 4000 0.453 0.488 0.502, 8000 0.409 0.37 0.366" },
+  { name: "HDPE pipe, carbonyl index", kind: "Simulated", label: "Carbonyl index", unit: "hours", end: "0.3", service: "20", shape: "flexible", years: 80, energy: 80,
+    data: "70: 0 0.0458 0.0467 0.0305, 500 0.0661 0.0608 0.0491, 1000 0.0629 0.059 0.0523, 2000 0.0846 0.0743 0.0742, 3000 0.104 0.114 0.11, 4000 0.162 0.152 0.158; 80: 0 0.0567 0.0515 0.0526, 500 0.0613 0.05 0.0643, 1000 0.0987 0.0691 0.0684, 2000 0.167 0.186 0.18, 3000 0.348 0.346 0.341, 4000 0.567 0.564 0.572; 90: 0 0.0466 0.0519 0.0644, 500 0.0881 0.0855 0.0897, 1000 0.234 0.225 0.237, 2000 0.585 0.609 0.608, 3000 0.589 0.601 0.61, 4000 0.601 0.608 0.619" },
+];
+
+function exampleStudy(example) {
+  const table = example.data.split("; ").flatMap(test => {
+    const [temperature, places] = test.split(": ");
+    return places.split(", ").flatMap(place => { const [time, ...values] = place.split(" "); return values.map(value => [temperature, time, value]); });
+  });
+  const about = example.about ?? "Simulated measurements of a made-up material, not test results.";
+  return { example, about, name: example.name, label: example.label, unit: example.unit, table, usual: ".", settings: { ...DEFAULTS, end: example.end, service: example.service, shape: example.shape ?? DEFAULTS.shape } };
+}
+
+/** What is known about the life at the service temperature, if the end of life is that of the example. */
+function knownLife(example, service, end) {
+  if (!example || end !== Number(example.end)) return "";
+  if (!example.years) return example.known ?? "";
+  const life = example.years * HOURS.years * Math.exp(example.energy / R * (inverseKelvin(service) - inverseKelvin(20)));
+  return `This example is simulated: its true life at ${short(service)} °C is ${duration(life)}.`;
+}
+
+const newStudy = (settings = DEFAULTS) => ({ name: "Own measurements", label: "", unit: "hours", table: [], usual: null, settings: { ...DEFAULTS, ...settings } });
+const studies = [...EXAMPLES.map(exampleStudy), newStudy()], OWN = EXAMPLES.length;
+let study = studies[0];
+
+/* ---------- Excel files: a ZIP archive with a few XML files ---------- */
+
+const xmlOf = content => new DOMParser().parseFromString(content, "application/xml");
+const all = (node, tag) => [...node.getElementsByTagNameNS("*", tag)];
+
+/** The files in a ZIP archive, as functions that unpack them. */
+function unzip(buffer) {
+  const view = new DataView(buffer), files = new Map(), decoder = new TextDecoder();
+  let end = buffer.byteLength - 22, size = 0;
+  while (view.getUint32(end, true) !== 0x06054b50) end--;
+  for (let at = view.getUint32(end + 16, true), left = view.getUint16(end + 10, true); left; left--) {
+    const [name, extra, comment] = [28, 30, 32].map(offset => view.getUint16(at + offset, true)), start = view.getUint32(at + 42, true);
+    const from = start + 30 + view.getUint16(start + 26, true) + view.getUint16(start + 28, true), packed = new Blob([new Uint8Array(buffer, from, view.getUint32(at + 20, true))]);
+    const stream = view.getUint16(at + 10, true) ? packed.stream().pipeThrough(new DecompressionStream("deflate-raw")) : packed.stream();
+    files.set(decoder.decode(new Uint8Array(buffer, at + 46, name)), () => new Response(stream).text());
+    size += view.getUint32(at + 24, true); at += 46 + name + extra + comment;
+  }
+  if (size > 2e7) throw new BadData(TOO_LARGE);
+  return files;
+}
+
+/** The rows of every visible sheet of an Excel file by its title, first the one that was open when it was saved. */
+async function readWorkbook(buffer) {
+  try {
+    const files = unzip(buffer), part = async name => xmlOf(await files.get(name)?.() ?? "<none/>");
+    const book = await part("xl/workbook.xml"), targets = new Map(all(await part("xl/_rels/workbook.xml.rels"), "Relationship").map(link => [link.getAttribute("Id"), link.getAttribute("Target")]));
+    // Texts can have parts in different styles. The readings of Asian characters are left out
+    const textIn = node => all(node, "t").filter(t => t.parentNode.localName !== "rPh").map(t => t.textContent).join("");
+    const strings = all(await part("xl/sharedStrings.xml"), "si").map(textIn), dates = dateStyles(await part("xl/styles.xml"));
+    const open = Number(all(book, "workbookView")[0]?.getAttribute("activeTab")), sheets = all(book, "sheet").map((sheet, i) => ({ sheet, first: i === open }));
+    const rows = new Map();
+    for (const { sheet } of sheets.filter(({ sheet }) => !/hidden/i.test(sheet.getAttribute("state"))).sort((a, b) => b.first - a.first)) {
+      const target = targets.get([...sheet.attributes].find(a => a.localName === "id").value);
+      rows.set(sheet.getAttribute("name"), sheetRows(await part(target.startsWith("/") ? target.slice(1) : `xl/${target}`), strings, dates, textIn));
+    }
+    return rows;
+  } catch (error) {
+    if (error instanceof BadData) throw error;
+    throw new BadData("This Excel file could not be opened. Save it again as .xlsx, without a password, or as .csv.");
+  }
+}
+
+/** The numbers of the cell styles that show a date or a time. Such a cell holds a number, but it is no measurement. */
+function dateStyles(styles) {
+  const own = new Map(all(styles, "numFmt").map(f => [f.getAttribute("numFmtId"), f.getAttribute("formatCode").replace(/"[^"]*"|\\.|\[(?!h+\]|m+\]|s+\])[^\]]*\]/gi, "")]));
+  const formats = all(all(styles, "cellXfs")[0] ?? styles, "xf").map(style => style.getAttribute("numFmtId"));
+  return new Set(range(formats.length).filter(i => own.has(formats[i]) ? /[dmyhs]/i.test(own.get(formats[i])) : /^(1[4-9]|2[0-2]|2[7-9]|3[0-6]|4[5-7]|5[0-8])$/.test(formats[i])));
+}
+
+/** The rows of a sheet, null if there are too many. Merged cells have their value everywhere, failed formulas have none. */
+function sheetRows(sheet, strings, dates, textIn) {
+  const cells = [], place = ref => { const [, letters, row] = ref.match(/([A-Z]+)(\d+)/); return [row - 1, [...letters].reduce((n, c) => n * 26 + c.charCodeAt() - 64, 0) - 1]; };
+  let r = -1, c = -1;
+  for (const row of all(sheet, "row")) {
+    r = row.hasAttribute("r") ? row.getAttribute("r") - 1 : r + 1; c = -1;
+    for (const cell of all(row, "c")) {
+      c = cell.hasAttribute("r") ? place(cell.getAttribute("r"))[1] : c + 1;
+      const kind = cell.getAttribute("t") ?? "n", raw = all(cell, "v")[0]?.textContent ?? "";
+      const value = kind === "s" ? strings[raw] : kind === "inlineStr" ? textIn(cell) : kind === "b" ? (raw === "1" ? "TRUE" : "FALSE") : kind === "e" ? "" : kind !== "n" || !raw ? raw
+        : dates.has(Number(cell.getAttribute("s"))) ? new Date(Date.UTC(1899, 11, 30) + raw * 864e5).toISOString().slice(0, 10) : Number(raw);
+      if (text(value)) cells.push([r, c, value]);
+    }
+  }
+  const height = cells.reduce((most, cell) => Math.max(most, cell[0] + 1), 0), width = cells.reduce((most, cell) => Math.max(most, cell[1] + 1), 0);
+  if (height * width > CELLS) return null;
+  const rows = range(height).map(() => Array(width).fill(""));
+  for (const [row, column, value] of cells) rows[row][column] = value;
+  for (const area of all(sheet, "mergeCell")) {
+    const [from, to] = area.getAttribute("ref").split(":").map(place), value = rows[from[0]]?.[from[1]] ?? "";
+    for (const row of rows.slice(from[0], to[0] + 1)) row.fill(value, from[1], to[1] + 1);
+  }
+  return rows;
+}
+
+/** An Excel file from the title and rows of each sheet, as the parts of a Blob. Nothing is compressed. */
+function writeWorkbook(sheets) {
+  const clean = value => esc(value.replace(/[\u0000-\u001f]/g, " ")), head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', office = "http://schemas.openxmlformats.org";
+  const kind = "application/vnd.openxmlformats-officedocument.spreadsheetml", main = `${office}/spreadsheetml/2006/main`, relations = `${office}/officeDocument/2006/relationships`, links = list => `${head}<Relationships xmlns="${office}/package/2006/relationships">${list.map(([kind, target], i) => `<Relationship Id="r${i + 1}" Type="${relations}/${kind}" Target="${target}"/>`).join("")}</Relationships>`;
+  const files = {
+    "[Content_Types].xml": `${head}<Types xmlns="${office}/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${kind}.sheet.main+xml"/>${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="${kind}.worksheet+xml"/>`).join("")}</Types>`,
+    "_rels/.rels": links([["officeDocument", "xl/workbook.xml"]]),
+    "xl/workbook.xml": `${head}<workbook xmlns="${main}" xmlns:r="${relations}"><sheets>${sheets.map(({ title }, i) => `<sheet name="${title}" sheetId="${i + 1}" r:id="r${i + 1}"/>`).join("")}</sheets></workbook>`,
+    "xl/_rels/workbook.xml.rels": links(sheets.map((_, i) => ["worksheet", `worksheets/sheet${i + 1}.xml`])),
+  };
+  sheets.forEach(({ width, rows }, i) => {
+    const cell = (value, place) => typeof value === "number" ? `<c r="${place}"><v>${value}</v></c>` : `<c r="${place}" t="inlineStr"><is><t xml:space="preserve">${clean(value)}</t></is></c>`;
+    files[`xl/worksheets/sheet${i + 1}.xml`] = `${head}<worksheet xmlns="${main}"><cols><col min="1" max="3" width="${width}" customWidth="1"/></cols><sheetData>${rows.map((row, r) => `<row r="${r + 1}">${row.map((value, c) => cell(value, "ABC"[c] + (r + 1))).join("")}</row>`).join("")}</sheetData></worksheet>`;
+  });
+  const encoder = new TextEncoder(), parts = [], contents = [];
+  const words = (...pairs) => { const view = new DataView(new ArrayBuffer(sum(pairs.map(([size]) => size)))); let at = 0; for (const [size, value] of pairs) { size === 2 ? view.setUint16(at, value, true) : view.setUint32(at, value, true); at += size; } return new Uint8Array(view.buffer); };
+  let at = 0;
+  for (const [name, content] of Object.entries(files)) {
+    const title = encoder.encode(name), bytes = encoder.encode(content);
+    const facts = [[2, 20], [2, 0], [2, 0], [2, 0], [2, 0x21], [4, checksum(bytes)], [4, bytes.length], [4, bytes.length], [2, title.length], [2, 0]];
+    parts.push(words([4, 0x04034b50], ...facts), title, bytes);
+    contents.push(words([4, 0x02014b50], [2, 20], ...facts, [2, 0], [2, 0], [2, 0], [4, 0], [4, at]), title);
+    at += 30 + title.length + bytes.length;
+  }
+  const size = sum(contents.map(part => part.length)), count = Object.keys(files).length;
+  return [...parts, ...contents, words([4, 0x06054b50], [2, 0], [2, 0], [2, count], [2, count], [4, size], [4, at], [2, 0])];
+}
+
+/** The CRC-32 checksum that a ZIP archive needs. */
+function checksum(bytes) {
+  let crc = -1;
+  for (const byte of bytes) { crc ^= byte; for (let bit = 0; bit < 8; bit++) crc = crc >>> 1 ^ (crc & 1 && 0xedb88320); }
+  return ~crc >>> 0;
+}
+
+/* ---------- Saving a study, also for the Python version of this tool ---------- */
+
+const SHEET = "Settings";
+const LABELS = { service: "Service temperature (°C)", end: "End-of-life value", shape: "How the property changes", oven: "Accuracy of the ovens (± °C)", drop: "Possible drop of the activation energy (%)" };
+
+function saveStudy(rows) {
+  const table = rows.map(row => [row.temperature, +(row.hours / HOURS[study.unit]).toPrecision(12),
+    // <1.234 could mean 1234, but <1.2340 is clear
+    row.limit ? row.limit + short(row.value, 15).replace(/(\.\d{3})$/, "$10") : row.value]);
+  // A setting becomes a number if it looks the same then. That leaves out 1.000
+  const settings = Object.entries(LABELS).map(([name, label]) => { const entry = study.settings[name]; return [label, /^-?\d+(\.\d+)?$/.test(entry) && short(Number(entry), 15) === entry ? Number(entry) : entry]; });
+  const parts = writeWorkbook([{ title: "Measurements", width: 24, rows: [["Ageing temperature (°C)", `Ageing time (${study.unit})`, study.label || UNNAMED], ...table] }, { title: SHEET, width: 44, rows: settings }]);
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob(parts, { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+  link.download = `${study.name}, study.xlsx`; link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 4000);
+}
+
+/** The settings from the rows of their sheet, as texts. Any other sheet of the same name has none. */
+function savedSettings(rows) {
+  const found = {};
+  for (const [label, value] of rows) for (const name in LABELS) if (text(label) === LABELS[name]) found[name] = text(value);
+  if ("shape" in found && !SHAPES[found.shape = found.shape.toLowerCase()])
+    throw new BadData(`The sheet “${SHEET}” names a curve shape that does not exist: “${found.shape}”. It can be ${Object.keys(SHAPES).join(", ")}.`);
+  return found;
+}
+
+/* ---------- Opening files and pasted tables ---------- */
+
+async function openFile(file) {
+  const name = file.name.replace(/\.[^.]*$/, "").replace(/, study[^\p{L}\p{N}]*\d*[^\p{L}\p{N}]*$/u, "");     // of a saved study, or of a copy such as (1)
+  try {
+    const buffer = await file.arrayBuffer();
+    if (!/\.xls[xm]$/i.test(file.name)) return openTables(name, new Map([["", readText(decode(buffer))]]), {});
+    const book = await readWorkbook(buffer), settings = savedSettings(book.get(SHEET) ?? []);
+    if (Object.keys(settings).length) book.delete(SHEET);
+    openTables(name, new Map([...book].map(([title, rows]) => [title, [rows, null]])), settings);
+  } catch (error) { refuse(error, `“${file.name}”`); }
+}
+
+/** The text of a CSV file in one of the usual encodings. */
+function decode(buffer) {
+  const [a, b] = new Uint8Array(buffer), code = a === 0xff && b === 0xfe ? "utf-16le" : a === 0xfe && b === 0xff ? "utf-16be" : "utf-8";
+  try { return new TextDecoder(code, { fatal: true }).decode(buffer); } catch { return new TextDecoder("windows-1252").decode(buffer); }
+}
+
+/** Shows why a file was not opened. What was there before stays. */
+function refuse(error, what) {
+  if (!(error instanceof BadData)) throw error;
+  pick(OWN); $("alert").textContent = `${what} was not opened. ${error.message}`; $("alert").hidden = false;
+}
+
+/** Starts a new study with the tables of a file. Unless it was saved with the study, the service temperature stays. */
+function openTables(name, tables, settings) {
+  const fresh = { ...newStudy({ service: studies[OWN].settings.service, ...settings }), tables, file: name };
+  chooseSheet(fresh, tables.keys().next().value);
+  if (!fresh.data && tables.size < 2) throw new BadData(fresh.problem);
+  if (studies[OWN].edited && !confirm("Replace the measurements you typed in? They have not been saved.")) return;
+  studies[OWN] = fresh; pick(OWN);
+}
+
+function chooseSheet(own, title) {
+  Object.assign(own, { sheet: title, name: own.tables.size > 1 ? `${own.file}, ${title}` : own.file, label: "", unit: "hours", table: [], data: null, chosen: [], problem: "" });
+  try { own.data = measurements(...own.tables.get(title) ?? [[]]); } catch (error) { if (!(error instanceof BadData)) throw error; own.problem = error.message; return; }
+  const headings = headingsOf(own.data);
+  chooseColumns(own, headings.length > 1 ? [] : headings);
+}
+const headingsOf = data => [...new Set(data.table.map(row => row.heading))];
+
+function chooseColumns(own, headings) {
+  own.chosen = headings; own.unit = own.data.unit; own.usual = ".";     // numbers from a file are clear by now
+  [own.label, own.table] = headings.length ? choose(own.data, headings) : ["", []];
+  if (own.label === UNNAMED) own.label = "";
+  own.problem = headings.length ? "" : "Several columns of this file hold numbers. Choose the one with the measured value. If specimens stand side by side, choose all of their columns.";
+}
+
+/* ---------- Inputs ---------- */
+
+const SHOWN = 400;      // rows of the table that can be edited; more would make the page slow
+const COLUMNS = ["temperature", "time", "value"];
+
+/** Shows one of the studies: an example, or the own measurements at the end. */
+function pick(index) {
+  study = studies[index];
+  $("picks").querySelectorAll("button").forEach((button, i) => button.setAttribute("aria-pressed", i === index));
+  $("about").innerHTML = study.about ? aboutHtml() : "Your measurements never leave this computer. Save the study to go on later.";
+  $("own").hidden = index !== OWN; $("alert").hidden = true;
+  $("sheetField").hidden = !(study.tables?.size > 1);
+  if (study.tables) $("sheet").innerHTML = [...study.tables.keys()].map(title => `<option${title === study.sheet ? " selected" : ""}>${esc(title)}</option>`).join("");
+  showColumns(); showEntries(); update();
+}
+const aboutHtml = () => esc(study.about) + (study.example.link ? ` <a href="${study.example.link}" target="_blank" rel="noopener">Source</a>` : "");
+
+function showColumns() {
+  const headings = study.data ? headingsOf(study.data) : [];
+  $("columns").hidden = headings.length < 2;
+  $("columnList").innerHTML = headings.map((heading, i) => `<label class="choice"><input type="checkbox" value="${i}"${study.chosen.includes(heading) ? " checked" : ""}><span>${esc(heading)}</span></label>`).join("");
+}
+
+/** Puts the study into the fields and the table. */
+function showEntries() {
+  for (const name of ["service", "end", "oven", "drop"]) $(name).value = study.settings[name];
+  document.querySelector(`[name=shape][value=${study.settings.shape}]`).checked = true;
+  $("label").value = study.label;
+  $("unit").innerHTML = (study.unit ? "" : '<option value="">Choose</option>') + Object.keys(HOURS).map(unit => `<option${unit === study.unit ? " selected" : ""}>${unit}</option>`).join("");
+  $("cells").innerHTML = ""; $("table").scrollTop = 0; fillRows(); showHeads();
+}
+function showHeads() { $("timeHead").textContent = study.unit ? study.unit[0].toUpperCase() + study.unit.slice(1) : "Time"; $("valueHead").textContent = $("valueHead").title = study.label || UNNAMED; }
+
+/** Adds the rows that are not in the table yet, and always some empty ones at the end. */
+function fillRows() {
+  const wanted = Math.min(Math.max(study.table.length + 3, 8), SHOWN), from = $("cells").rows.length;
+  $("cells").insertAdjacentHTML("beforeend", range(Math.max(wanted - from, 0)).map(i => `<tr>${COLUMNS.map((name, c) => `<td><input data-r="${from + i}" data-c="${c}" value="${esc(study.table[from + i]?.[c] ?? "")}" aria-label="${name}, row ${from + i + 1}" autocomplete="off" spellcheck="false"></td>`).join("")}</tr>`).join(""));
+  $("more").hidden = study.table.length <= SHOWN; $("more").textContent = `The first ${SHOWN} of ${grouped(study.table.length)} rows. All of them count.`;
+}
+
+function setCell(r, c, value) {
+  while (study.table.length <= r) study.table.push(["", "", ""]);
+  study.table[r][c] = value; study.edited = true; $("alert").hidden = true;
+}
+
+/** A pasted table with headings is read like a file. Other cells go where the cursor is. */
+function paste(event) {
+  const content = event.clipboardData.getData("text/plain").replace(/\r?\n$/, ""), { r, c } = event.target.dataset, lines = content.split(/\r?\n/);
+  if (!/[\t\n]/.test(content)) return;
+  event.preventDefault();
+  try {
+    // In a single column a comma belongs to the number
+    const [cells, usual] = lines.every(line => !line || isValue(line)) ? [lines.map(line => [line]), null] : readText(content);
+    if (cells[0].some(cell => text(cell) && !isValue(cell)) || cells[0].length > 3 - c) return openTables("Pasted table", new Map([["", [cells, usual]]]), {});
+    cells.forEach((row, i) => row.forEach((cell, k) => setCell(+r + i, +c + k, cell)));
+    showEntries(); $("cells").querySelector(`[data-r="${r}"][data-c="${c}"]`)?.focus(); update();
+  } catch (error) { refuse(error, "The pasted table"); }
+}
+
+/* ---------- Results ---------- */
+
+let answer = null;      // what is shown: result, rows, service and unit, or null
+
+/** The number in a field, or a message that says what is wanted. */
+function numberFrom(entry, wanted, low = -Infinity, high = Infinity) {
+  const [value] = readNumbers([entry]);
+  if (value === null || value < low || value > high) throw new BadData(`Enter ${wanted}.`);
+  return value;
+}
+
+/** Calculates and shows everything again. */
+function update() {
+  const { settings, unit, usual } = study;
+  answer = null; let rows = null;
+  try {
+    if (study.problem) throw new BadData(study.problem);
+    if (study.table.some(row => row.some(text))) rows = check(study.table, unit, usual);
+    if (!rows) throw new BadData("");
+    const end = numberFrom(settings.end, "the end-of-life value: the measured value at which the material no longer does its job");
+    const service = numberFrom(settings.service, "a service temperature between -100 and 400 °C", -100, 400);
+    const oven = numberFrom(settings.oven, "an accuracy of the ovens between 0 and 20 °C", 0, 20);
+    const drop = numberFrom(settings.drop, "a possible drop of the activation energy between 0 and 100%", 0, 100);
+    try { answer = { result: fit(rows, settings.shape, end, oven, drop), rows, service, unit }; } catch (error) {
+      const odd = error instanceof BadData && oddOnes(rows, settings.shape, end, oven, unit);
+      throw odd ? new BadData(`${error.message} The measurements ${odd} do not fit the others, so check them first.`) : error;
+    }
+    showAnswer();
+  } catch (error) {
+    if (!(error instanceof BadData)) throw error;
+    showHint(error.message);
+  }
+  $("save").disabled = !rows; $("print").disabled = !answer; $("clear").disabled = !study.table.length;
+  $("hint").hidden = Boolean(answer); $("answer").hidden = !answer;
+  if (answer) draw();     // only now the charts have a width
+}
+
+function showHint(message) {
+  $("hint").innerHTML = message ? `<h3>No prediction yet</h3><p role="status">${esc(message)}</p>` :
+    "<h3>Start with your measurements</h3><p>Open a file or a saved study, or type or paste your measurements into the table: ageing temperature, ageing time and measured value, one row per specimen. Unaged specimens have the time 0. Limits such as &lt;0.5 are fine.</p><p>A file can also have a column for every temperature, such as 60 °C. To see a file that works, choose an example and save it.</p>";
+  $("peek").textContent = message || "Your prediction appears here once there are measurements.";
+}
+
+const icons = { true: '<svg viewBox="0 0 20 20" role="img" aria-label="Passed"><path d="m4 10.5 4 4 8-9"/></svg>', false: '<svg viewBox="0 0 20 20" role="img" aria-label="Caution"><path d="M10 2.8 18 17H2zM10 8v4.2M10 14.6v.1"/></svg>' };
+const checkList = items => items.map(item => `<li class="${item.passed ? "" : "failed"}">${icons[item.passed]}<strong>${esc(item.title)}.</strong> ${esc(item.text)}</li>`).join("");
+const tableHtml = (heads, rows) => `<thead><tr>${heads.map(head => `<th scope="col">${esc(head)}</th>`).join("")}</tr></thead><tbody>${rows.map(row => `<tr>${row.map((cell, i) => i ? `<td>${esc(cell)}</td>` : `<th scope="row">${esc(cell)}</th>`).join("")}</tr>`).join("")}</tbody>`;
+/** The rows without the cautious interval if it is switched off. */
+const shownColumns = (rows, cautious) => answer.result.drop ? rows : rows.map(row => row.filter((_, i) => i !== cautious));
+
+function showAnswer() {
+  const { result, rows, service, unit } = answer, label = study.label || UNNAMED, simulated = study.example?.kind === "Simulated";
+  const [life, low, high] = lifeAt(result, service), at = `${short(service)}\u00a0°C`, found = checks(result, service, unit), passed = found.filter(item => item.passed);
+  const known = knownLife(study.example, service, result.end), interval = span(low, high), tile = (name, value, below) => `<div><p class="label">${name}</p><p class="big">${value}</p>${below}</div>`;
+  $("result").innerHTML = tile(`Predicted life at ${at}`, duration(life), `<p>95% interval: <strong>${interval}</strong></p>${result.drop ? `<p>Cautious interval: <strong>${cautiousText(result, service)}</strong></p>` : ""}`) +
+    tile("Activation energy", `${result.energy.toFixed(0)} kJ/mol`, `<p class="sub">95% interval: ${energyRange(result).map(v => v.toFixed(0)).join(" to ")}</p>`) +
+    tile("10 °C warmer", `${fasterAt(result, service).toFixed(1)} times`, `<p class="sub">faster ageing than at ${at}</p>`) +
+    `<p class="whole">${esc(meaning(result, label))} ${esc(known)}</p>`;
+  $("peek").innerHTML = `Predicted life at ${at}: <strong>${duration(life)}</strong> (${interval})`;
+  $("failed").innerHTML = checkList(found.filter(item => !item.passed)); $("warnings").hidden = passed.length === found.length;
+  $("passed").innerHTML = checkList(passed); $("passedCard").hidden = !passed.length; $("passedTitle").textContent = `${passed.length} check${passed.length === 1 ? "" : "s"} passed`;
+  $("lifeNote").textContent = `Solid line: tested temperatures. Dashed line: beyond them. Shaded: 95% interval.${result.drop ? " Lighter: the cautious interval." : ""}`;
+  $("ageNote").textContent = pointsNote(result, simulated);
+  const [heads, ...lives] = shownColumns([["Temperature", "Life", "95% interval", "Cautious interval", "From that test alone"], ...livesTable(result, service)], 3);
+  $("lives").innerHTML = tableHtml(heads, lives);
+  const places = [...group(result.rows, row => `${row.temperature} ${row.hours}`).values()].sort((a, b) => a[0].temperature - b[0].temperature || a[0].hours - b[0].hours);
+  $("data").innerHTML = tableHtml(["Ageing temperature", "Ageing time", label], places.map(place => [`${short(place[0].temperature)} °C`, `${grouped(place[0].hours / HOURS[unit])} ${unit}`,
+    place.map(row => row.limit + short(row.value)).join(", ") + (place.some(row => row.over) ? " (end of life reached)" : "")]));
+  $("settings").innerHTML = tableHtml(["Setting", "Value"], [
+    ["Curve shape", result.shape[0].toUpperCase() + result.shape.slice(1) + (result.shape === "flexible" ? `, exponent ${short(result.n, 2)}` : "")],
+    ["End-of-life value", withUnit(label, result.end)[1]], ["Fitted unaged value", withUnit(label, +result.start.toPrecision(3))[1]],
+    ["Accuracy of the ovens", `± ${short(result.oven)} °C`], ["Possible drop of the activation energy", `up to ${short(result.drop)}%`],
+    ["Values used for the curves", `${result.rows.filter(row => row.used).length} of ${rows.length}`]]);
+  $("longestLabel").textContent = `Longest possible ageing time (${unit})`; $("longest").value = short(Math.max(...rows.map(row => row.hours)) / HOURS[unit]);
+  showTests();
+  $("studyName").textContent = study.name; $("studyAbout").innerHTML = study.about ? aboutHtml() : "";
+}
+
+/** What the points in the chart of the tests are. */
+function pointsNote(result, simulated) {
+  const over = result.rows.filter(row => !row.used && !row.limit), drawn = over.filter(row => result.shape !== "exponential" || row.value > 0);
+  return `Points: ${simulated ? "simulated " : ""}measurements. Lines: fitted curves.` + (drawn.length ? " Hollow points have reached the end of life, so only their time counts." : "") +
+    (drawn.length < over.length ? " Zeros count as the end of life, but cannot be drawn on this scale." : "") + (result.rows.some(row => row.limit) ? " Triangles are limits, such as <0.5." : "");
+}
+
+/** The advice on further tests. It takes a moment, so it waits until it is opened. */
+function showTests() {
+  if (!answer || !$("next").open) return;
+  const { result, service, unit } = answer, count = usualNumber(result);
+  try {
+    const longest = numberFrom($("longest").value, "the longest possible ageing time", Number.MIN_VALUE);
+    const [heads, ...rows] = shownColumns([["Further test", "95% interval", "Cautious interval"], ...nextTests(result, service, unit, longest)], 2);
+    $("tests").innerHTML = tableHtml(heads, rows);
+    $("testsNote").textContent = `Every test adds ${count} value${count > 1 ? "s" : ""}, the usual number in this study. The intervals are what to expect if they fit the others. The test that narrows the interval the most comes first.`;
+  } catch (error) {
+    if (!(error instanceof BadData)) throw error;
+    $("tests").innerHTML = ""; $("testsNote").textContent = error.message;
+  }
+}
+
+// What the method does and what it cannot know
+const METHOD = [
+  ["One fit for all measurements", "Every ageing temperature gets a curve of the same shape, starting from the same unaged value. The time each curve takes to reach the end-of-life value follows the Arrhenius equation: its logarithm lies on a straight line over the inverse of the absolute temperature. The slope of that line is the activation energy. Once the end of life is reached only the time counts, because many properties level off there. If the values clearly go on changing, the first one past the end of life counts too."],
+  ["What the 95% interval covers", "The scatter of the measurements and the accuracy of the ovens. In simulated studies with a known answer, it contained the true life about 95 times out of 100."],
+  ["What the cautious interval adds", "With some polymers the activation energy is lower at lower temperatures. Then the life is shorter than the line says, and the tests may not show it. The cautious interval allows for a drop of up to the chosen percentage below any of the ageing temperatures, as far as the measurements do not speak against it. The real drop can be larger: for polypropylene, 107 to 156 kJ/mol at high and 35 to 50 kJ/mol at low temperatures have been reported. Only tests closer to the service temperature show it."],
+  ["Only what was tested", "Pressure, sunlight, chemicals, water or weld seams can end the life earlier if the ageing tests left them out."],
+];
+
+/* ---------- Charts ---------- */
+
+const HEIGHT = 330, TOP = 12, BOTTOM = 46, RIGHT = 8;
+const scale = (from, to, start, end) => v => start + (v - from) / (to - from) * (end - start);
+const line = (points, kind) => `<path class="line ${kind}" d="M${points.map(p => p.map(v => v.toFixed(1)).join(" ")).join("L")}"/>`;
+const label = (x, y, words, kind = "", anchor = "start") => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" class="${kind}" text-anchor="${anchor}">${esc(words)}</text>`;
+const colorOf = (tests, i) => `var(--t${Math.round(tests.length > 1 ? i * 6 / (tests.length - 1) : 0)})`;     // the hotter the stronger
+const axisText = value => value && (Math.abs(value) >= 1e7 || Math.abs(value) < 1e-4) ? value.toExponential().replace("e+", "e") : grouped(value);
+
+/** Even steps of 1, 2 or 5 between two values. */
+function evenTicks(low, high, count) {
+  const rough = (high - low) / count, power = 10 ** Math.floor(Math.log10(rough)), step = power * [1, 2, 5, 10].find(m => m * power >= rough), first = Math.ceil(low / step);
+  return range(Math.floor(high / step) - first + 1).map(i => +((first + i) * step).toPrecision(12));
+}
+
+/** Axes and grid. ticks are pairs of a value and its text. Those at the bottom that would touch their neighbour are left out. */
+function frame(width, x, y, bottom, left, title) {
+  const wide = (words, size = 7) => words.length * size, texts = left.map(([, words]) => words), start = Math.max(...texts.map(words => wide(words))) + 10, end = HEIGHT - BOTTOM;
+  const across = x(start, width - RIGHT), up = y(end, TOP);
+  let free = -Infinity;
+  const names = bottom.filter(([value, words]) => { const place = across(value), half = wide(words) / 2; if (place - half < free || place + half > width + 6) return false; free = place + half + 6; return true; });
+  return { start, end, across, up, axes: left.map(([value]) => `<path class="gridline" d="M${start} ${up(value).toFixed(1)}H${width - RIGHT}"/>`).join("") +
+    `<path class="axis" d="M${start} ${end}H${width - RIGHT}M${start} ${TOP}V${end}"/>` + left.map(([value, words]) => label(start - 8, up(value) + 4, words, "", "end")).join("") +
+    names.map(([value, words]) => label(across(value), end + 18, words, "", "middle")).join("") + label((start + width - RIGHT) / 2, HEIGHT - 6, title, "", "middle") };
+}
+const svg = (width, words, content) => `<svg viewBox="0 0 ${width} ${HEIGHT}" role="img" aria-label="${esc(words)}">${content}</svg><div class="tip" hidden></div>`;
+
+const MONTH = HOURS.months, YEAR = HOURS.years;
+const LIFE_TICKS = [[1, "1 hour"], [24, "1 day"], [168, "1 week"], [MONTH, "1 month"], ...range(7).map(i => [YEAR * 10 ** i, `${grouped(10 ** i)} year${i ? "s" : ""}`])];
+const MORE_TICKS = [[6, "6 hours"], [72, "3 days"], [3 * MONTH, "3 months"], [6 * MONTH, "6 months"], ...range(6).flatMap(i => [2, 5].map(m => [YEAR * m * 10 ** i, `${grouped(m * 10 ** i)} years`]))];     // for a short axis
+
+/** The life at every temperature, evenly spaced in 1/T, with the tests and the prediction. */
+function drawLife(width) {
+  const { result, service } = answer, tests = result.tests.map((test, i) => ({ ...test, color: colorOf(result.tests, i) })).filter(test => test.visible);
+  const coldest = tests[0].temperature, hottest = tests.at(-1).temperature, margin = 0.06 * (Math.max(hottest, service) - Math.min(coldest, service));
+  const first = Math.min(coldest, service) - margin, last = Math.max(hottest, service) + margin, log = Math.log10;
+  const course = unique([...range(121).map(i => first + i / 120 * (last - first)), coldest, hottest, service]).map(celsius => ({ celsius, life: lifeAt(result, celsius), least: result.drop ? cautiousAt(result, celsius) : lifeAt(result, celsius)[1] }));
+  let low = Math.max(Math.min(...course.map(p => p.least), ...tests.map(test => test.low)), 0.1), high = Math.min(Math.max(...course.map(p => p.life[2]), ...tests.map(test => test.high)), 1e6 * YEAR);
+  const room = Math.max((high / low) ** 0.1, 1.5), within = list => list.filter(([hours]) => hours >= low && hours <= high);     // for the labels
+  low /= room; high *= room;
+  const ticks = within(LIFE_TICKS).length < 3 ? within([...LIFE_TICKS, ...MORE_TICKS]) : within(LIFE_TICKS), place = celsius => -inverseKelvin(celsius);
+  const { axes, across, up, start, end } = frame(width, (a, b) => { const to = scale(place(first), place(last), a, b); return celsius => to(place(celsius)); },
+    (a, b) => { const to = scale(log(low), log(high), a, b); return hours => to(log(Math.min(Math.max(hours, low), high))); }, roundTemperatures(first, last).map(t => [t, short(t)]), ticks, "Temperature (°C)");
+  const area = (lower, upper, kind) => `<path class="band ${kind}" d="M${[...course.map(p => [across(p.celsius), up(upper(p))]), ...course.toReversed().map(p => [across(p.celsius), up(lower(p))])].map(p => p.map(v => v.toFixed(1)).join(" ")).join("L")}Z"/>`;
+  const part = (from, to, kind) => { const points = course.filter(p => p.celsius >= from && p.celsius <= to); return points.length > 1 ? line(points.map(p => [across(p.celsius), up(p.life[0])]), kind) : ""; };
+  const bar = (celsius, from, to, color) => `<path class="line" style="stroke:${color}" d="M${across(celsius).toFixed(1)} ${up(from).toFixed(1)}V${up(to).toFixed(1)}"/>`;
+  const dot = (celsius, hours, color, size) => `<circle class="dot" style="fill:${color}" cx="${across(celsius).toFixed(1)}" cy="${up(hours).toFixed(1)}" r="${size}"/>`;
+  // The line falls to the right, so there is room above it on the left and below it on the right
+  const beside = (celsius, hours, words, kind) => { const x = across(celsius), left = x < (start + width) / 2; return label(x + (left ? 12 : -12), up(hours) + (left ? -10 : 20), words, `halo ${kind}`, left ? "start" : "end"); };
+  const [life, least, most] = lifeAt(result, service), farthest = tests.reduce((a, b) => Math.abs(b.temperature - service) > Math.abs(a.temperature - service) ? b : a);
+  $("lifePlot").innerHTML = svg(width, "Life at every temperature, with the tests and the prediction", axes + area(p => p.life[1], p => p.life[2], "") + (result.drop ? area(p => p.least, p => p.life[1], "wide") : "") +
+    part(coldest, hottest, "life") + part(-Infinity, coldest, "life dash") + part(hottest, Infinity, "life dash") + `<path class="cross" d="M0 ${TOP}V${end}" visibility="hidden"/>` +
+    tests.map(test => bar(test.temperature, test.low, test.high, test.color) + dot(test.temperature, test.life, test.color, 5.5)).join("") + bar(service, least, most, "var(--life)") + dot(service, life, "var(--life)", 6) +
+    beside(farthest.temperature, farthest.life, study.example?.kind === "Simulated" ? "Simulated tests" : "Ageing tests", "") + beside(service, life, `${duration(life)} at ${short(service)} °C`, "strong large"));
+  hover($("lifePlot"), width, (x, y, cross) => {
+    const nearest = course.reduce((a, b) => Math.abs(across(b.celsius) - x) < Math.abs(across(a.celsius) - x) ? b : a), at = across(nearest.celsius);
+    cross?.setAttribute("d", `M${at.toFixed(1)} ${TOP}V${end}`);
+    return [at, up(nearest.life[0]), `<strong>${duration(nearest.life[0])}</strong> at ${nearest.celsius.toFixed(0)} °C<br>95% interval: ${span(nearest.life[1], nearest.life[2])}${result.drop ? `<br>Cautious interval: ${span(nearest.least, nearest.life[2])}` : ""}`];
+  });
+}
+
+/** Measurements and fitted curves at every ageing temperature, with the end-of-life value. */
+function drawAgeing(width) {
+  const { result, unit } = answer, per = HOURS[unit], log = result.shape === "exponential", scaled = log ? Math.log10 : v => v, longest = Math.max(...result.rows.map(row => row.hours));
+  const tests = result.tests.map((test, i) => ({ ...test, color: colorOf(result.tests, i) })), colors = new Map(tests.map(test => [test.temperature, test.color]));
+  const curves = tests.filter(test => test.visible).map(test => {
+    const own = Math.max(...result.rows.filter(row => row.temperature === test.temperature && (row.used || !row.over)).map(row => row.hours)), last = test.reached ? Math.max(own, test.life) : own;
+    return { ...test, points: range(61).map(i => [i / 60 * last, curveAt(result, test.life, i / 60 * last)]) };
+  });
+  const rows = result.rows.filter(row => !log || row.value > 0), values = [...rows.map(row => row.value), ...curves.flatMap(curve => curve.points.map(p => p[1])), result.end].map(scaled);
+  const bottom = Math.min(...values), height = Math.max(...values) - bottom, low = bottom - 0.09 * height, high = bottom + 1.09 * height;     // room for a label
+  // An exponential curve is a straight line on a logarithmic axis
+  const steps = m => range(Math.ceil(high) - Math.floor(low) + 1).flatMap(i => m.map(k => +(k * 10 ** (Math.floor(low) + i)).toPrecision(1))).filter(v => scaled(v) >= low && scaled(v) <= high);
+  let ticks = log ? [steps([1, 2, 5]), steps([1])].find(list => list.length <= 11) ?? steps([1]).filter((_, i, list) => i % Math.ceil(list.length / 10) === 0) : evenTicks(low, high, 6);
+  if (log && ticks.length < 3) ticks = evenTicks(10 ** low, 10 ** high, 6);
+  const { axes, across, up, start } = frame(width, (a, b) => scale(0, longest * 1.08, a, b), (a, b) => { const to = scale(low, high, a, b); return v => to(scaled(v)); },
+    evenTicks(0, longest / per * 1.08, 6).map(t => [t * per, axisText(t)]), ticks.map(v => [v, axisText(v)]), `Ageing time (${unit})`);
+  const mark = row => {
+    const x = across(row.hours).toFixed(1), y = up(row.value).toFixed(1), color = colors.get(row.temperature) ?? tests[0].color;
+    if (row.used) return `<circle class="dot" style="fill:${color}" cx="${x}" cy="${y}" r="4.7"/>`;
+    return row.limit ? `<path class="hollow" style="stroke:${color}" d="M${x} ${y}${row.limit === "<" ? "m-4 -3h8l-4 7z" : "m-4 3h8l-4 -7z"}"/>` : `<circle class="hollow" style="stroke:${color}" cx="${x}" cy="${y}" r="3.8"/>`;
+  };
+  // The label of the end of life goes where the marks leave it the most room, and labels of curves never cover another or a point
+  const marks = [...rows.map(row => [row.hours, row.value]), ...curves.flatMap(curve => curve.points)].map(([hours, value]) => [hours / longest / 1.08, (scaled(value) - scaled(result.end)) / height]);
+  const spots = [1, -1].flatMap(side => ["start", "end"].map(anchor => { const near = marks.filter(([, y]) => side * y > 0.005 && side * y < 0.08).map(([x]) => anchor === "start" ? x : 1 - x); return { side, anchor, free: Math.min(0.4, ...near) }; }));
+  const spot = spots.reduce((a, b) => b.free > a.free ? b : a), ends = [];
+  for (const curve of [curves.at(-1), ...curves.slice(0, -1)]) {
+    const [hours, value] = curve.points.at(-1), x = across(hours), y = up(value), left = x + 58 > width, middle = left ? [x - 18, y - 14] : [x + 27, y];
+    const free = rows.every(row => Math.abs(across(row.hours) - middle[0]) > 24 || Math.abs(up(row.value) - middle[1]) > 11);
+    if (free && ends.every(e => Math.abs(e.x - x) > 60 || Math.abs(e.y - y) > 15)) ends.push({ x, y, left, words: `${short(curve.temperature)} °C` });
+  }
+  $("legend").innerHTML = tests.map(test => `<span><i style="background:${test.color}"></i>${short(test.temperature)} °C</span>`).join("");
+  $("agePlot").innerHTML = svg(width, "Measurements and fitted curves at every ageing temperature", axes + `<path class="end" d="M${start} ${up(result.end).toFixed(1)}H${width - RIGHT}"/>` +
+    curves.map(curve => line(curve.points.map(([hours, value]) => [across(hours), up(value)]), "").replace('d="', `style="stroke:${curve.color}" d="`)).join("") + rows.map(mark).join("") +
+    label(spot.anchor === "start" ? start + 6 : width - RIGHT - 6, up(result.end) + (spot.side > 0 ? -7 : 17), `End of life: ${withUnit(study.label || UNNAMED, result.end)[1]}`, "halo", spot.anchor) +
+    ends.map(e => e.left ? label(e.x, e.y - 10, e.words, "halo strong", "end") : label(e.x + 9, e.y + 4, e.words, "halo strong")).join(""));
+  hover($("agePlot"), width, (x, y) => {
+    const away = row => Math.hypot(across(row.hours) - x, up(row.value) - y), nearest = rows.reduce((a, b) => away(b) < away(a) ? b : a);
+    return away(nearest) > 30 ? null : [across(nearest.hours), up(nearest.value), `<strong>${esc(nearest.limit + withUnit(study.label || UNNAMED, nearest.value)[1])}</strong><br>${short(nearest.temperature)} °C, ${grouped(nearest.hours / per)} ${unit}`];
+  });
+}
+
+/** Shows a note beside the mark that find returns for a place in the chart: its x, its y and the HTML of the note. */
+function hover(plot, width, find) {
+  const tip = plot.querySelector(".tip"), cross = plot.querySelector(".cross"), hide = () => { tip.hidden = true; cross?.setAttribute("visibility", "hidden"); };
+  plot.onpointermove = plot.onpointerdown = event => {
+    const box = plot.getBoundingClientRect(), zoom = box.width / width, found = find((event.clientX - box.left) / zoom, (event.clientY - box.top) / zoom, cross);
+    if (!found) return hide();
+    tip.innerHTML = found[2]; tip.hidden = false; cross?.setAttribute("visibility", "visible");
+    const [x, y] = [found[0] * zoom, found[1] * zoom], above = y - tip.offsetHeight - 12;
+    tip.style.transform = `translate(${Math.max(Math.min(x + 14, box.width - tip.offsetWidth), 0)}px, ${above < 0 ? y + 14 : above}px)`;
+  };
+  plot.onpointerleave = hide;
+}
+
+function draw(width) { for (const [id, chart] of [["lifePlot", drawLife], ["agePlot", drawAgeing]]) chart(width ?? Math.max($(id).clientWidth, 280)); }
+
+/* ---------- Events ---------- */
+
+let waiting;
+const later = () => { clearTimeout(waiting); waiting = setTimeout(update, 250); };      // while someone is typing
+$("picks").addEventListener("click", event => { const button = event.target.closest("button"); if (button) pick(+button.dataset.i); });
+for (const name of ["service", "end", "oven", "drop"]) $(name).addEventListener("input", () => { study.settings[name] = $(name).value; later(); });
+$("fine").addEventListener("change", event => { if (event.target.name === "shape") { study.settings.shape = event.target.value; update(); } });
+$("label").addEventListener("input", () => { study.label = $("label").value.trim(); showHeads(); later(); });
+$("unit").addEventListener("change", () => { study.unit = $("unit").value; showHeads(); update(); });
+$("file").addEventListener("change", () => { if ($("file").files[0]) openFile($("file").files[0]); $("file").value = ""; });
+$("sheet").addEventListener("change", () => { chooseSheet(study, $("sheet").value); pick(OWN); });
+$("columns").addEventListener("change", () => { const headings = headingsOf(study.data); chooseColumns(study, [...$("columns").querySelectorAll(":checked")].map(box => headings[box.value])); showEntries(); update(); });
+$("cells").addEventListener("input", event => { setCell(+event.target.dataset.r, +event.target.dataset.c, event.target.value); fillRows(); later(); });
+$("cells").addEventListener("paste", paste);
+$("cells").addEventListener("keydown", event => {
+  const { r, c } = event.target.dataset, step = { Enter: 1, ArrowDown: 1, ArrowUp: -1 }[event.key];
+  if (step) { event.preventDefault(); $("cells").querySelector(`[data-r="${+r + step}"][data-c="${c}"]`)?.focus(); }
+});
+$("save").addEventListener("click", () => { saveStudy(check(study.table, study.unit, study.usual)); study.edited = false; });
+$("clear").addEventListener("click", () => { if (confirm("Clear all of your measurements?")) { studies[OWN] = newStudy({ service: study.settings.service }); pick(OWN); } });
+$("next").addEventListener("toggle", showTests);
+$("longest").addEventListener("input", showTests);
+addEventListener("dragover", event => { if (event.dataTransfer.types.includes("Files")) { event.preventDefault(); document.body.classList.add("dropping"); } });
+addEventListener("dragleave", event => { if (!event.relatedTarget) document.body.classList.remove("dropping"); });
+addEventListener("drop", event => { document.body.classList.remove("dropping"); if (event.dataTransfer.files[0]) { event.preventDefault(); openFile(event.dataTransfer.files[0]); } });
+
+addEventListener("beforeunload", event => { if (studies[OWN].edited) event.preventDefault(); });
+
+// On paper everything is open and the charts stand side by side
+$("print").addEventListener("click", () => print());
+let closed = [];
+addEventListener("beforeprint", () => {
+  $("printed").textContent = `Service life prediction, ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}`;
+  closed = [...document.querySelectorAll("#answer details:not([open]):not(#next)")]; closed.forEach(part => { part.open = true; });
+  if (answer) draw(440);
+});
+addEventListener("afterprint", () => { closed.forEach(part => { part.open = false; }); if (answer) draw(); });
+
+// Charts are drawn in real pixels, so that the text stays readable
+let wide = 0;
+new ResizeObserver(() => { const now = $("main").clientWidth; if (now !== wide && answer) draw(); wide = now; }).observe($("main"));
+new IntersectionObserver(([entry]) => { $("peek").hidden = entry.isIntersecting; }).observe($("results"));
+addEventListener("storage", event => { if (event.key === "theme" && (event.newValue === "dark" || event.newValue === "light")) document.documentElement.dataset.theme = event.newValue; });
+
+$("picks").innerHTML = [...EXAMPLES.map(example => [example.name, example.kind]), ["My own measurements", ""]].map(([name, kind], i) => `<button class="pick" type="button" data-i="${i}">${name}<small>${kind}</small></button>`).join("");
+$("method").innerHTML = METHOD.map(([title, words]) => `<p><strong>${title}</strong> ${words}</p>`).join("");
+pick(0);
+</script>
+</body>
+</html>
