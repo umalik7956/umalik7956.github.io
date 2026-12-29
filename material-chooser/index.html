@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-bUmwWK6Q6l9hFu93wLSRuQqDa3k5GjrPY8qpQRQa9tM=' 'sha256-D19bxfsKuQlYZdLw2HfdX7V+Q98kG5C/DDfeHwz5Ac0='; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-bUmwWK6Q6l9hFu93wLSRuQqDa3k5GjrPY8qpQRQa9tM=' 'sha256-5Ih/rs0fpvE7MepKCt5aToJAKmkGfiXKLIkfI54Cq8o='; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Material Chooser | Umar Malik</title>
 <meta name="description" content="Size a rod, beam, tube or panel in 62 common materials at its working temperature, and see which ones survive on weight, cost and CO₂. By Umar Malik.">
@@ -239,6 +239,7 @@
   .eq { font-family: var(--serif); color: var(--ink); font-size: 1.05rem; }
   .legal { max-width: 1400px; margin: 0 auto; padding: 0 32px 28px; font-size: .85rem; color: var(--ink-2); }
   .legal a { color: inherit; }
+  .legal p { max-width: 95ch; margin: 0 0 10px; }
   .toast { position: fixed; left: 50%; bottom: 76px; transform: translateX(-50%); background: var(--ink); color: var(--on-ink); padding: 10px 18px; font-size: .9rem; z-index: 50; max-width: 90vw; width: max-content; }
   .toast:empty { display: none; }
   body.invalid .results > * { opacity: .3; pointer-events: none; }
@@ -289,7 +290,7 @@
     }
     @page { margin: 12mm; }
     * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-    .toolbar, .examples, .views, .axes, .peek, .toast, .btn-row, .legal, .x, .text-btn, #search, #limitReset { display: none !important; }
+    .toolbar, .examples, .views, .axes, .peek, .toast, .btn-row, .pages, .x, .text-btn, #search, #limitReset { display: none !important; }
     /* Only the limits that are set, and the data table only when it is open */
     .limit:not(.on), .check:not(:has(:checked)), .group > summary::after, #dataCard:not(:has([open])), details.more > summary { display: none; }
     #dataTable .text-btn { display: inline !important; color: inherit; }
@@ -422,7 +423,7 @@
   </section>
 </main>
 <button class="peek" id="peek" type="button"><span style="opacity:1;min-width:0"><b id="peekName"></b><span id="peekSub"></span></span><i aria-hidden="true">↓</i></button>
-<footer class="legal"><a id="legalLink" href="../impressum.html" data-t="legal"></a> · <a id="privacyLink" href="../datenschutz.html" data-t="privacy"></a></footer>
+<footer class="legal"><p><span data-t="caution"></span> <a id="liabilityLink" href="../impressum.html#haftung" data-t="liability"></a></p><span class="pages"><a id="legalLink" href="../impressum.html" data-t="legal"></a> · <a id="privacyLink" href="../datenschutz.html" data-t="privacy"></a></span></footer>
 
 <script>
 // ===================================================================
@@ -740,9 +741,11 @@ const EXAMPLES = {
 const TEXT = {
   en: {
     docTitle: "Material Chooser | Umar Malik", by: "A tool by", title: "Material Chooser",
-    intro: "Describe a part, set your limits and see which of {n} common materials survive, and what each one weighs, costs and emits.",
+    intro: "Describe a part, set your limits and see which of {n} common materials survive, and what each one weighs, costs and emits. The results are estimates, not a guarantee.",
     langBtn: "Deutsch", themeDark: "Dark mode", themeLight: "Light mode", export: "Export & share", copyLink: "Copy link to this setup", csv: "Download table (CSV)", print: "Print or save as PDF",
-    legal: "Legal notice", privacy: "Privacy",
+    legal: "Legal notice", privacy: "Privacy", liability: "Liability",
+    caution: "The results are estimates for learning and first orientation. There is no guarantee that they are correct or complete. They do not replace tests, standards, quotations or advice from a specialist. Check them before you rely on them. This is a free private project, and you use it at your own risk.",
+    csvNote: "Estimates without guarantee. Liability: https://umalik7956.github.io/impressum.html#liability",
     examples: "Try an example", ex: { arm: "Robot arm", shelf: "Shelf board", joist: "Low-carbon joist", sea: "Tie rod in salt water", hot: "Bracket at 300 °C", window: "Clear cover" },
     part: "Part", goal: "Find the lowest", limits: "Limits", limitsOn: "{n} set", limitsNone: "none set", clearLimits: "Clear all limits",
     shape: { tie: "Rod", beam: "Beam", panel: "Panel" }, shapeLabel: "Shape of the part",
@@ -801,9 +804,11 @@ const TEXT = {
   },
   de: {
     docTitle: "Werkstoffauswahl | Umar Malik", by: "Ein Tool von", title: "Werkstoffauswahl",
-    intro: "Bauteil beschreiben, Grenzen setzen und sehen, welche von {n} gängigen Werkstoffen übrig bleiben und was das Bauteil daraus wiegt, kostet und an CO₂ verursacht.",
+    intro: "Bauteil beschreiben, Grenzen setzen und sehen, welche von {n} gängigen Werkstoffen übrig bleiben und was das Bauteil daraus wiegt, kostet und an CO₂ verursacht. Die Ergebnisse sind Schätzwerte ohne Gewähr.",
     langBtn: "English", themeDark: "Dunkel", themeLight: "Hell", export: "Export & Teilen", copyLink: "Link zu diesen Eingaben kopieren", csv: "Tabelle laden (CSV)", print: "Drucken oder als PDF sichern",
-    legal: "Impressum", privacy: "Datenschutz",
+    legal: "Impressum", privacy: "Datenschutz", liability: "Haftung",
+    caution: "Die Ergebnisse sind Schätzwerte zum Lernen und zur ersten Orientierung, ohne Gewähr für Richtigkeit und Vollständigkeit. Sie ersetzen keine Versuche, keine Normen, keine Angebote und keine fachliche Beratung. Bitte vor jeder Verwendung prüfen. Dies ist ein kostenloses, privates Projekt. Die Nutzung erfolgt auf eigene Gefahr.",
+    csvNote: "Schätzwerte ohne Gewähr. Haftung: https://umalik7956.github.io/impressum.html#haftung",
     examples: "Beispiel wählen", ex: { arm: "Roboterarm", shelf: "Regalbrett", joist: "CO₂-armer Deckenbalken", sea: "Zugstange im Salzwasser", hot: "Halter bei 300 °C", window: "Klare Abdeckung" },
     part: "Bauteil", goal: "Gesucht: möglichst wenig", limits: "Grenzen", limitsOn: "{n} gesetzt", limitsNone: "keine gesetzt", clearLimits: "Alle Grenzen löschen",
     shape: { tie: "Zugstab", beam: "Balken", panel: "Platte" }, shapeLabel: "Form des Bauteils",
@@ -1814,6 +1819,7 @@ function applyLanguage() {
   $("lang").textContent = t("langBtn"); $("lang").lang = lang === "de" ? "en" : "de";
   $("theme").textContent = t(isDark() ? "themeLight" : "themeDark");
   $("home").href = lang === "de" ? "../de/" : "../";
+  $("liabilityLink").href = "../impressum.html#" + (lang === "en" ? "liability" : "haftung");
   $("legalLink").href = "../impressum.html" + (lang === "en" ? "#en" : ""); $("privacyLink").href = "../datenschutz.html" + (lang === "en" ? "#en" : "");
   $("search").placeholder = t("search"); $("search").setAttribute("aria-label", t("search"));
   $("method").innerHTML = METHOD[lang];   // fixed text from this file
@@ -1841,7 +1847,7 @@ function toCsv() {
   const head = [t("material"), t("status"), ...["mass", "cost", "foot", "size"].map(k => `${t("tile." + k)} (${PROPS[k].unit})`), `${t("mat")} (€)`, `${t("make")} (€)`, t("form"), ...TABLE_PROPS.flatMap(k => word.map(w => `${propName(k)} ${w} (${PROPS[k].unit})`)), t("flag.salt"), t("rough")];
   const order = [...result.left, ...result.rows.filter(r => !r.level)];
   const lines = order.map(r => [r.m.name[lang], t(levelKey(r.level)), ...["mass", "cost", "foot", "size"].map(k => num(+r.part.typ[k].toPrecision(4))), num(+r.part.material.toPrecision(3)), num(+r.part.make.toPrecision(2)), t("formWord." + r.part.form), ...TABLE_PROPS.flatMap(k => r.m.p[k] ? r.m.p[k].map(num) : ["", ""]), t("saltWord")[r.m.salt], [...r.m.rough].map(propName).join(" / ")]);
-  return "\ufeff" + [head, ...lines].map(l => l.map(cell).join(sep)).join("\r\n") + "\r\n";
+  return "\ufeff" + [[...head, t("csvNote")], ...lines.map(l => [...l, ""])].map(l => l.map(cell).join(sep)).join("\r\n") + "\r\n";
 }
 
 // ===================================================================

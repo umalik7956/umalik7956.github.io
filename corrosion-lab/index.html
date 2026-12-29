@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zTXZ672i+xvt2ZFcvJgdF+Qvt1VrH7Bg86Ahdwi5z8Q=' 'sha256-6oPrgqAxVM13u2WjpC+j6JKOnsznqnE82H04kpnSyZs=' 'sha256-uQI51sZSe3Zf+tLbluJgZRQetLorHK87AHpn/UhaFBI='; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zTXZ672i+xvt2ZFcvJgdF+Qvt1VrH7Bg86Ahdwi5z8Q=' 'sha256-6oPrgqAxVM13u2WjpC+j6JKOnsznqnE82H04kpnSyZs=' 'sha256-tQ5TAjwhPnqjbKGRXfhBtp1mcgZleAb5pKMffyP41Z8='; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Corrosion Lab – Virtual Polarization Tests | Umar Malik</title>
 <meta name="description" content="Put a metal in a solution, run a polarization test and see how fast it corrodes. Tafel fits, galvanic couples and stability maps in the browser. By Umar Malik.">
@@ -253,7 +253,7 @@
   <div>
     <div class="eyebrow"><span data-t="by">A tool by</span> <a href="../" id="home">Umar Malik</a></div>
     <h1 data-t="title">Corrosion Lab</h1>
-    <p data-t="lead">Put a metal in a solution, run a polarization test and see how fast it corrodes.</p>
+    <p data-t="lead">Put a metal in a solution, run a polarization test and see how fast it corrodes. The results are estimates, not a guarantee.</p>
   </div>
   <div class="tools">
     <a class="btn" id="lang" href="?lang=de" lang="de" hreflang="de">Deutsch</a>
@@ -399,7 +399,7 @@
     <section class="card"><div class="prose" id="method"></div></section>
   </div>
 </main>
-<footer class="legal"><a href="../impressum.html#en" id="imprint" data-t="imprint">Legal notice</a> · <a href="../datenschutz.html#en" id="privacy" data-t="privacy">Privacy</a></footer>
+<footer class="legal"><p><span data-t="caution">The results are estimates for learning and first orientation. There is no guarantee that they are correct or complete. They do not replace tests, standards or advice from a specialist. Check them before you rely on them. This is a free private project, and you use it at your own risk.</span> <a href="../impressum.html#liability" id="liability" data-t="liability">Liability</a></p><a href="../impressum.html#en" id="imprint" data-t="imprint">Legal notice</a> · <a href="../datenschutz.html#en" id="privacy" data-t="privacy">Privacy</a></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 // ===================================================================
@@ -785,7 +785,7 @@ const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
 // German for everything written in the page itself; the English is what stands there
 const DE = {
-  by: "Ein Tool von", title: "Korrosionslabor", lead: "Metall in eine Lösung stellen, Polarisationskurve aufnehmen und sehen, wie schnell es korrodiert.",
+  by: "Ein Tool von", title: "Korrosionslabor", lead: "Metall in eine Lösung stellen, Polarisationskurve aufnehmen und sehen, wie schnell es korrodiert. Die Ergebnisse sind Schätzwerte ohne Gewähr.",
   copy: "Link kopieren", csv: "CSV herunterladen", tabBench: "Prüfstand", tabCouple: "Zwei Metalle verbinden", tabMap: "Stabilitätskarte", tabMethod: "Methode",
   hMetal: "Metall", first: "Erstes Metall", second: "Zweites Metall", area: "Fläche, erstes zu zweitem",
   gap: "Abstand der Platten", temperature: "Temperatur",
@@ -797,7 +797,8 @@ const DE = {
   polish: "Neue Oberfläche", hScene: "Im Becherglas", hEvans: "Warum: Die Ströme müssen sich aufheben", hMatrix: "Alle Paarungen in dieser Lösung",
   matrixNote: "Wie viel schneller das Metall links korrodiert, wenn es mit dem Metall oben verbunden ist, bei gleichen Flächen und dem eingestellten Abstand. Ein Feld antippen, um das Paar zu laden.",
   signs: "= keine Änderung, · Abtrag so oder so unter 0,02 mm pro Jahr", slower: "geschützt", faster: "stärker angegriffen", zImmune: "Metall ist stabil", zPassive: "Oxid kann schützen", zActive: "Metall löst sich auf",
-  imprint: "Impressum", privacy: "Datenschutz",
+  imprint: "Impressum", privacy: "Datenschutz", liability: "Haftung",
+  caution: "Die Ergebnisse sind Schätzwerte zum Lernen und zur ersten Orientierung, ohne Gewähr für Richtigkeit und Vollständigkeit. Sie ersetzen keine Versuche, keine Normen und keine fachliche Beratung. Bitte vor jeder Verwendung prüfen. Dies ist ein kostenloses, privates Projekt. Die Nutzung erfolgt auf eigene Gefahr.",
 };
 const DE_LABEL = { views: "Ansichten", chartView: "Diagrammansicht", hold: "Potential halten", surface: "Metalloberfläche von oben, schematisch",
   evans: "Ströme beider Metalle über dem Potential", mapPoint: "Punkt auf der Karte" };
@@ -1705,7 +1706,7 @@ function translate() {
   document.querySelectorAll("[data-t]").forEach(el => { el.dataset.en ??= el.textContent; el.textContent = de() ? DE[el.dataset.t] : el.dataset.en; });
   document.querySelectorAll("[data-l]").forEach(el => { el.dataset.enl ??= el.getAttribute("aria-label"); el.setAttribute("aria-label", de() ? DE_LABEL[el.dataset.l] : el.dataset.enl); });
   const a = $("lang"); a.textContent = L("Deutsch", "English"); a.lang = a.hreflang = L("de", "en"); a.href = L("?lang=de", "?");
-  $("home").href = L("../", "../de/"); $("imprint").href = L("../impressum.html#en", "../impressum.html"); $("privacy").href = L("../datenschutz.html#en", "../datenschutz.html");
+  $("home").href = L("../", "../de/"); $("imprint").href = L("../impressum.html#en", "../impressum.html"); $("liability").href = L("../impressum.html#liability", "../impressum.html#haftung"); $("privacy").href = L("../datenschutz.html#en", "../datenschutz.html");
   document.title = L("Corrosion Lab – Virtual Polarization Tests | Umar Malik", "Korrosionslabor – Virtuelle Polarisationsversuche | Umar Malik");
   buildControls(); syncControls(); matrixFor = "";
   if (test) test.name = testTitle(state.metal, state.env);
@@ -1767,7 +1768,7 @@ $("copy").addEventListener("click", async () => {
 });
 $("csv").addEventListener("click", () => {
   if (!test) return;
-  const e = state.env, r = test.rest, rows = [["Corrosion Lab, simulated polarization curve"], ["Metal", state.mystery ? "unknown" : METAL[state.metal].en], ["pH", e.pH], ["Chloride mol/L", e.cl.toPrecision(3)], ["Oxygen mg/L", Number(e.o2.toFixed(2))], ["Stirring rpm", e.rpm], ["Temperature C", e.T], ["Rest potential V SHE", r.E.toFixed(4)], ["Corrosion current uA/cm2", (r.i * 1e6).toPrecision(4)], ["Metal loss mm/year", r.rate.toPrecision(4)], [], ["Potential V SHE", "Potential V SCE", "Current uA/cm2", "State"], ...test.points.map(p => [p.E.toFixed(3), (p.E - REFS.SCE).toFixed(3), (p.i * 1e6).toPrecision(5), regime(r.c, p.E)])];
+  const e = state.env, r = test.rest, rows = [["Corrosion Lab, simulated polarization curve"], ["Estimates without guarantee. Liability: https://umalik7956.github.io/impressum.html#liability"], ["Metal", state.mystery ? "unknown" : METAL[state.metal].en], ["pH", e.pH], ["Chloride mol/L", e.cl.toPrecision(3)], ["Oxygen mg/L", Number(e.o2.toFixed(2))], ["Stirring rpm", e.rpm], ["Temperature C", e.T], ["Rest potential V SHE", r.E.toFixed(4)], ["Corrosion current uA/cm2", (r.i * 1e6).toPrecision(4)], ["Metal loss mm/year", r.rate.toPrecision(4)], [], ["Potential V SHE", "Potential V SCE", "Current uA/cm2", "State"], ...test.points.map(p => [p.E.toFixed(3), (p.E - REFS.SCE).toFixed(3), (p.i * 1e6).toPrecision(5), regime(r.c, p.E)])];
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\uFEFF" + rows.map(x => x.join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" }));
   a.download = `corrosion-lab-${state.mystery ? "unknown" : state.metal}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); flash(L("CSV downloaded.", "CSV heruntergeladen."));
 });

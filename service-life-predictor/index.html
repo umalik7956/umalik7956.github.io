@@ -137,7 +137,7 @@
   .method p { font-size: .92rem; line-height: 1.6; color: var(--ink-2); break-inside: avoid; margin-bottom: 12px; } .method strong { color: var(--ink); display: block; }
   .method { columns: 2; column-gap: 40px; }
   .hint h3 { margin-bottom: 6px; } .hint p { line-height: 1.55; font-size: .95rem; max-width: 640px; } .hint p + p { margin-top: 10px; }
-  .legal { max-width: 1400px; margin: 0 auto; padding: 0 32px 28px; font-size: .85rem; color: var(--ink-2); } .legal a { color: inherit; }
+  .legal { max-width: 1400px; margin: 0 auto; padding: 0 32px 28px; font-size: .85rem; color: var(--ink-2); } .legal a { color: inherit; } .legal p { max-width: 95ch; margin: 0 0 10px; }
   .peek { display: none; }
   .dropping main { outline: 2px dashed var(--accent); outline-offset: -8px; }
 
@@ -159,7 +159,7 @@
     :root:root:root { color-scheme: light; --page: #fff; --surface: #fff; --surface-2: #fff; --ink: #17181c; --ink-2: #5d5d61; --grid: #e2ddd1; --axis: #c2bcad; --border: #d6d0c3; --accent: #2a3f9e; --warn: #8a6d12; --good: #2f7355;
       --life: #3249a9; --t0: #f38594; --t1: #db6f82; --t2: #c35a70; --t3: #ac465e; --t4: #94314d; --t5: #7e1b3d; --t6: #67002d; }
     * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-    .topline, aside, .peek, .legal, summary::after, #next { display: none !important; } .paper { display: block; margin-bottom: 14px; } .paper h1 { font-size: 1.9rem; }
+    .topline, aside, .peek, .pages, summary::after, #next { display: none !important; } .paper { display: block; margin-bottom: 14px; } .paper h1 { font-size: 1.9rem; }
     main { display: block; padding: 0; max-width: none; } .card { border: 0; padding: 0; margin: 0 0 22px; } #answer > .card.result { border: 1px solid var(--border); padding: 14px 16px; }
     .result { grid-template-columns: 1.5fr 1fr 1fr; } .charts { grid-template-columns: 1fr 1fr; gap: 22px; } .two { display: block; } .two > :first-child { margin-bottom: 20px; } .method { columns: auto; }
     [target]::after { content: " (" attr(href) ")"; }
@@ -245,7 +245,7 @@
   </div>
 </main>
 <a class="peek" id="peek" href="#results"></a>
-<footer class="legal"><a href="../impressum.html#en">Legal notice</a> · <a href="../datenschutz.html#en">Privacy</a></footer>
+<footer class="legal"><p>The results are estimates for learning and first orientation. There is no guarantee that they are correct or complete. They do not replace ageing tests under service conditions, standards or advice from a specialist. Check them before you rely on them. This is a free private project, and you use it at your own risk. <a href="../impressum.html#liability">Liability</a></p><span class="pages"><a href="../impressum.html#en">Legal notice</a> · <a href="../datenschutz.html#en">Privacy</a></span></footer>
 
 <script>
 "use strict";
