@@ -259,7 +259,7 @@
   .preview.figure img { width: 100%; height: auto; display: block; transition: transform .5s var(--ease); }
   .preview.figure:hover img { transform: scale(1.02); }
 
-  /* Small chart on a project card, colours as in the material chooser */
+  /* Small charts on project cards, colours as in the material chooser */
   .mini-chart { --metal: #3f5bd0; --poly: #a5294f; --nat: #3a8f6a; --out: #a9a396; display: block; max-width: 520px; margin: 4px 0; text-decoration: none; }
   :root[data-theme="dark"] .mini-chart { --metal: #6d83ec; --poly: #c94f78; --nat: #48b48a; --out: #5d5b57; }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .mini-chart { --metal: #6d83ec; --poly: #c94f78; --nat: #48b48a; --out: #5d5b57; } }
@@ -273,6 +273,11 @@
   .mc-metal { fill: var(--metal); stroke: var(--metal); fill-opacity: .35; }
   .mc-poly { fill: var(--poly); stroke: var(--poly); fill-opacity: .35; }
   .mc-nat { fill: var(--nat); stroke: var(--nat); fill-opacity: .35; }
+  .sl-line { fill: none; stroke: var(--metal); stroke-width: 1.8; }
+  .sl-line.beyond { stroke-dasharray: 5 4; }
+  .sl-band { fill: var(--metal); opacity: .16; }
+  .sl-life { fill: var(--metal); stroke: var(--bg); stroke-width: 1.5; }
+  .sl-test { fill: var(--poly); stroke: var(--bg); stroke-width: 1.5; }
   .mc-out { fill: none; stroke: var(--out); stroke-width: .8; }
 
   /* ---------- Skills ---------- */
@@ -471,7 +476,7 @@
 
     <div class="facts">
       <div class="fact"><b>1.3</b><span>B.Sc. final grade (GPA 3.7/4.0)</span></div>
-      <div class="fact"><b id="proj-count">18</b><span>projects</span></div>
+      <div class="fact"><b id="proj-count">19</b><span>projects</span></div>
       <div class="fact"><b>5</b><span>roles in Germany &amp; Pakistan</span></div>
       <div class="fact"><b>3</b><span>languages: EN C1 · DE B1 · UR</span></div>
     </div>
@@ -551,10 +556,10 @@
     </div>
 
     <div class="filters" role="group" aria-label="Filter projects">
-      <button class="filter" type="button" data-f="all" aria-pressed="true">All <span class="n">18</span></button>
-      <button class="filter" type="button" data-f="lab" aria-pressed="false">Lab &amp; materials <span class="n">7</span></button>
+      <button class="filter" type="button" data-f="all" aria-pressed="true">All <span class="n">19</span></button>
+      <button class="filter" type="button" data-f="lab" aria-pressed="false">Lab &amp; materials <span class="n">8</span></button>
       <button class="filter" type="button" data-f="sim" aria-pressed="false">Simulation &amp; design <span class="n">5</span></button>
-      <button class="filter" type="button" data-f="data" aria-pressed="false">Data &amp; software <span class="n">9</span></button>
+      <button class="filter" type="button" data-f="data" aria-pressed="false">Data &amp; software <span class="n">10</span></button>
       <button class="filter" type="button" data-f="pm" aria-pressed="false">Process &amp; projects <span class="n">3</span></button>
       <button class="filter" type="button" data-f="eco" aria-pressed="false">Sustainability <span class="n">2</span></button>
     </div>
@@ -612,6 +617,41 @@
           <div class="links">
             <a href="assets/img/friction-checks.jpg" target="_blank" rel="noopener">Full-size figure <svg class="i"><use href="#i-arrow"/></svg></a>
           </div>
+        </div>
+      </article>
+
+      <article class="proj reveal" data-cat="lab data">
+        <div class="top"><span class="cat">Web tool</span><span>2026</span></div>
+        <h3>Service life predictor: from ageing tests to years</h3>
+        <p class="context">Personal project</p>
+        <p>A browser tool that predicts how long a plastic part lasts from ageing tests at higher temperatures. It reads Excel and CSV files, and the measurements never leave the computer.</p>
+        <a class="mini-chart" href="service-life-predictor/index.html" target="_blank" rel="noopener" aria-label="Open the service life predictor in a new tab">
+          <svg viewBox="0 0 360 190" aria-hidden="true">
+            <path class="mc-axis" d="M72 8V162H350"/>
+            <path class="sl-band" d="M72 17.1L100.3 31.4L127.6 45.2L153.7 58.5L178.9 71.2L203.1 83.5L226.4 95.2L248.9 106.5L270.5 117.3L291.4 127.6L311.6 137.2L331.1 146.2L350 154.8L350 158.6L331.1 149.2L311.6 139.6L291.4 129.9L270.5 120.2L248.9 110.3L226.4 100.2L203.1 89.7L178.9 78.9L153.7 67.6L127.6 55.9L100.3 43.7L72 31Z"/>
+            <path class="sl-line beyond" d="M72 24.1L237.7 103.1"/>
+            <path class="sl-line" d="M237.7 103.1L340.6 152.2"/>
+            <circle class="sl-test" cx="237.7" cy="103.8" r="4.5"/>
+            <circle class="sl-test" cx="274.1" cy="119.3" r="4.5"/>
+            <circle class="sl-test" cx="308.3" cy="137.6" r="4.5"/>
+            <circle class="sl-test" cx="340.6" cy="152" r="4.5"/>
+            <circle class="sl-life" cx="91" cy="33.1" r="5.5"/>
+            <text class="mc-best" x="102" y="24.1">69 years at 20 °C</text>
+            <text class="mc-word" x="262.1" y="136.5" text-anchor="end">Tests</text>
+            <text class="mc-word" x="65" y="137.5" text-anchor="end">1 year</text>
+            <text class="mc-word" x="65" y="83" text-anchor="end">10 years</text>
+            <text class="mc-word" x="65" y="28.4" text-anchor="end">100 years</text>
+            <text class="mc-word" x="91" y="179" text-anchor="middle">20 °C</text>
+            <text class="mc-word" x="178.9" y="179" text-anchor="middle">40 °C</text>
+            <text class="mc-word" x="256.2" y="179" text-anchor="middle">60 °C</text>
+            <text class="mc-word" x="324.7" y="179" text-anchor="middle">80 °C</text>
+          </svg>
+          <span>Simulated HDPE pipe example: life at every temperature, with the 95% interval</span>
+        </a>
+        <div class="highlight">One Arrhenius fit for all ageing curves, with a 95% interval, warnings when the data do not support the prediction and advice on what to test next. In simulated studies that follow the Arrhenius equation, the interval contained the true life 96 times out of 100. The results are checked against a separate version in Python.</div>
+        <div class="tags"><span class="tag">JavaScript</span><span class="tag">Python</span><span class="tag">Arrhenius</span><span class="tag">OIT</span><span class="tag">Polymer ageing</span></div>
+        <div class="links">
+            <a href="service-life-predictor/index.html" target="_blank" rel="noopener">Open tool <svg class="i"><use href="#i-arrow"/></svg></a>
         </div>
       </article>
 
