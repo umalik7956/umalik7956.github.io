@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zTXZ672i+xvt2ZFcvJgdF+Qvt1VrH7Bg86Ahdwi5z8Q=' 'sha256-EJJCfXlUvNB7fWMJzlSig6mZRorxR46KQIr+zdCJwe4='; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zTXZ672i+xvt2ZFcvJgdF+Qvt1VrH7Bg86Ahdwi5z8Q=' 'sha256-3QK4c1282/w0fy3bFd2lwimp3iza4I3v/+RZKOQboq8='; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Corrosion Map of Germany | Umar Malik</title>
-<meta name="description" content="How fast limestone, zinc, bronze and steel wear away outdoors in Germany, for every year from 1985 to 2025. By Umar Malik.">
+<meta name="description" content="How fast limestone, zinc, bronze and weathering steel wear away outdoors in Germany, for every year from 1985 to 2025. By Umar Malik.">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <style>
   /* Same paper, ink and type as the portfolio; without its font files the page falls back to system fonts */
@@ -72,7 +72,7 @@
   .key i { flex: none; width: 18px; height: 12px; background: repeating-linear-gradient(135deg, var(--hatch-a) 0 3px, var(--hatch-b) 3px 5px); }
   .figures { display: flex; flex-wrap: wrap; gap: 6px 32px; margin: 10px 0 4px; }
   .figures .value { font-family: var(--serif); font-size: 2.1rem; line-height: 1.15; }
-  .chart { display: block; width: 100%; margin-top: 8px; }
+  .chart { display: block; width: 100%; height: 210px; margin-top: 8px; }
   .chart text { fill: var(--ink-2); font-size: 12px; font-variant-numeric: tabular-nums; }
   .chart .gridline { stroke: var(--grid); } .chart .cursor { stroke: var(--axis); }
   .legend { display: flex; gap: 20px; font-size: .875rem; color: var(--ink-2); margin-top: 6px; }
@@ -82,7 +82,7 @@
   table { border-collapse: collapse; width: 100%; font-size: .875rem; font-variant-numeric: tabular-nums; }
   th, td { text-align: right; padding: 6px 12px 6px 0; border-bottom: 1px solid var(--grid); }
   th:first-child, td:first-child { text-align: left; }
-  th { position: sticky; top: 0; background: var(--surface); vertical-align: bottom; font-weight: 500; }
+  th { font-weight: 500; } thead th { position: sticky; top: 0; background: var(--surface); vertical-align: bottom; }
   .notes { margin-top: 32px; display: grid; gap: 22px; }
   .notes ul { margin: 6px 0 0; padding-left: 20px; max-width: 78ch; }
   .notes li + li { margin-top: 4px; }
@@ -107,7 +107,7 @@
     <div>
       <div class="eyebrow"><span class="en">A tool by <a href="https://umalik7956.github.io/">Umar Malik</a></span><span class="de">Ein Tool von <a href="https://umalik7956.github.io/de/">Umar Malik</a></span></div>
       <h1><span class="en">Corrosion map of Germany</span><span class="de">Korrosionskarte von Deutschland</span></h1>
-      <p><span class="en">How much limestone, zinc, bronze and steel do the weather and the air wear away in one year? Move the year from 1985 to 2025 to see what cleaner air has changed. The results are estimates, not a guarantee.</span><span class="de">Wie viel Kalkstein, Zink, Bronze und Stahl tragen Wetter und Luft in einem Jahr ab? Beim Verschieben des Jahres von 1985 bis 2025 zeigt sich, was die sauberere Luft verändert hat. Die Ergebnisse sind Schätzungen ohne Gewähr.</span></p>
+      <p><span class="en">How much limestone, zinc, bronze and weathering steel do the weather and the air wear away in one year? Move the year from 1985 to 2025 to see what cleaner air has changed. The results are estimates, not a guarantee.</span><span class="de">Wie viel Kalkstein, Zink, Bronze und wetterfesten Stahl tragen Wetter und Luft in einem Jahr ab? Beim Verschieben des Jahres von 1985 bis 2025 zeigt sich, was die sauberere Luft verändert hat. Die Ergebnisse sind Schätzungen ohne Gewähr.</span></p>
     </div>
     <a class="btn" id="lang" href="?lang=de" lang="de" hreflang="de">Deutsch</a>
   </div>
@@ -130,17 +130,17 @@
     </section>
     <div class="side">
       <section class="card">
-        <div aria-live="polite">
+        <div id="place" aria-live="polite">
           <h2 id="place-title"></h2>
           <div class="figures" id="figures"></div>
           <p class="quiet" id="place-note"></p>
         </div>
-        <svg class="chart" id="place-chart" tabindex="0" role="img"></svg>
+        <svg class="chart" id="place-chart" role="img"></svg>
       </section>
       <section class="card">
         <h2><span class="en">Sulphur dioxide in the air</span><span class="de">Schwefeldioxid in der Luft</span></h2>
         <p class="quiet"><span class="en">Yearly average in µg/m³</span><span class="de">Jahresmittel in µg/m³</span></p>
-        <svg class="chart" id="air-chart" tabindex="0" role="img"></svg>
+        <svg class="chart" id="air-chart" role="img"></svg>
         <div class="legend"><span><i style="background:var(--west)"></i><span class="en">West</span><span class="de">Westen</span></span><span><i style="background:var(--east)"></i><span class="en">East with Berlin</span><span class="de">Osten mit Berlin</span></span></div>
       </section>
     </div>
@@ -156,7 +156,7 @@
     <section>
       <h2>How sure is this?</h2>
       <ul>
-        <li>The decline is clear, but its size is not. For limestone today, a newer formula from the same manual gives about twice as much as this map: roughly 5.5 µm instead of 2.5 to 3 µm. For zinc and bronze the two differ by about 20% or less.</li>
+        <li>The decline is clear, but its size is not. For limestone today, a newer formula from the same manual gives about twice as much as this map: roughly 5.5 µm instead of 2.5 to 3 µm. For zinc and bronze the two differ by about 20% or less. The manual has no newer formula for weathering steel, so that result could not be compared.</li>
         <li>Sulphur dioxide is one average for the west and one for the east. The sharp line between them is not real. Some places had far more than the average: the highest value for 1990 is 232 µg/m³, while the average in the east was 61.</li>
         <li>The weather is the average from 1991 to 2020 for every year, so the changes over time come only from the air and the acidity of the rain.</li>
         <li>Up to 1999 the sulphur dioxide values are averages over the area. From 2000 they are averages of measuring stations, without those next to traffic and industry.</li>
@@ -170,7 +170,7 @@
         <li>Weather: <a href="https://opendata.dwd.de/climate_environment/CDC/grids_germany/multi_annual/hyras_de/">Deutscher Wetterdienst, HYRAS-DE version 6-1</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, combined into cells of 3 km</li>
         <li>Sulphur dioxide 1985 to 1999: Anshelm and Gauger, <a href="https://www.ins.uni-stuttgart.de/img/critical_loads/EB_29942210_T2.pdf">report by the University of Stuttgart for the Umweltbundesamt</a>, 2001, figure 9</li>
         <li>Sulphur dioxide from 2000: <a href="https://luftdaten.umweltbundesamt.de/en">Umweltbundesamt mit Daten der Messnetze der Länder und des Bundes</a>, <a href="https://www.govdata.de/dl-de/by-2-0">dl-de/by-2-0</a>, averaged</li>
-        <li>Acidity of the rain: read by eye from a chart of the Umweltbundesamt, June 2026. Chloride in the rain: Gauger and Anshelm, <a href="https://www.ins.uni-stuttgart.de/img/critical_loads/stockholm_proceedings2.pdf">value for 1995</a>, used for all years</li>
+        <li>Acidity of the rain: read by eye from a chart of the Umweltbundesamt, June 2026. It ends in 2024, so 2025 uses the same value. Chloride in the rain: Gauger and Anshelm, <a href="https://www.ins.uni-stuttgart.de/img/critical_loads/stockholm_proceedings2.pdf">value for 1995</a>, used for all years</li>
         <li>Borders: <a href="https://www.naturalearthdata.com/">Natural Earth</a>, public domain</li>
       </ul>
     </section>
@@ -179,7 +179,7 @@
     <section>
       <h2>Wie sicher ist das?</h2>
       <ul>
-        <li>Der Rückgang ist eindeutig, seine Größe nicht. Für Kalkstein ergibt eine neuere Formel aus demselben Handbuch heute etwa doppelt so viel wie diese Karte: rund 5,5 µm statt 2,5 bis 3 µm. Bei Zink und Bronze liegen beide höchstens etwa 20 % auseinander.</li>
+        <li>Der Rückgang ist eindeutig, seine Größe nicht. Für Kalkstein ergibt eine neuere Formel aus demselben Handbuch heute etwa doppelt so viel wie diese Karte: rund 5,5 µm statt 2,5 bis 3 µm. Bei Zink und Bronze liegen beide höchstens etwa 20 % auseinander. Für wetterfesten Stahl enthält das Handbuch keine neuere Formel, dieses Ergebnis ließ sich also nicht vergleichen.</li>
         <li>Für Schwefeldioxid gibt es nur je einen Mittelwert für den Westen und den Osten. Die scharfe Grenze dazwischen ist nicht echt. Einzelne Orte lagen weit über dem Mittel: Der höchste Wert für 1990 beträgt 232 µg/m³, das Mittel im Osten 61.</li>
         <li>Als Wetter dient für jedes Jahr das Mittel von 1991 bis 2020. Die Veränderungen kommen also nur von der Luft und vom Säuregehalt des Regens.</li>
         <li>Bis 1999 sind die Schwefeldioxidwerte Mittelwerte über die Fläche. Ab 2000 sind es Mittelwerte von Messstationen, ohne die an Verkehr und Industrie.</li>
@@ -193,7 +193,7 @@
         <li>Wetter: <a href="https://opendata.dwd.de/climate_environment/CDC/grids_germany/multi_annual/hyras_de/">Deutscher Wetterdienst, HYRAS-DE Version 6-1</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>, zu Zellen von 3 km zusammengefasst</li>
         <li>Schwefeldioxid 1985 bis 1999: Anshelm und Gauger, <a href="https://www.ins.uni-stuttgart.de/img/critical_loads/EB_29942210_T2.pdf">Bericht der Universität Stuttgart für das Umweltbundesamt</a>, 2001, Abbildung 9</li>
         <li>Schwefeldioxid ab 2000: <a href="https://luftdaten.umweltbundesamt.de/">Umweltbundesamt mit Daten der Messnetze der Länder und des Bundes</a>, <a href="https://www.govdata.de/dl-de/by-2-0">dl-de/by-2-0</a>, gemittelt</li>
-        <li>Säuregehalt des Regens: nach Augenmaß aus einem Diagramm des Umweltbundesamts abgelesen, Juni 2026. Chlorid im Regen: Gauger und Anshelm, <a href="https://www.ins.uni-stuttgart.de/img/critical_loads/stockholm_proceedings2.pdf">Wert für 1995</a>, für alle Jahre verwendet</li>
+        <li>Säuregehalt des Regens: nach Augenmaß aus einem Diagramm des Umweltbundesamts abgelesen, Juni 2026. Es endet 2024, für 2025 gilt derselbe Wert. Chlorid im Regen: Gauger und Anshelm, <a href="https://www.ins.uni-stuttgart.de/img/critical_loads/stockholm_proceedings2.pdf">Wert für 1995</a>, für alle Jahre verwendet</li>
         <li>Grenzen: <a href="https://www.naturalearthdata.com/">Natural Earth</a>, gemeinfrei</li>
       </ul>
     </section>
@@ -266,20 +266,18 @@ function drawMap() {
   const a = rgb(css.getPropertyValue("--hatch-a").trim()), b = rgb(css.getPropertyValue("--hatch-b").trim());
   const canvas = $("canvas"), context = canvas.getContext("2d");
   canvas.width = W * ZOOM; canvas.height = H * ZOOM;
-  const image = context.createImageData(canvas.width, canvas.height);
+  const image = context.createImageData(canvas.width, canvas.height), pixels = new Uint32Array(image.data.buffer);
+  const pack = c => (255 << 24 | c[2] << 16 | c[1] << 8 | c[0]) >>> 0, light = pack(a), stripe = pack(b);
   for (let i = 0; i < KIND.length; i++) {
     if (!KIND[i]) continue;
     let colour;
     if (KIND[i] !== COAST) {
       const place = Math.min(loss(state.material, i, now) / top, 1) * (colours.length - 1);
       const k = Math.min(Math.floor(place), colours.length - 2), f = place - k;
-      colour = colours[k].map((c, n) => c + (colours[k + 1][n] - c) * f);
+      colour = pack(colours[k].map((c, n) => Math.round(c + (colours[k + 1][n] - c) * f)));
     }
     const x0 = i % W * ZOOM, y0 = Math.floor(i / W) * ZOOM;
-    for (let y = y0; y < y0 + ZOOM; y++) for (let x = x0; x < x0 + ZOOM; x++) {
-      const c = colour || ((x + y) % 14 < 5 ? b : a);
-      image.data.set([c[0], c[1], c[2], 255], (y * canvas.width + x) * 4);
-    }
+    for (let y = y0; y < y0 + ZOOM; y++) for (let x = x0; x < x0 + ZOOM; x++) pixels[y * canvas.width + x] = colour ?? ((x + y) % 14 < 5 ? stripe : light);
   }
   context.putImageData(image, 0, 0);
 }
@@ -290,11 +288,12 @@ function drawMarker() {
 }
 
 // --- line charts -------------------------------------------------------------
-const CHART = { w: 480, h: 210, left: 36, right: 16, top: 14, bottom: 24 };
+const CHART = { w: 480, h: 210, left: 36, right: 16, top: 14, bottom: 24 };   // w follows the screen, so that the text stays readable
 const FIRST = YEARS[0].year, LAST = YEARS[YEARS.length - 1].year;
 const xOf = year => CHART.left + (year - FIRST) / (LAST - FIRST) * (CHART.w - CHART.left - CHART.right);
 function drawChart(svg, series, top, step, digits, unit) {
   const yOf = value => CHART.h - CHART.bottom - value / top * (CHART.h - CHART.top - CHART.bottom);
+  CHART.w = Math.max(svg.clientWidth, 240);
   svg.setAttribute("viewBox", `0 0 ${CHART.w} ${CHART.h}`);
   svg.replaceChildren();
   for (let v = 0; v <= top + 1e-9; v += step) svg.append(
@@ -306,11 +305,10 @@ function drawChart(svg, series, top, step, digits, unit) {
     svg.append(el("path", { fill: "none", stroke: colour, "stroke-width": 2, "stroke-linejoin": "round", d: "M" + values.map((v, k) => `${xOf(FIRST + k).toFixed(1)} ${yOf(v).toFixed(1)}`).join("L") }));
     svg.append(el("circle", { cx: xOf(state.year), cy: yOf(values[state.year - FIRST]), r: 4.5, fill: colour, stroke: "var(--surface)", "stroke-width": 2 }));
   }
-  const yearAt = event => { const box = svg.getBoundingClientRect(); const x = (event.clientX - box.left) / box.width * CHART.w; return Math.max(FIRST, Math.min(LAST, Math.round(FIRST + (x - CHART.left) / (CHART.w - CHART.left - CHART.right) * (LAST - FIRST)))); };
+  const yearAt = event => { const x = event.clientX - svg.getBoundingClientRect().left; return Math.max(FIRST, Math.min(LAST, Math.round(FIRST + (x - CHART.left) / (CHART.w - CHART.left - CHART.right) * (LAST - FIRST)))); };
   svg.onpointermove = event => { const year = yearAt(event); showTip(year, series.map(s => `${s.name ? s.name + ": " : ""}${num(s.values[year - FIRST], digits)} ${unit}`), event); };
   svg.onpointerleave = () => { $("tip").hidden = true; };
   svg.onclick = event => setYear(yearAt(event));
-  svg.onkeydown = event => { const move = { ArrowLeft: -1, ArrowRight: 1 }[event.key]; if (move) { event.preventDefault(); setYear(state.year + move); } };
 }
 function showTip(title, lines, event) {
   const tip = $("tip");
@@ -335,8 +333,9 @@ function drawPlace() {
   const material = MATERIALS[state.material], i = state.cell, w = weather(i);
   const side = KIND[i] === EAST ? "east" : "west", where = side === "east" ? L("east", "Osten") : L("west", "Westen");
   $("place-title").textContent = state.city ? cityName(state.city) : L(`Chosen place in the ${where}`, `Gewählter Ort im ${where}`);
+  $("place-chart").toggleAttribute("hidden", KIND[i] === COAST);
   if (KIND[i] === COAST) {
-    $("figures").replaceChildren(); $("place-chart").replaceChildren(); $("place-chart").setAttribute("viewBox", "0 0 480 1");
+    $("figures").replaceChildren();
     $("place-title").textContent = L("Too close to the sea", "Zu nah am Meer");
     $("place-note").textContent = L("Sea salt speeds up corrosion, and the formulas do not include it. Please choose a place further inland.", "Meersalz beschleunigt die Korrosion, und die Formeln berücksichtigen es nicht. Bitte einen Ort weiter im Landesinneren wählen.");
     return;
@@ -351,8 +350,8 @@ function drawPlace() {
   }));
   $("place-note").textContent = L(`Weather here: ${num(w.t, 1)} °C, ${num(w.rh, 0)}% humidity, ${num(w.rain, 0)} mm of rain a year. Sulphur dioxide in the ${where} in ${state.year}: ${num(line()[side], 1)} µg/m³.`,
     `Wetter hier: ${num(w.t, 1)} °C, ${num(w.rh, 0)} % Luftfeuchte, ${num(w.rain, 0)} mm Regen im Jahr. Schwefeldioxid im ${where} im Jahr ${state.year}: ${num(line()[side], 1)} µg/m³.`);
-  $("place-chart").setAttribute("aria-label", L(`Line chart of the yearly loss from ${FIRST} to ${LAST}. It falls from ${show(values[0])} to ${show(values[values.length - 1])}. Use the arrow keys to change the year.`,
-    `Liniendiagramm des jährlichen Abtrags von ${FIRST} bis ${LAST}. Er sinkt von ${show(values[0])} auf ${show(values[values.length - 1])}. Die Pfeiltasten ändern das Jahr.`));
+  $("place-chart").setAttribute("aria-label", L(`Line chart of the loss in the first year outdoors, from ${FIRST} to ${LAST}. It falls from ${show(values[0])} to ${show(values[values.length - 1])}.`,
+    `Liniendiagramm des Abtrags im ersten Jahr im Freien, von ${FIRST} bis ${LAST}. Er sinkt von ${show(values[0])} auf ${show(values[values.length - 1])}.`));
   drawChart($("place-chart"), [{ values, colour: "var(--ink)" }], material.top, STEPS[state.material], material.digits, "µm");
 }
 function drawAir() {
@@ -367,7 +366,7 @@ function drawTable() {
   $("thead").replaceChildren(head);
   $("tbody").replaceChildren(...YEARS.map(y => {
     const row = el("tr"), mean = average(state.material, y);
-    for (const text of [y.year, num(y.west, 1), num(y.east, 1), y.stations ?? L("report", "Bericht"), num(y.ph, 2), num(mean.west, material.digits), num(mean.east, material.digits)]) row.append(el("td", {}, text));
+    for (const text of [y.year, num(y.west, 1), num(y.east, 1), y.stations ?? L("report", "Bericht"), num(y.ph, 2), num(mean.west, material.digits), num(mean.east, material.digits)]) row.append(row.children.length ? el("td", {}, text) : el("th", { scope: "row" }, text));
     return row;
   }));
 }
@@ -398,21 +397,30 @@ $("material").onchange = event => { state.material = event.target.value; draw();
 $("year").oninput = event => { stop(); setYear(+event.target.value); };
 $("city").onchange = event => { if (event.target.value) { setCity(event.target.value); drawMarker(); drawPlace(); } };
 let timer = 0;
-function stop() { clearInterval(timer); timer = 0; $("play").textContent = L("Play", "Abspielen"); }
+function stop() { clearInterval(timer); timer = 0; $("place").setAttribute("aria-live", "polite"); $("play").textContent = L("Play", "Abspielen"); }
 $("play").onclick = () => {
   if (timer) return stop();
   if (state.year === LAST) setYear(FIRST);
-  $("play").textContent = "Pause";
+  $("play").textContent = "Pause"; $("place").setAttribute("aria-live", "off");   // no announcement for every year
   timer = setInterval(() => { setYear(state.year + 1); if (state.year === LAST) stop(); }, 350);
 };
 const over = $("over");
 over.setAttribute("viewBox", `0 0 ${W} ${H}`);
 over.append(el("path", { d: DATA.borders }));
-over.onclick = event => {
+const cellAt = event => {   // -1 outside Germany
   const box = over.getBoundingClientRect();
   const x = Math.floor((event.clientX - box.left) / box.width * W), y = Math.floor((event.clientY - box.top) / box.height * H);
-  const i = y * W + x;
-  if (x < 0 || x >= W || !KIND[i]) return;
+  return x >= 0 && x < W && KIND[y * W + x] ? y * W + x : -1;
+};
+over.onpointermove = event => {
+  const i = cellAt(event), material = MATERIALS[state.material];
+  if (i < 0) { $("tip").hidden = true; return; }
+  showTip(KIND[i] === COAST ? L("Too close to the sea", "Zu nah am Meer") : `${num(loss(state.material, i, line()), material.digits)} µm`, [`${L(...material.name)}, ${state.year}`], event);
+};
+over.onpointerleave = () => { $("tip").hidden = true; };
+over.onclick = event => {
+  const i = cellAt(event);
+  if (i < 0) return;
   state.cell = i; state.city = ""; $("city").value = "";
   drawMarker(); drawPlace();
 };
@@ -424,6 +432,8 @@ $("lang").addEventListener("click", event => {
   words(); draw(); drawTable();
 });
 setCity(state.city); words(); draw(); drawTable();
+let wide = $("air-chart").clientWidth;
+new ResizeObserver(() => { const now = $("air-chart").clientWidth; if (now && now !== wide) { wide = now; drawPlace(); drawAir(); } }).observe($("air-chart"));
 </script>
 </body>
 </html>
