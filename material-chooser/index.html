@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-bUmwWK6Q6l9hFu93wLSRuQqDa3k5GjrPY8qpQRQa9tM=' 'sha256-B7fgyovjooTMtmjjQ7qbjFqyL7vB+PLn0D/HeWvuGBk='; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-bUmwWK6Q6l9hFu93wLSRuQqDa3k5GjrPY8qpQRQa9tM=' 'sha256-/OBYWOehxpzDmwZhi/mMxTRgk/0XJAgRCSwHRPa92vk='; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Material Chooser | Umar Malik</title>
 <meta name="description" content="Size a rod, beam, tube or panel in 62 common materials at its working temperature, and see which ones survive on weight, cost and CO₂. By Umar Malik.">
@@ -76,6 +76,7 @@
   .btn-ghost:hover { border-color: var(--ink); }
   .menu { position: relative; }
   .menu summary { list-style: none; }
+  .menu:not([open]) .menu-panel { display: none; }
   .menu summary::-webkit-details-marker { display: none; }
   .menu-panel { position: absolute; right: 0; top: calc(100% + 6px); background: var(--surface); border: 1px solid var(--border); box-shadow: 0 12px 32px rgb(0 0 0 / .22); padding: 6px; min-width: 220px; z-index: 30; display: flex; flex-direction: column; }
   .menu-panel button { text-align: left; background: none; border: 0; padding: 11px 12px; font-size: .92rem; cursor: pointer; }
@@ -924,7 +925,7 @@ const METHOD = {
     <p>Strength, stiffness and density are typical ranges. For 38 of the 62 materials they were compared with a datasheet or a second table and corrected where they did not fit, for 10 more only in part. The selected material shows which. Most second tables are secondary sources, not standards. Toughness, heat conduction and expansion are handbook ranges. Prices are a rough level for raw material or simple semi-finished products in large quantities at the end of 2026. CO₂ covers production up to the factory gate, for metals mostly from ore. Metal from scrap is far lower: steel comes to about 0.7 instead of 2.2 kg CO₂e/kg.</p>
     <p>Published figures used to set price and CO₂ ranges:</p>
     <ul>
-      <li>Steel: <a href="https://worldsteel.org/wider-sustainability/sustainability-indicators/" target="_blank" rel="noopener">worldsteel, Sustainability Indicators</a>. Stainless steel: <a href="https://worldstainless.org/news/stainless-steel-co2-emissions-report" target="_blank" rel="noopener">worldstainless</a></li>
+      <li>Steel: <a href="https://worldsteel.org/wider-sustainability/sustainability-indicators/" target="_blank" rel="noopener">worldsteel, Sustainability Indicators</a>. Stainless steel: <a href="https://worldstainless.org/sustainability/environment/stainless-steels-and-co2-industry-emissions-and-related-data/" target="_blank" rel="noopener">worldstainless</a></li>
       <li>Aluminium: <a href="https://international-aluminium.org/statistics/greenhouse-gas-emissions-primary-aluminium/" target="_blank" rel="noopener">International Aluminium Institute</a> and <a href="https://european-aluminium.eu/wp-content/uploads/2025/07/Environmental-Profile-Report_2024-V20.pdf" target="_blank" rel="noopener">European Aluminium</a></li>
       <li>Copper: <a href="https://internationalcopper.org/wp-content/uploads/2025/06/ICA-LCI-GlobalSummary-202503-R7.pdf" target="_blank" rel="noopener">International Copper Association</a></li>
       <li>Glass fibre composites: <a href="https://compositesuk.co.uk/industry-support/environmental/embodied-carbon-data-for-composites/" target="_blank" rel="noopener">Composites UK</a>. Timber: <a href="https://www.istructe.org/resources/blog/mass-timber-embodied-carbon-factors/" target="_blank" rel="noopener">Institution of Structural Engineers</a></li>
@@ -961,7 +962,7 @@ const METHOD = {
     <p>Festigkeit, Steifigkeit und Dichte sind typische Spannen. Bei 38 der 62 Werkstoffe wurden sie mit einem Datenblatt oder einer zweiten Tabelle verglichen und Abweichungen korrigiert, bei 10 weiteren nur teilweise. Beim gewählten Werkstoff steht, was zutrifft. Die meisten Vergleichstabellen sind Sekundärquellen, keine Normen. Zähigkeit, Wärmeleitung und Wärmeausdehnung sind Handbuchspannen. Preise geben das grobe Niveau für Rohmaterial oder einfache Halbzeuge in großen Mengen Ende 2026 an. CO₂ umfasst die Herstellung bis zum Werkstor, bei Metallen überwiegend aus Erz. Metall aus Schrott liegt weit darunter: Stahl bei etwa 0,7 statt 2,2 kg CO₂e/kg.</p>
     <p>Veröffentlichte Werte, an denen sich Preis- und CO₂-Spannen orientieren:</p>
     <ul>
-      <li>Stahl: <a href="https://worldsteel.org/wider-sustainability/sustainability-indicators/" target="_blank" rel="noopener">worldsteel, Sustainability Indicators</a>. Edelstahl: <a href="https://worldstainless.org/news/stainless-steel-co2-emissions-report" target="_blank" rel="noopener">worldstainless</a></li>
+      <li>Stahl: <a href="https://worldsteel.org/wider-sustainability/sustainability-indicators/" target="_blank" rel="noopener">worldsteel, Sustainability Indicators</a>. Edelstahl: <a href="https://worldstainless.org/sustainability/environment/stainless-steels-and-co2-industry-emissions-and-related-data/" target="_blank" rel="noopener">worldstainless</a></li>
       <li>Aluminium: <a href="https://international-aluminium.org/statistics/greenhouse-gas-emissions-primary-aluminium/" target="_blank" rel="noopener">International Aluminium Institute</a> und <a href="https://european-aluminium.eu/wp-content/uploads/2025/07/Environmental-Profile-Report_2024-V20.pdf" target="_blank" rel="noopener">European Aluminium</a></li>
       <li>Kupfer: <a href="https://internationalcopper.org/wp-content/uploads/2025/06/ICA-LCI-GlobalSummary-202503-R7.pdf" target="_blank" rel="noopener">International Copper Association</a></li>
       <li>Glasfaserverbunde: <a href="https://compositesuk.co.uk/industry-support/environmental/embodied-carbon-data-for-composites/" target="_blank" rel="noopener">Composites UK</a>. Holz: <a href="https://www.istructe.org/resources/blog/mass-timber-embodied-carbon-factors/" target="_blank" rel="noopener">Institution of Structural Engineers</a></li>
@@ -1534,7 +1535,7 @@ function within([x, y], pts) {
 
 function layoutChart(animate) {
   const wrap = $("chartWrap"), w = Math.round(wrap.clientWidth);
-  if (!w) return;
+  if (w < 120) return;   // still being laid out: the observer below calls again
   const small = w < 560, ht = Math.round(small ? Math.min(w * 1.02, 460) : Math.min(w * .62, 560));
   chart.w = w; chart.h = ht;
   $("chart").setAttribute("viewBox", `0 0 ${w} ${ht}`);
