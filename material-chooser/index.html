@@ -2,10 +2,19 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-bUmwWK6Q6l9hFu93wLSRuQqDa3k5GjrPY8qpQRQa9tM=' 'sha256-5Ih/rs0fpvE7MepKCt5aToJAKmkGfiXKLIkfI54Cq8o='; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-bUmwWK6Q6l9hFu93wLSRuQqDa3k5GjrPY8qpQRQa9tM=' 'sha256-+8Hs7p1KaKsP93oxn0MqKZbkvwtZSTCi4qD0TA8TPz0='; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Material Chooser | Umar Malik</title>
 <meta name="description" content="Size a rod, beam, tube or panel in 62 common materials at its working temperature, and see which ones survive on weight, cost and CO₂. By Umar Malik.">
+<link rel="canonical" href="https://umalik7956.github.io/material-chooser/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://umalik7956.github.io/material-chooser/">
+<meta property="og:title" content="Material Chooser | Umar Malik">
+<meta property="og:description" content="Size a rod, beam, tube or panel in 62 common materials at its working temperature, and see which ones survive on weight, cost and CO₂. By Umar Malik.">
+<meta property="og:image" content="https://umalik7956.github.io/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <meta name="color-scheme" content="light dark">
 <script>
@@ -133,7 +142,7 @@
 
   /* ---------- Answer ---------- */
   .answer-kicker { font-size: .92rem; color: var(--ink-2); margin: 0 0 2px; }
-  .answer-name { font-family: var(--serif); font-size: 2rem; line-height: 1.15; letter-spacing: -.02em; margin: 0 0 4px; font-weight: 400; }
+  .answer-name { font-family: var(--serif); font-size: 2rem; line-height: 1.15; letter-spacing: -.02em; margin: 0 0 4px; font-weight: 400; overflow-wrap: anywhere; }
   .answer-why { margin: 0; color: var(--ink-2); line-height: 1.5; font-size: .95rem; max-width: 72ch; }
   .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--border); margin: 16px -20px 0; }
   .tile { padding: 12px 20px 2px; }
@@ -269,6 +278,8 @@
     .peek i { font-style: normal; font-size: 1.1rem; }
     .peek.away { display: none; }
   }
+  /* Small phones: the menu spans the page, because next to its button it would not fit */
+  @media (max-width: 480px) { .hero { position: relative; } .menu { position: static; } .menu-panel { left: 16px; right: 16px; top: auto; margin-top: 6px; } }
   @media (max-width: 760px) {
     .two { grid-template-columns: minmax(0, 1fr); gap: 0; }
     .legend-box { margin-bottom: 8px; }
@@ -401,7 +412,7 @@
     <div class="card">
       <h2 data-t="compare"></h2>
       <p class="subtitle" id="compareHint"></p>
-      <div class="table-scroll"><table id="compareTable"></table></div>
+      <div class="table-scroll" tabindex="0"><table id="compareTable"></table></div>
     </div>
 
     <div class="card" id="dataCard">
@@ -410,7 +421,7 @@
       <input type="search" id="search" autocomplete="off">
       <details class="more" id="dataMore">
         <summary data-t="dataShow"></summary>
-        <div class="table-scroll"><table id="dataTable"></table></div>
+        <div class="table-scroll" tabindex="0"><table id="dataTable"></table></div>
       </details>
     </div>
 
@@ -1650,7 +1661,7 @@ function renderAnswer() {
   } else {
     const next = result.left.filter(r => r !== w && r.level === w.level).slice(0, 2);
     const by = t("decides." + w.part.by + (state.shape === "tie" ? "Tie" : ""));
-    out.push(h("p", { class: "answer-kicker" }, t(`best.${state.goal}.${state.shape}`)), h("p", { class: "answer-name" }, w.m.name[lang]),
+    out.push(h("p", { class: "answer-kicker" }, t(`best.${state.goal}.${state.shape}`)), h("p", { class: "answer-name" }, w.m.name[lang].replace("/", "/\u200b")),
       h("p", { class: "answer-why" }, (w.level === 1 ? t("bestPart") + " " : "") + by + (next.length ? " " + t("runner", { list: next.map(r => `${shortName(r.m)} (${partText(state.goal, r.part)})`).join(", ") }) : "")));
     out.push(h("div", { class: "tiles" }, ...["mass", "cost", "foot", "size"].map(k => {
       const v = w.part.typ[k], change = v / ref.part.typ[k] - 1;

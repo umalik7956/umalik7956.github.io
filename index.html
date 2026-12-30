@@ -352,7 +352,7 @@
     .portrait { padding: 7px; margin-top: 8px; }
     .sec-head { grid-template-columns: 1fr; gap: 14px; }
     .sec-head p { justify-self: start; text-align: left; }
-    .job { grid-template-columns: 1fr; gap: 6px; }
+    .job { grid-template-columns: minmax(0, 1fr); gap: 6px; }
     .feature, .feature.flip { grid-template-columns: 1fr; gap: 24px; }
     .feature.flip .preview { order: 0; }
     .skills { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -384,6 +384,8 @@
     .fact b { font-size: 2.3rem; }
     .grid, .skills, .edu { grid-template-columns: 1fr; }
     .proj h3, .edu-card h3, .job h3 { font-size: 1.35rem; }
+    .job li { overflow-wrap: anywhere; hyphens: auto; }
+    .metric { white-space: normal; }
     .feature h3 { font-size: 1.7rem; }
     .nav-links a.keep { display: none; }
     .icon-btn { margin-left: 6px; }
@@ -897,7 +899,7 @@
         <div class="tags"><span class="tag">SolidWorks</span><span class="tag">ANSYS Explicit</span><span class="tag">Crushable foam</span><span class="tag">ASTM D3332</span></div>
       </article>
 
-      <article class="proj more reveal" data-cat="sim">
+      <article class="proj reveal" data-cat="sim">
         <div class="top"><span class="cat">Simulation &amp; design</span><span>Jan – Apr 2025</span></div>
         <h3>Laboratory test rig with measurement technology</h3>
         <p class="context">Personal project</p>

@@ -2,10 +2,19 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nTD+165AR4jeRn4Phlh1w8gMgjMoJNJqxoFT5g3dvWE=' 'sha256-DdETb7r8jFsPPZ1ANhzV24wmFqTVifS2jvlZZV6R5E4=' 'sha256-W/1s9G+/aYdQhL9tYIrPzZ1F1gx73s4L1iI52NZHG1s='; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nTD+165AR4jeRn4Phlh1w8gMgjMoJNJqxoFT5g3dvWE=' 'sha256-DdETb7r8jFsPPZ1ANhzV24wmFqTVifS2jvlZZV6R5E4=' 'sha256-Z/2zKKoy++Imj+6H1t229J25pW06wBpm2sOeUFg6riU='; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Service Life Predictor – From Ageing Tests to Years | Umar Malik</title>
 <meta name="description" content="Predict how long a plastic part lasts from ageing tests at higher temperatures: Arrhenius fit, 95% interval and plain warnings, in the browser. By Umar Malik.">
+<link rel="canonical" href="https://umalik7956.github.io/service-life-predictor/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://umalik7956.github.io/service-life-predictor/">
+<meta property="og:title" content="Service Life Predictor – From Ageing Tests to Years | Umar Malik">
+<meta property="og:description" content="Predict how long a plastic part lasts from ageing tests at higher temperatures: Arrhenius fit, 95% interval and plain warnings, in the browser. By Umar Malik.">
+<meta property="og:image" content="https://umalik7956.github.io/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <style>
   /* Same paper, ink and type as the portfolio; without its font files the page falls back to system fonts */
@@ -192,7 +201,7 @@
       <p class="note" id="about"></p>
     </section>
     <section class="card" id="own" aria-label="My own measurements">
-      <div class="open"><label class="btn solid"><input class="vh" type="file" id="file" accept=".csv,.txt,.xlsx,.xlsm">Open a file</label><p class="note">Excel, CSV or a saved study</p></div>
+      <div class="open"><label class="btn solid"><input class="vh" type="file" id="file" accept=".csv,.tsv,.txt,.xlsx,.xlsm">Open a file</label><p class="note">Excel, CSV or a saved study</p></div>
       <p class="alert" id="alert" role="alert" hidden></p>
       <label class="field" id="sheetField" hidden><span>Sheet</span><select id="sheet"></select></label>
       <fieldset id="columns" hidden><legend>Columns with the measured value</legend><div id="columnList"></div></fieldset>
@@ -235,16 +244,16 @@
         <section class="card"><h3>How it aged in the tests</h3><div class="legend" id="legend"></div><div class="plot" id="agePlot"></div><p class="note" id="ageNote"></p></section>
       </div>
       <details class="card" id="passedCard"><summary><h3 id="passedTitle"></h3></summary><ul class="checks" id="passed"></ul></details>
-      <details class="card"><summary><h3>Life at other temperatures</h3></summary><div class="scroll"><table id="lives"></table></div></details>
+      <details class="card"><summary><h3>Life at other temperatures</h3></summary><div class="scroll" role="group" aria-label="Life at other temperatures" tabindex="0"><table id="lives"></table></div></details>
       <details class="card" id="next"><summary><h3>What to test next</h3></summary>
         <label class="field"><span id="longestLabel"></span><input id="longest" inputmode="decimal" autocomplete="off"></label>
-        <div class="scroll"><table id="tests"></table></div><p class="note" id="testsNote"></p></details>
-      <details class="card"><summary><h3>All measurements and settings</h3></summary><div class="two"><div class="scroll"><table id="data"></table></div><div class="scroll"><table id="settings"></table></div></div></details>
+        <div class="scroll" role="group" aria-label="What to test next" tabindex="0"><table id="tests"></table></div><p class="note" id="testsNote"></p></details>
+      <details class="card"><summary><h3>All measurements and settings</h3></summary><div class="two"><div class="scroll" role="group" aria-label="All measurements" tabindex="0"><table id="data"></table></div><div class="scroll" role="group" aria-label="Settings" tabindex="0"><table id="settings"></table></div></div></details>
       <details class="card"><summary><h3>How it works and what it cannot know</h3></summary><div class="method" id="method"></div></details>
     </div>
   </div>
+  <a class="peek" id="peek" href="#results"></a>
 </main>
-<a class="peek" id="peek" href="#results"></a>
 <footer class="legal"><p>The results are estimates for learning and first orientation. There is no guarantee that they are correct or complete. They do not replace ageing tests under service conditions, standards or advice from a specialist. Check them before you rely on them. This is a free private project, and you use it at your own risk. <a href="../impressum.html#liability">Liability</a></p><span class="pages"><a href="../impressum.html#en">Legal notice</a> · <a href="../datenschutz.html#en">Privacy</a></span></footer>
 
 <script>
@@ -1230,7 +1239,7 @@ function savedSettings(rows) {
 async function openFile(file) {
   const name = file.name.replace(/\.[^.]*$/, "").replace(/, study[^\p{L}\p{N}]*\d*[^\p{L}\p{N}]*$/u, "");     // of a saved study, or of a copy such as (1)
   try {
-    const buffer = await file.arrayBuffer();
+    const buffer = await file.arrayBuffer().catch(() => { throw new BadData("The browser could not read it. It may be a folder, or in use by another program."); });
     if (!/\.xls[xm]$/i.test(file.name)) return openTables(name, new Map([["", readText(decode(buffer))]]), {});
     const book = await readWorkbook(buffer), settings = savedSettings(book.get(SHEET) ?? []);
     if (Object.keys(settings).length) book.delete(SHEET);
@@ -1240,6 +1249,11 @@ async function openFile(file) {
 
 /** The text of a CSV file in one of the usual encodings. */
 function decode(buffer) {
+  const content = textOf(buffer);
+  if (/^%PDF|\0/.test(content)) throw new BadData("Only .xlsx and .csv files can be read here. Save the table as one of them.");     // .xls, .ods or a picture
+  return content;
+}
+function textOf(buffer) {
   const [a, b] = new Uint8Array(buffer), code = a === 0xff && b === 0xfe ? "utf-16le" : a === 0xfe && b === 0xff ? "utf-16be" : "utf-8";
   try { return new TextDecoder(code, { fatal: true }).decode(buffer); } catch { return new TextDecoder("windows-1252").decode(buffer); }
 }
@@ -1253,7 +1267,11 @@ function refuse(error, what) {
 /** Starts a new study with the tables of a file. Unless it was saved with the study, the service temperature stays. */
 function openTables(name, tables, settings) {
   const fresh = { ...newStudy({ service: studies[OWN].settings.service, ...settings }), tables, file: name };
-  chooseSheet(fresh, tables.keys().next().value);
+  // A sheet with notes may stand before the one with the measurements
+  const [first, ...others] = tables.keys();
+  chooseSheet(fresh, first);
+  for (const title of others) if (!fresh.data) chooseSheet(fresh, title);
+  if (!fresh.data) chooseSheet(fresh, first);
   if (!fresh.data && tables.size < 2) throw new BadData(fresh.problem);
   if (studies[OWN].edited && !confirm("Replace the measurements you typed in? They have not been saved.")) return;
   studies[OWN] = fresh; pick(OWN);
@@ -1435,7 +1453,7 @@ function showTests() {
 // What the method does and what it cannot know
 const METHOD = [
   ["One fit for all measurements", "Every ageing temperature gets a curve of the same shape, starting from the same unaged value. The time each curve takes to reach the end-of-life value follows the Arrhenius equation: its logarithm lies on a straight line over the inverse of the absolute temperature. The slope of that line is the activation energy. Once the end of life is reached only the time counts, because many properties level off there. If the values clearly go on changing, the first one past the end of life counts too."],
-  ["What the 95% interval covers", "The scatter of the measurements and the accuracy of the ovens. In simulated studies with a known answer, it contained the true life about 95 times out of 100."],
+  ["What the 95% interval covers", "The scatter of the measurements and the accuracy of the ovens. In simulated studies with a known answer, it contained the true life about 96 times out of 100."],
   ["What the cautious interval adds", "With some polymers the activation energy is lower at lower temperatures. Then the life is shorter than the line says, and the tests may not show it. The cautious interval allows for a drop of up to the chosen percentage below any of the ageing temperatures, as far as the measurements do not speak against it. The real drop can be larger: for polypropylene, 107 to 156 kJ/mol at high and 35 to 50 kJ/mol at low temperatures have been reported. Only tests closer to the service temperature show it."],
   ["Only what was tested", "Pressure, sunlight, chemicals, water or weld seams can end the life earlier if the ageing tests left them out."],
 ];
@@ -1552,7 +1570,8 @@ function hover(plot, width, find) {
     const [x, y] = [found[0] * zoom, found[1] * zoom], above = y - tip.offsetHeight - 12;
     tip.style.transform = `translate(${Math.max(Math.min(x + 14, box.width - tip.offsetWidth), 0)}px, ${above < 0 ? y + 14 : above}px)`;
   };
-  plot.onpointerleave = hide;
+  plot.onpointercancel = hide;
+  plot.onpointerleave = event => { if (event.pointerType !== "touch") hide(); };     // after a tap the note stays until the next one
 }
 
 function draw(width) { for (const [id, chart] of [["lifePlot", drawLife], ["agePlot", drawAgeing]]) chart(width ?? Math.max($(id).clientWidth, 280)); }
@@ -1583,6 +1602,7 @@ addEventListener("dragover", event => { if (event.dataTransfer.types.includes("F
 addEventListener("dragleave", event => { if (!event.relatedTarget) document.body.classList.remove("dropping"); });
 addEventListener("drop", event => { document.body.classList.remove("dropping"); if (event.dataTransfer.files[0]) { event.preventDefault(); openFile(event.dataTransfer.files[0]); } });
 
+addEventListener("pointerdown", event => { for (const plot of document.querySelectorAll(".plot")) if (!plot.contains(event.target)) plot.onpointercancel?.(); });
 addEventListener("beforeunload", event => { if (studies[OWN].edited) event.preventDefault(); });
 
 // On paper everything is open and the charts stand side by side
