@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-blCfRqQ1H2SioWPll9Q09qmKB6C4c5xJ67/MDOOk5wA='; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-C77KDugKI018NW6tilJgOIYxLPIs/1L37Z5LNL4EMpg='; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Industrial Heat Pump – COP &amp; Payback Estimator | Umar Malik</title>
 <meta name="description" content="Screen an industrial heat pump against a gas boiler in the browser: COP, payback, NPV and CO₂. By Umar Malik.">
@@ -63,6 +63,7 @@
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .menu { position: relative; }
   .menu summary { list-style: none; }
+  .menu:not([open]) .menu-panel { display: none; }
   .menu summary::-webkit-details-marker { display: none; }
   .menu-panel { position: absolute; right: 0; top: calc(100% + 8px); background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 2px;
     box-shadow: 0 12px 32px rgba(0,0,0,.22); padding: 6px; min-width: 230px; z-index: 30; display: flex; flex-direction: column; }
@@ -133,6 +134,7 @@
   /* ---------- Tiles ---------- */
   .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 8px; }
   @media (max-width: 1200px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 340px) { .tiles { grid-template-columns: minmax(0, 1fr); } }
   .tiles .card { margin-bottom: 0; }
   .tile { padding: 16px 18px; transition: transform .15s, box-shadow .15s; }
   .tile:hover { border-color: var(--ink-2); }
@@ -619,7 +621,7 @@ function validate(p, r) {
     if (TEXT_FIELDS.includes(f) || f === "co2Applies") return;
     const v = p[f], [lo, hi] = RULES[f];
     if (!Number.isFinite(v)) e.push(`${shortLabel(f)} is empty or not a number.`);
-    else if (v < lo || v > hi) e.push(`${shortLabel(f)} must be between ${lo} and ${hi === Infinity ? "∞" : hi} (now ${v}).`);
+    else if (v < lo || v > hi) e.push(`${shortLabel(f)} must be ${hi === Infinity ? `at least ${lo}` : `between ${lo} and ${hi}`} (now ${v}).`);
   });
   if (Number.isFinite(p.lifetime) && !Number.isInteger(p.lifetime)) e.push("Project lifetime must be a whole number of years.");
   p.profile.forEach((m, i) => {
