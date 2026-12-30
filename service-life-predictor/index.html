@@ -168,7 +168,7 @@
     :root:root:root { color-scheme: light; --page: #fff; --surface: #fff; --surface-2: #fff; --ink: #17181c; --ink-2: #5d5d61; --grid: #e2ddd1; --axis: #c2bcad; --border: #d6d0c3; --accent: #2a3f9e; --warn: #8a6d12; --good: #2f7355;
       --life: #3249a9; --t0: #f38594; --t1: #db6f82; --t2: #c35a70; --t3: #ac465e; --t4: #94314d; --t5: #7e1b3d; --t6: #67002d; }
     * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-    .topline, aside, .peek, .pages, summary::after, #next { display: none !important; } .paper { display: block; margin-bottom: 14px; } .paper h1 { font-size: 1.9rem; }
+    .topline, aside, .peek, .pages, summary::after, #next { display: none !important; } .paper { display: block; margin-bottom: 14px; } .paper h2 { font-family: var(--serif); font-size: 1.9rem; line-height: 1.1; margin: 6px 0; font-weight: 400; letter-spacing: -.025em; text-transform: none; color: var(--ink); }
     main { display: block; padding: 0; max-width: none; } .card { border: 0; padding: 0; margin: 0 0 22px; } #answer > .card.result { border: 1px solid var(--border); padding: 14px 16px; }
     .result { grid-template-columns: 1.5fr 1fr 1fr; } .charts { grid-template-columns: 1fr 1fr; gap: 22px; } .two { display: block; } .two > :first-child { margin-bottom: 20px; } .method { columns: auto; }
     [target]::after { content: " (" attr(href) ")"; }
@@ -234,7 +234,7 @@
 
   <!-- ======================= RESULTS ======================= -->
   <div id="results">
-    <div class="paper"><p class="note" id="printed"></p><h1 id="studyName"></h1><p class="note" id="studyAbout"></p></div>
+    <div class="paper"><p class="note" id="printed"></p><h2 id="studyName"></h2><p class="note" id="studyAbout"></p></div>
     <section class="card hint" id="hint" hidden></section>
     <div id="answer" hidden>
       <section class="card result" id="result" aria-label="Result"></section>

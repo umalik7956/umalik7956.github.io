@@ -2,15 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zTXZ672i+xvt2ZFcvJgdF+Qvt1VrH7Bg86Ahdwi5z8Q=' 'sha256-6oPrgqAxVM13u2WjpC+j6JKOnsznqnE82H04kpnSyZs=' 'sha256-tQ5TAjwhPnqjbKGRXfhBtp1mcgZleAb5pKMffyP41Z8='; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zTXZ672i+xvt2ZFcvJgdF+Qvt1VrH7Bg86Ahdwi5z8Q=' 'sha256-6oPrgqAxVM13u2WjpC+j6JKOnsznqnE82H04kpnSyZs=' 'sha256-dey1YlBEgHHmaIxLBqz8WRB8xblbJ08tm2NlSxfp7NM='; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Corrosion Lab – Virtual Polarization Tests | Umar Malik</title>
-<meta name="description" content="Put a metal in a solution, run a polarization test and see how fast it corrodes. Tafel fits, galvanic couples and stability maps in the browser. By Umar Malik.">
+<title>Corrosion Lab – Virtual Polarisation Tests | Umar Malik</title>
+<meta name="description" content="Put a metal in a solution, run a polarisation test and see how fast it corrodes. Tafel fits, galvanic couples and stability maps in the browser. By Umar Malik.">
 <link rel="canonical" href="https://umalik7956.github.io/corrosion-lab/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://umalik7956.github.io/corrosion-lab/">
-<meta property="og:title" content="Corrosion Lab – Virtual Polarization Tests | Umar Malik">
-<meta property="og:description" content="Put a metal in a solution, run a polarization test and see how fast it corrodes. Tafel fits, galvanic couples and stability maps in the browser. By Umar Malik.">
+<meta property="og:title" content="Corrosion Lab – Virtual Polarisation Tests | Umar Malik">
+<meta property="og:description" content="Put a metal in a solution, run a polarisation test and see how fast it corrodes. Tafel fits, galvanic couples and stability maps in the browser. By Umar Malik.">
 <meta property="og:image" content="https://umalik7956.github.io/assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -102,7 +102,7 @@
 
   /* ---------- Chart card ---------- */
   .bar { display: flex; justify-content: space-between; align-items: center; gap: 8px 14px; flex-wrap: wrap; margin-bottom: 6px; }
-  .bar h3 { font-family: var(--serif); font-weight: 500; font-size: 1.28rem; letter-spacing: -.01em; margin: 0; }
+  .bar h2 { text-transform: none; color: var(--ink); font-family: var(--serif); font-weight: 500; font-size: 1.28rem; letter-spacing: -.01em; margin: 0; }
   .seg { display: inline-flex; border: 1px solid var(--ink); border-radius: 2px; }
   .seg button { border: 0; background: transparent; padding: 7px 12px; font-size: .86rem; font-weight: 500; cursor: pointer; min-height: 36px; }
   .seg button[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
@@ -262,7 +262,7 @@
   <div>
     <div class="eyebrow"><span data-t="by">A tool by</span> <a href="../" id="home">Umar Malik</a></div>
     <h1 data-t="title">Corrosion Lab</h1>
-    <p data-t="lead">Put a metal in a solution, run a polarization test and see how fast it corrodes. The results are estimates, not a guarantee.</p>
+    <p data-t="lead">Put a metal in a solution, run a polarisation test and see how fast it corrodes. The results are estimates, not a guarantee.</p>
   </div>
   <div class="tools">
     <a class="btn" id="lang" href="?lang=de" lang="de" hreflang="de">Deutsch</a>
@@ -320,7 +320,7 @@
       <div>
         <section class="card">
           <div class="bar">
-            <h3 id="testName" role="heading" aria-level="2"></h3>
+            <h2 id="testName"></h2>
             <div class="bar" style="margin:0">
               <button class="btn solid" id="run" type="button"></button>
               <div class="seg" role="group" aria-label="Chart view" data-l="chartView">
@@ -384,7 +384,7 @@
   <div class="panel" id="p-map" role="tabpanel" aria-labelledby="tab-map" hidden>
     <div class="atlas">
       <section class="card">
-        <div class="bar"><h3 id="mapName"></h3></div>
+        <div class="bar"><h2 id="mapName"></h2></div>
         <div class="plot" id="atlas" tabindex="0" role="slider" aria-label="Point on the map" data-l="mapPoint"></div>
         <div class="legend">
           <span><i class="swatch" style="border:0;background:color-mix(in srgb, var(--cath) 34%, var(--surface))"></i><span data-t="zImmune">Metal is stable</span></span>
@@ -825,7 +825,7 @@ const inText = m => METAL[m].mid[de() ? 1 : 0];                                 
 const LIQUID = {
   salt: ["Salt water", "Salzwasser", "3.5 % NaCl", "3,5 % NaCl"],
   hcl: ["Hydrochloric acid", "Salzsäure", "1 M HCl", "1 M HCl"],
-  h2so4: ["Sulfuric acid, no air", "Schwefelsäure, ohne Luft", "0.5 M", "0,5 M"],
+  h2so4: ["Sulphuric acid, no air", "Schwefelsäure, ohne Luft", "0.5 M", "0,5 M"],
   tap: ["Tap water", "Leitungswasser", "pH 7.5", "pH 7,5"],
   pore: ["Concrete pore water", "Betonporenwasser", "pH 12.6", "pH 12,6"],
 };
@@ -1304,7 +1304,7 @@ const GIVEAWAY = {
   zinc: () => L("Nothing else here rests as low: about −1.02 V in salt water.", "Nichts anderes hier ruht so tief: etwa −1,02 V in Salzwasser."),
   aluminium: () => L("Passive in salt water with pits right above rest, but dissolving fast in strong alkali.", "Passiv in Salzwasser mit Lochkorrosion knapp über dem Ruhepotential, aber schnelle Auflösung in starker Lauge."),
   copper: () => L("In acid without air it does nothing at all. Only copper behaves like that here.", "In Säure ohne Luft passiert gar nichts. Das macht hier nur Kupfer."),
-  stainless: () => L("Passive in salt water, pits near +0.2 V, and a clear bump in sulfuric acid.", "Passiv in Salzwasser, Lochkorrosion bei etwa +0,2 V und ein klarer Buckel in Schwefelsäure."),
+  stainless: () => L("Passive in salt water, pits near +0.2 V, and a clear bump in sulphuric acid.", "Passiv in Salzwasser, Lochkorrosion bei etwa +0,2 V und ein klarer Buckel in Schwefelsäure."),
   titanium: () => L("Passive everywhere and no pits in any solution.", "Überall passiv und in keiner Lösung Lochkorrosion."),
 };
 function generalInsight() {
@@ -1716,7 +1716,7 @@ function translate() {
   document.querySelectorAll("[data-l]").forEach(el => { el.dataset.enl ??= el.getAttribute("aria-label"); el.setAttribute("aria-label", de() ? DE_LABEL[el.dataset.l] : el.dataset.enl); });
   const a = $("lang"); a.textContent = L("Deutsch", "English"); a.lang = a.hreflang = L("de", "en"); a.href = L("?lang=de", "?");
   $("home").href = L("../", "../de/"); $("imprint").href = L("../impressum.html#en", "../impressum.html"); $("liability").href = L("../impressum.html#liability", "../impressum.html#haftung"); $("privacy").href = L("../datenschutz.html#en", "../datenschutz.html");
-  document.title = L("Corrosion Lab – Virtual Polarization Tests | Umar Malik", "Korrosionslabor – Virtuelle Polarisationsversuche | Umar Malik");
+  document.title = L("Corrosion Lab – Virtual Polarisation Tests | Umar Malik", "Korrosionslabor – Virtuelle Polarisationsversuche | Umar Malik");
   buildControls(); syncControls(); matrixFor = "";
   if (test) test.name = testTitle(state.metal, state.env);
 }
@@ -1777,7 +1777,7 @@ $("copy").addEventListener("click", async () => {
 });
 $("csv").addEventListener("click", () => {
   if (!test) return;
-  const e = state.env, r = test.rest, rows = [["Corrosion Lab, simulated polarization curve"], ["Estimates without guarantee. Liability: https://umalik7956.github.io/impressum.html#liability"], ["Metal", state.mystery ? "unknown" : METAL[state.metal].en], ["pH", e.pH], ["Chloride mol/L", e.cl.toPrecision(3)], ["Oxygen mg/L", Number(e.o2.toFixed(2))], ["Stirring rpm", e.rpm], ["Temperature C", e.T], ["Rest potential V SHE", r.E.toFixed(4)], ["Corrosion current uA/cm2", (r.i * 1e6).toPrecision(4)], ["Metal loss mm/year", r.rate.toPrecision(4)], [], ["Potential V SHE", "Potential V SCE", "Current uA/cm2", "State"], ...test.points.map(p => [p.E.toFixed(3), (p.E - REFS.SCE).toFixed(3), (p.i * 1e6).toPrecision(5), regime(r.c, p.E)])];
+  const e = state.env, r = test.rest, rows = [["Corrosion Lab, simulated polarisation curve"], ["Estimates without guarantee. Liability: https://umalik7956.github.io/impressum.html#liability"], ["Metal", state.mystery ? "unknown" : METAL[state.metal].en], ["pH", e.pH], ["Chloride mol/L", e.cl.toPrecision(3)], ["Oxygen mg/L", Number(e.o2.toFixed(2))], ["Stirring rpm", e.rpm], ["Temperature C", e.T], ["Rest potential V SHE", r.E.toFixed(4)], ["Corrosion current uA/cm2", (r.i * 1e6).toPrecision(4)], ["Metal loss mm/year", r.rate.toPrecision(4)], [], ["Potential V SHE", "Potential V SCE", "Current uA/cm2", "State"], ...test.points.map(p => [p.E.toFixed(3), (p.E - REFS.SCE).toFixed(3), (p.i * 1e6).toPrecision(5), regime(r.c, p.E)])];
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\uFEFF" + rows.map(x => x.join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" }));
   a.download = `corrosion-lab-${state.mystery ? "unknown" : state.metal}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); flash(L("CSV downloaded.", "CSV heruntergeladen."));
 });
