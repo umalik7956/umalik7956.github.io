@@ -245,6 +245,7 @@
   .feature h3 { font-size: 2.1rem; max-width: 22ch; }
   .preview { position: relative; overflow: hidden; background: var(--paper-2); aspect-ratio: 16 / 10; border: 1px solid var(--fg); display: block; }
   .preview iframe { position: absolute; top: 0; left: 0; width: 1280px; height: 800px; border: 0; transform-origin: 0 0; pointer-events: none; background: #fff; }
+  .preview > img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .cover { position: absolute; inset: 0; z-index: 2; }
   .live {
     position: absolute; left: 0; bottom: 0; z-index: 1; display: inline-flex; align-items: center; gap: 8px;
@@ -479,7 +480,7 @@
 
     <div class="facts">
       <div class="fact"><b>1.3</b><span>B.Sc. final grade (GPA 3.7/4.0)</span></div>
-      <div class="fact"><b id="proj-count">20</b><span>projects</span></div>
+      <div class="fact"><b id="proj-count">21</b><span>projects</span></div>
       <div class="fact"><b>5</b><span>roles in Germany &amp; Pakistan</span></div>
       <div class="fact"><b>3</b><span>languages: EN C1 · DE B1 · UR</span></div>
     </div>
@@ -559,10 +560,10 @@
     </div>
 
     <div class="filters" role="group" aria-label="Filter projects">
-      <button class="filter" type="button" data-f="all" aria-pressed="true">All <span class="n">20</span></button>
+      <button class="filter" type="button" data-f="all" aria-pressed="true">All <span class="n">21</span></button>
       <button class="filter" type="button" data-f="lab" aria-pressed="false">Lab &amp; materials <span class="n">9</span></button>
-      <button class="filter" type="button" data-f="sim" aria-pressed="false">Simulation &amp; design <span class="n">5</span></button>
-      <button class="filter" type="button" data-f="data" aria-pressed="false">Data &amp; software <span class="n">11</span></button>
+      <button class="filter" type="button" data-f="sim" aria-pressed="false">Simulation &amp; design <span class="n">6</span></button>
+      <button class="filter" type="button" data-f="data" aria-pressed="false">Data &amp; software <span class="n">12</span></button>
       <button class="filter" type="button" data-f="pm" aria-pressed="false">Process &amp; projects <span class="n">3</span></button>
       <button class="filter" type="button" data-f="eco" aria-pressed="false">Sustainability <span class="n">2</span></button>
     </div>
@@ -619,6 +620,26 @@
           <div class="tags"><span class="tag">Python</span><span class="tag">SciPy</span><span class="tag">FFT</span><span class="tag">Order tracking</span><span class="tag">Tribology</span></div>
           <div class="links">
             <a href="assets/img/friction-checks.jpg" target="_blank" rel="noopener">Full-size figure <svg class="i"><use href="#i-arrow"/></svg></a>
+          </div>
+        </div>
+      </article>
+
+      <article class="proj feature flip reveal" data-cat="sim data">
+        <div class="preview">
+          <img src="assets/img/bridge-builder.jpg" width="1600" height="1000" loading="lazy" alt="A tipper truck on a steel truss bridge over a canal. Pulled members are blue, pushed ones red, and labels show how much of its strength a member uses.">
+          <span class="live"><span class="dot"></span>Live game</span>
+          <a class="cover" href="bridge-builder/index.html" target="_blank" rel="noopener" aria-label="Open the bridge builder in a new tab"></a>
+        </div>
+        <div class="body">
+          <div class="top"><span class="cat">Web game</span><span>2026</span></div>
+          <h3>Bridge builder: draw a bridge and send a truck across</h3>
+          <p class="context">Personal project</p>
+          <p>A browser game with a real structural calculation behind it. Draw a truss in timber, steel, concrete or cable, drive over it and see which member breaks first, and why. It is in English and German.</p>
+          <div class="highlight">Stiffness method with buckling to Eurocode 3, 5 and 2, cables that go slack and a new solution after every break. A calculation sheet to print lists all member and bearing forces. Automated tests compare the results with examples worked out by hand.</div>
+          <div class="tags"><span class="tag">JavaScript</span><span class="tag">Structural analysis</span><span class="tag">Stiffness method</span><span class="tag">Eurocode</span><span class="tag">Trusses</span></div>
+          <div class="links">
+            <a href="bridge-builder/index.html" target="_blank" rel="noopener">Play the game <svg class="i"><use href="#i-arrow"/></svg></a>
+            <a href="bridge-builder/calculation-sheet.pdf" target="_blank" rel="noopener">Example calculation sheet (PDF) <svg class="i"><use href="#i-arrow"/></svg></a>
           </div>
         </div>
       </article>
