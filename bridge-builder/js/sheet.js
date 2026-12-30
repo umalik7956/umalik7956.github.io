@@ -8,7 +8,6 @@
   const THICK = { timber: [4, 6, 8], steel: [3, 5, 7], concrete: [6, 8, 10], cable: [1.5, 2.2, 3] };
   const escape = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   const force = n => (n < 0.05 ? '–' : T.num(n, n < 9.95 ? 1 : 0));
-  const share = use => T.percent(Math.min(use, 0.99)); // the bridge holds, so nothing is at 100 %
 
   // Members from left to right, so that a number is easy to find in the drawing
   function numbered(all) {
@@ -65,7 +64,7 @@
     const road = all.model.members.map((m, i) => ({ m, e: all.members[i] })).filter(o => o.m.road);
     const stars = level.free ? 0 : cost <= level.stars[1] ? 3 : cost <= level.stars[0] ? 2 : 1;
     const used = list.map((o, i) => [o.e.use, i]).sort((p, q) => q[0] - p[0])[0], roadUse = Math.max(...road.map(o => o.e.use));
-    const cells = ({ m, e }) => [force(e.pull), force(e.push), force(m.res.tension), force(m.res.compression), share(e.use), `${T.num(e.at, 1)} m`];
+    const cells = ({ m, e }) => [force(e.pull), force(e.push), force(m.res.tension), force(m.res.compression), T.percent(e.use), `${T.num(e.at, 1)} m`];
     const row = (first, second, length, rest) => `<tr><td>${first}</td><td>${second}</td><td>${length}</td>${rest.map(c => `<td>${c}</td>`).join('')}</tr>`;
     const head = (...names) => `<thead><tr>${names.map(n => `<th scope="col">${n}</th>`).join('')}</tr></thead>`;
     const fact = (name, value) => `<div><dt>${name}</dt><dd>${value}</dd></div>`;
@@ -75,7 +74,7 @@
       <dl>${fact(T.w.span, `${level.span} m`)}${fact(S.vehicle, `${T.w.vehicles[level.vehicle]}, ${T.short(vehicle.tonnes)} t`)}${fact(S.road, S.roadText(M.ROADS[level.road].label, T.short(level.roadWeight)))}${fact(S.cost, `${T.euro(cost)} ${stars ? `<span role="img" aria-label="${T.w.starsOf(stars)}">${'★'.repeat(stars)}</span>` : `(${S.noStars})`}`)}</dl>
       <figure>${drawing(level, all, list)}<figcaption>${S.drawing}</figcaption></figure>
       <h2>${S.result}</h2>
-      <ul><li>${used && used[0] >= roadUse ? S.highest(used[1] + 1, share(used[0])) : S.highestRoad(share(roadUse))}</li>
+      <ul><li>${used && used[0] >= roadUse ? S.highest(used[1] + 1, T.percent(used[0])) : S.highestRoad(T.percent(roadUse))}</li>
         <li>${S.sag(T.num(Math.max(1, Math.round(all.sag * 1000))), T.num(M.SAG_LIMIT * level.span * 1000))}</li>
         ${limit ? `<li>${S.limit(T.num(tonnes, tonnes < 100 ? 1 : 0), T.num(limit.factor, 2))}</li>` : ''}</ul>
       <h2>${S.members}</h2>

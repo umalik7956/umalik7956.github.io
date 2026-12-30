@@ -12,8 +12,9 @@
   const STORE = 'bridge-builder';
   let saved = { levels: {}, sound: true, current: 'farm' };
   try { saved = { ...saved, ...JSON.parse(localStorage.getItem(STORE) || '{}') }; } catch { /* start fresh */ }
+  if (!saved.levels || typeof saved.levels !== 'object') saved.levels = {};
   const asked = new URLSearchParams(location.search).get('lang');
-  T.use(asked || saved.lang || (navigator.language || '').slice(0, 2));
+  for (const l of [(navigator.language || '').slice(0, 2), saved.lang, asked]) T.use(l); // the last one that exists counts
   let started = false; // nothing is stored until the player does something
   const save = () => { if (started) try { localStorage.setItem(STORE, JSON.stringify(saved)); } catch { /* private window: play without saving */ } };
   const record = level => saved.levels[level.id] || (saved.levels[level.id] = { design: [], best: null });
@@ -22,6 +23,7 @@
   function clean(level, design) {
     let out = [];
     for (const d of Array.isArray(design) ? design : []) {
+      if (!d || ![d.ax, d.ay, d.bx, d.by].every(Number.isFinite)) continue;
       if (!M.MATERIALS[d.mat] || !M.MATERIALS[d.mat].sizes[d.size]) continue;
       const r = R.add(level, out, d);
       if (!r.why) out = r.design;
@@ -79,7 +81,10 @@
     tools(); say(); dirty = true;
   }
 
+  const alike = (a, b) => a.length === b.length && a.every(d => b.some(e => R.same(d, e) && d.mat === e.mat && d.size === e.size));
+
   function edit(next) {
+    if (alike(next, design)) { tools(); dirty = true; return; } // nothing to undo
     past.push(design); if (past.length > 200) past.shift();
     future = []; design = next; tested = null; own();
     changed(); save();
@@ -336,7 +341,6 @@
         ramp += Math.min(dt, 0.1) / 2.8;
         run.factor = 1 + (limit.factor - 1) * ramp + Math.max(0, ramp - 1) * 0.5;
         M.settle(run);
-        if (run.broken.length && !run.first) run.first = run.factor;
       }
       if (run.broken.length > breaks) { sound('snap'); if (!calm.matches) shake = 0.35; }
       if (run.status === 'collapse') {
@@ -363,17 +367,23 @@
     const better = !rec.best || cost < rec.best.cost;
     if (better && !guest) { rec.best = { cost, stars, design }; save(); }
     tested = { peak: run.peak };
-    slider(true);
+    const whole = !run.broken.length;
+    slider(whole); // the forces at other places would not fit a bridge that broke on the way
     if (!again) sound('good');
-    let top = 0; run.peak.forEach((p, i) => { if (p.use > run.peak[top].use) top = i; });
+    let top = -1; run.peak.forEach((p, i) => { if (!run.model.members[i].broken && (top < 0 || p.use > run.peak[top].use)) top = i; });
     const n = LEVELS.indexOf(level), more = LEVELS[n + 1], m = run.model.members[top];
     tools();
-    const whole = !run.broken.length;
     card(() => [`<h2>${T.w.holds}${level.free ? '' : ` <span class="stars" role="img" aria-label="${T.w.starsOf(stars)}">${starText(stars)}</span>`}</h2>
       <p>${T.w.costs(euro(cost))}${level.free || stars === 3 ? '' : ' ' + T.w.nextStars(stars === 2, euro(level.stars[stars === 2 ? 1 : 0]))}${whole ? '' : ' ' + T.w.lost(run.broken.length)}</p>
-      <p>${T.w.hardest(describe(m), percent(Math.min(0.99, run.peak[top].use)))} ${T.w.sagBy(T.num(Math.max(1, Math.round(run.sag * 1000))))}</p>`,
+      <p>${T.w.hardest(describe(m), percent(run.peak[top].use))} ${T.w.sagBy(T.num(Math.max(1, Math.round(run.sag * 1000))))}</p>`,
     [...(more ? [[T.w.next, () => open(more.id), stars === 3 || level.free]] : []),
-      ...(whole ? [[T.w.overload, overload], [T.w.openSheet, () => paper(true)]] : []), [T.w.toDrawing, toBuild, stars < 3 && !level.free]]]);
+      ...(whole ? [[T.w.overload, overload], [T.w.openSheet, () => paper(true)]] : []), [T.w.toDrawing, toBuild, stars < 3 && !level.free], ...bestAgain()]]);
+  }
+
+  // The way back to the cheapest bridge that held, if the drawing is another one now. It can be undone.
+  function bestAgain() {
+    const { best } = record(level), kept = best && !guest ? clean(level, best.design) : [];
+    return kept.length && !alike(kept, design) ? [[T.w.toBest, () => { toBuild(); edit(kept); }]] : [];
   }
 
   // After two failures the card offers dashed lines to follow
@@ -389,20 +399,20 @@
     tested = { peak: run.peak, failed: b ? b.member : null };
     if (!b) {
       tested.free = mechanism.mechanism;
-      return card(() => [`<h2>${T.w.folded(wagon(), ownWeight)}</h2><p>${mechanism.slack ? T.w.slack : T.w.loose} ${T.w.arrows}</p>`, [...backOrAgain(), ...more]], 'high');
+      return card(() => [`<h2>${T.w.folded(wagon(), ownWeight)}</h2><p>${mechanism.slack ? T.w.slack : T.w.loose} ${T.w.arrows}</p>`, [...backOrAgain(), ...more, ...bestAgain()]], 'high');
     }
     const m = run.model.members[b.member], pull = b.N >= 0, can = pull ? m.res.tension : m.res.compression;
     card(() => {
       const title = T.w.broke[m.mat === 'cable' ? 'cable' : b.mode];
       const what = m.road ? T.w.roadForce(pull, kN(b.N)) : T.w.force(describe(m, T.w.this), pull, kN(b.N), kN(can));
-      return [`<h2>${ownWeight ? T.w.ownWeight(title) : title}</h2><p>${what}</p><p>${T.w.advice[b.mode]} ${T.w.circled}</p>`, [...backOrAgain(), ...more]];
+      return [`<h2>${ownWeight ? T.w.ownWeight(title) : title}</h2><p>${what}</p><p>${T.w.advice[b.mode]} ${T.w.circled}</p>`, [...backOrAgain(), ...more, ...bestAgain()]];
     }, 'high');
   }
 
   function sagged() {
     const more = help();
     tested = { peak: run.peak };
-    card(() => [`<h2>${T.w.sagTitle}</h2><p>${T.w.sagText(T.num(M.SAG_LIMIT * level.span * 1000))}</p><p>${T.w.sagAdvice}</p>`, [...backOrAgain(), ...more]]);
+    card(() => [`<h2>${T.w.sagTitle}</h2><p>${T.w.sagText(T.num(M.SAG_LIMIT * level.span * 1000))}</p><p>${T.w.sagAdvice}</p>`, [...backOrAgain(), ...more, ...bestAgain()]]);
   }
 
   function overload() {
@@ -429,7 +439,7 @@
     const page = on && Sheet.html(level, design, vehicle, linkTo(), T.date(new Date()));
     if (on && !page) return;
     document.body.classList.toggle('paper', !!on); $('paper').hidden = !on; $('copied').textContent = '';
-    if (on) { $('paperText').innerHTML = page; scrollTo(0, 0); $('print').focus(); } else { $('paperText').replaceChildren(); resize(); }
+    if (on) { $('paperText').innerHTML = page; scrollTo(0, 0); $('print').focus(); } else { $('paperText').replaceChildren(); resize(); canvas.focus({ preventScroll: true }); }
   }
 
   async function copyLink() {
@@ -561,7 +571,7 @@
     const key = e.key.toLowerCase();
     if ((e.ctrlKey || e.metaKey) && (key === 'z' || key === 'y')) { e.preventDefault(); travel(key === 'z' && !e.shiftKey); return; }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (key === 'd') return drive();
+    if (key === 'd') { if (!e.repeat) drive(); return; }
     if (key === 'escape') { if (mode !== 'build') return toBuild(); from = to = null; if (grab) { drop(false); return; } tool.erase = tool.move = false; select(null); tools(); return say(); }
     if (mode !== 'build') return;
     if (/^[1-4]$/.test(key) && level.materials[key - 1]) return choose({ mat: level.materials[key - 1] });

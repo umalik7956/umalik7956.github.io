@@ -10,7 +10,8 @@
   const short = (n, digits = 1) => n.toLocaleString(locale(), { maximumFractionDigits: digits });
   const euro = n => (lang === 'de' ? `${num(Math.round(n))}\u00a0€` : `€${num(Math.round(n))}`);
   const kN = n => `${num(Math.abs(n), Math.abs(n) < 9.95 ? 1 : 0)}\u00a0kN`;
-  const percent = share => `${num(share * 100)}\u00a0%`;
+  // 100 % is where a member breaks, so one that still holds is never rounded up to it
+  const percent = share => `${num((share < 1 ? Math.min(share, 0.99) : share) * 100)}\u00a0%`;
 
   const en = {
     title: 'Bridge builder', other: 'DE', switchTo: 'Auf Deutsch',
@@ -64,7 +65,7 @@
     lost: n => `It lost ${n === 1 ? 'a member' : n + ' members'} on the way, but the rest took over.`,
     hardest: (what, use) => `Hardest at work was ${what}, with ${use} of its strength in use.`,
     sagBy: mm => `The road sagged by ${mm} mm.`,
-    next: 'Next bridge', overload: 'Load it until it breaks', toDrawing: 'Back to the drawing', again: 'Watch again', showShape: 'Show a shape that works', openSheet: 'Calculation sheet',
+    next: 'Next bridge', overload: 'Load it until it breaks', toDrawing: 'Back to the drawing', again: 'Watch again', showShape: 'Show a shape that works', openSheet: 'Calculation sheet', toBest: 'Back to my best bridge',
 
     folded: (wagon, early) => (early ? `It folded before the ${wagon ? 'wagon' : 'truck'} arrived` : `It folded under the ${wagon ? 'wagon' : 'truck'}`),
     slack: 'Some cables went slack, and without them the bridge can move.', loose: 'Some joints can still move without stretching any member.',
@@ -181,7 +182,7 @@
     lost: n => `Unterwegs ${n === 1 ? 'ist ein Stab' : `sind ${n} Stäbe`} gebrochen, aber der Rest hat die Last übernommen.`,
     hardest: (what, use) => `Am stärksten beansprucht war ${what}, mit ${use} der Tragfähigkeit.`,
     sagBy: mm => `Die Fahrbahn hat sich um ${mm} mm gesenkt.`,
-    next: 'Nächste Brücke', overload: 'Bis zum Bruch belasten', toDrawing: 'Zurück zur Zeichnung', again: 'Noch einmal ansehen', showShape: 'Eine Form zeigen, die hält', openSheet: 'Berechnungsblatt',
+    next: 'Nächste Brücke', overload: 'Bis zum Bruch belasten', toDrawing: 'Zurück zur Zeichnung', again: 'Noch einmal ansehen', showShape: 'Eine Form zeigen, die hält', openSheet: 'Berechnungsblatt', toBest: 'Zu meiner besten Brücke',
 
     folded: (wagon, early) => (early ? `Die Brücke ist eingeknickt, bevor der ${wagon ? 'Wagen' : 'Lkw'} da war` : `Die Brücke ist unter dem ${wagon ? 'Wagen' : 'Lkw'} eingeknickt`),
     slack: 'Einige Seile sind schlaff geworden, und ohne sie ist die Brücke beweglich.', loose: 'Einige Knoten lassen sich noch bewegen, ohne dass ein Stab gedehnt wird.',
