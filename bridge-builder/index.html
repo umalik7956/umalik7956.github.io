@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bridge builder</title>
+<meta name="description" content="Draw a bridge, send a truck across and see which member breaks first. The forces come from a real structural calculation. By Umar Malik.">
+<meta name="theme-color" content="#f8faf7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f2c47" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23123453'/%3E%3Cpath d='M3 22h26M3 22l7-11h12l7 11M10 11l6 11 6-11' fill='none' stroke='%23ffc61a' stroke-width='2.6' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="block">
+  <button id="openLevels" class="cell sheet" type="button" aria-haspopup="dialog">
+    <small id="sheetNo"></small><b id="levelName"></b>
+  </button>
+  <div class="cell span"><small data-t="span"></small><b id="spanText"></b></div>
+  <div class="cell load"><small><span class="wide" data-t="carry"></span><span class="narrow" data-t="load"></span></small><b id="loadText"></b></div>
+  <div class="cell cost"><small><span class="wide" data-t="cost"></span><span class="narrow" id="targetShort"></span></small><b id="costText"></b></div>
+  <div class="cell target"><small id="targetLabel"></small><b id="targetText"></b></div>
+  <div class="cell by"><small data-t="by"></small><b><a href="https://umalik7956.github.io/">Umar Malik</a></b></div>
+  <div class="cell icons">
+    <button id="sound" class="icon" type="button" aria-pressed="true" data-label="sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on" d="M16.5 9a4.5 4.5 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="off" d="m17 9.5 5 5m0-5-5 5"/></svg></button>
+    <button class="icon lang" type="button" data-t="other" data-label="switchTo"></button>
+    <button id="openHelp" class="icon" type="button" aria-haspopup="dialog" data-label="help"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9a3 3 0 1 1 4.6 2.5c-1 .7-1.6 1.2-1.6 2.5M12 17.6v.1"/><circle cx="12" cy="12" r="9.5"/></svg></button>
+  </div>
+</header>
+
+<main id="stage">
+  <canvas id="view" tabindex="0" role="application" data-label="canvas"></canvas>
+  <p id="hint" role="status" aria-live="polite"></p>
+  <div class="zoom" role="group" data-label="zoom">
+    <button id="zoomIn" class="icon" type="button" data-label="zoomIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button id="zoomOut" class="icon" type="button" data-label="zoomOut"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+    <button id="zoomFit" class="icon" type="button" data-label="zoomFit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+  <section id="card" class="card" hidden aria-live="polite"></section>
+</main>
+
+<footer class="tools" id="tools">
+  <p class="legend"><span><i class="key pull"></i><span data-t="pulled"></span></span><span><i class="key push"></i><span data-t="pushed"></span></span><span id="scale" data-t="scale"></span><label id="spot" hidden><span id="spotText"></span><input id="place" type="range" min="0" step="0.1"></label></p>
+  <div class="group materials" role="radiogroup" data-label="material" id="materials"></div>
+  <div class="group sizes" role="radiogroup" data-label="size" id="sizes"></div>
+  <div class="group edit" role="group" data-label="edit">
+    <button id="move" type="button" aria-pressed="false" data-label="moveLong"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg><span data-t="move"></span></button>
+    <button id="erase" type="button" aria-pressed="false" data-label="eraseLong"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 20-5-5L14 4l6 6-10 10zM8 10l6 6M8 20h12"/></svg><span data-t="erase"></span></button>
+    <button id="mirror" type="button" aria-pressed="false" data-label="mirrorLong"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2m0 3v2m0 4v2m0 3v2M9 7v10H3zM15 7v10h6z"/></svg><span data-t="mirror"></span></button>
+    <button id="undo" type="button" data-label="undoLong"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5 4 9l4 4M4 9h10a5 5 0 0 1 0 10h-4"/></svg><span data-t="undo"></span></button>
+    <button id="redo" type="button" data-label="redoLong"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 5 4 4-4 4M20 9H10a5 5 0 0 0 0 10h4"/></svg><span data-t="redo"></span></button>
+    <button id="clear" type="button" data-label="clearLong"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg><span data-t="clear"></span></button>
+  </div>
+  <button id="drive" class="go" type="button"></button>
+</footer>
+
+<dialog id="levels" aria-labelledby="levelsTitle">
+  <div class="top"><h2 id="levelsTitle" data-t="levels"></h2><button class="icon close" type="button" data-label="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <div id="levelList" class="list"></div>
+</dialog>
+
+<dialog id="help" aria-labelledby="helpTitle">
+  <div class="top"><h2 id="helpTitle" data-t="help"></h2><button class="icon lang" type="button" data-t="other" data-label="switchTo"></button><button class="icon close" type="button" data-label="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <div class="text" lang="en">
+    <p>This is a game for learning. The results are not guaranteed.</p>
+    <h3>Build</h3>
+    <p>Drag from a joint to a point on the grid. You can also tap the joint first and then the point. New members connect to every joint they touch.</p>
+    <p>Tap a member to see its forces, change it or remove it. <b>Mirror</b> draws both halves of the bridge at once. With <b>Move</b> you can drag a joint to another place, and its members follow.</p>
+    <p>Any bridge that holds gets one star. Cheaper bridges get two or three. If a bridge fails twice, you can ask for a shape that works.</p>
+    <p>When the vehicle has crossed, the slider below the picture puts it anywhere on the bridge and shows the forces there. The calculation sheet lists all members and bearings, ready to print or save as a PDF. It also has a link that opens your bridge for someone else.</p>
+    <h3>Colours</h3>
+    <p><span class="key pull"></span>Blue members are pulled. <span class="key push"></span>Red ones are pushed. The number shows how much of its strength a member uses. At 100&nbsp;% it breaks.</p>
+    <h3>What is calculated</h3>
+    <ul>
+      <li>The bridge is a plane truss: straight members, joints that turn freely, solved with the stiffness method. The vehicle moves across in steps of 10 cm.</li>
+      <li>You draw one of two equal girders, so it carries half the vehicle. The weight of the members and the road is included.</li>
+      <li>Pushed members can buckle. Steel follows Eurocode 3, timber Eurocode 5 and plain concrete Eurocode 2.</li>
+      <li>Cables only pull. Concrete has no reinforcement and cracks at 2 MPa of pull.</li>
+      <li>The road beam also bends between its joints. This counts together with the force along it.</li>
+      <li>When a member breaks, the rest is solved again. A bridge with spare members can survive that.</li>
+      <li>The road may sag by 1/100 of the span at most. Real bridges have to be a good deal stiffer.</li>
+    </ul>
+    <h3>What is left out</h3>
+    <ul>
+      <li>There are no safety factors, and members count as broken as soon as they reach their characteristic strength.</li>
+      <li>Wind, braking, vibration, fatigue and the strength of bolts and welds are ignored. Timber loses half its strength in pull at the joints, which is an assumption.</li>
+      <li>Members do not bend under their own weight. A cable does not get stiffer as it tightens, so a classic suspension bridge counts as unstable here.</li>
+      <li>Prices are made up for the game. The fall after a break is animated, not calculated.</li>
+    </ul>
+    <h3>Keyboard</h3>
+    <p><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> move on the grid, <kbd>Enter</kbd> starts and ends a member, <kbd>N</kbd> selects the next member, <kbd>Del</kbd> removes it, <kbd>1</kbd> to <kbd>4</kbd> choose the material, <kbd>S</kbd> the size, <kbd>M</kbd> switches to moving joints, <kbd>D</kbd> drives, <kbd>Ctrl</kbd> <kbd>Z</kbd> undoes.</p>
+    <h3>No guarantee</h3>
+    <p>There is no guarantee that the results are correct or complete. They do not replace a structural design, standards or advice from a specialist, so never use them for a real structure. This is a free private project, and you use it at your own risk. The full text is under <a href="https://umalik7956.github.io/impressum.html#liability" target="_blank" rel="noopener">Liability</a>.</p>
+    <h3>Your data</h3>
+    <p>Your bridges, your best results and the settings for sound and language are stored in this browser and are not sent anywhere. The link to a bridge contains only the bridge.</p>
+    <p class="legal">Made by <a href="https://umalik7956.github.io/">Umar Malik</a> · <a href="https://umalik7956.github.io/impressum.html#en">Legal notice</a> · <a href="https://umalik7956.github.io/datenschutz.html#en">Privacy</a></p>
+  </div>
+  <div class="text" lang="de">
+    <p>Dies ist ein Spiel zum Lernen. Für die Ergebnisse gibt es keine Gewähr.</p>
+    <h3>Bauen</h3>
+    <p>Ziehen Sie von einem Knoten zu einem Punkt im Raster. Sie können auch zuerst auf den Knoten tippen und dann auf den Punkt. Neue Stäbe verbinden sich mit jedem Knoten, den sie berühren.</p>
+    <p>Tippen Sie auf einen Stab, um seine Kräfte zu sehen, ihn zu ändern oder zu löschen. <b>Spiegeln</b> zeichnet beide Hälften der Brücke zugleich. Mit <b>Versetzen</b> ziehen Sie einen Knoten an eine andere Stelle, und seine Stäbe gehen mit.</p>
+    <p>Jede Brücke, die hält, bekommt einen Stern. Für günstigere gibt es zwei oder drei. Wenn eine Brücke zweimal versagt, können Sie sich eine Form zeigen lassen, die hält.</p>
+    <p>Nach der Überfahrt können Sie das Fahrzeug mit dem Regler unter dem Bild an jede Stelle der Brücke setzen und dort die Kräfte ablesen. Das Berechnungsblatt führt alle Stäbe und Auflager auf, zum Drucken oder als PDF. Dort finden Sie auch einen Link, mit dem andere Ihre Brücke öffnen können.</p>
+    <h3>Farben</h3>
+    <p><span class="key pull"></span>Blaue Stäbe werden gezogen, <span class="key push"></span>rote gedrückt. Die Zahl zeigt, wie viel von seiner Tragfähigkeit ein Stab nutzt. Bei 100&nbsp;% bricht er.</p>
+    <h3>Was berechnet wird</h3>
+    <ul>
+      <li>Die Brücke ist ein ebenes Fachwerk aus geraden Stäben mit gelenkigen Knoten, gelöst mit dem Weggrößenverfahren. Das Fahrzeug bewegt sich in Schritten von 10 cm darüber.</li>
+      <li>Sie zeichnen einen von zwei gleichen Trägern, er trägt also das halbe Fahrzeug. Das Gewicht der Stäbe und der Fahrbahn ist enthalten.</li>
+      <li>Gedrückte Stäbe können ausknicken. Stahl folgt Eurocode 3, Holz Eurocode 5 und unbewehrter Beton Eurocode 2.</li>
+      <li>Seile können nur ziehen. Der Beton hat keine Bewehrung und reißt bei 2 MPa Zug.</li>
+      <li>Der Fahrbahnträger biegt sich auch zwischen seinen Knoten. Das zählt zusammen mit der Kraft in Längsrichtung.</li>
+      <li>Wenn ein Stab bricht, wird der Rest neu berechnet. Eine Brücke mit Stäben in Reserve kann das überstehen.</li>
+      <li>Die Fahrbahn darf sich höchstens um 1/100 der Spannweite senken. Echte Brücken müssen deutlich steifer sein.</li>
+    </ul>
+    <h3>Was fehlt</h3>
+    <ul>
+      <li>Es gibt keine Sicherheitsbeiwerte. Ein Stab gilt als gebrochen, sobald er seine charakteristische Festigkeit erreicht.</li>
+      <li>Wind, Bremsen, Schwingungen, Ermüdung und die Festigkeit von Schrauben und Schweißnähten bleiben außen vor. Holz verliert an den Knoten die Hälfte seiner Zugfestigkeit, das ist eine Annahme.</li>
+      <li>Stäbe biegen sich nicht unter ihrem Eigengewicht. Ein Seil wird nicht steifer, wenn es sich spannt. Eine klassische Hängebrücke gilt hier deshalb als instabil.</li>
+      <li>Die Preise sind für das Spiel erfunden. Der Sturz nach einem Bruch ist animiert und nicht berechnet.</li>
+    </ul>
+    <h3>Tastatur</h3>
+    <p><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> bewegen im Raster, <kbd>Enter</kbd> beginnt und beendet einen Stab, <kbd>N</kbd> wählt den nächsten Stab, <kbd>Entf</kbd> löscht ihn, <kbd>1</kbd> bis <kbd>4</kbd> wählen das Material, <kbd>S</kbd> die Größe, <kbd>M</kbd> schaltet auf Versetzen um, <kbd>D</kbd> fährt los, <kbd>Strg</kbd> <kbd>Z</kbd> macht rückgängig.</p>
+    <h3>Keine Gewähr</h3>
+    <p>Für die Richtigkeit und Vollständigkeit der Ergebnisse gibt es keine Gewähr. Sie ersetzen keine Tragwerksplanung, keine Normen und keine Beratung durch Fachleute. Verwenden Sie sie nie für ein echtes Bauwerk. Dies ist ein kostenloses, privates Projekt, und Sie nutzen es auf eigene Gefahr. Den vollständigen Text finden Sie unter <a href="https://umalik7956.github.io/impressum.html#haftung" target="_blank" rel="noopener">Haftung</a>.</p>
+    <h3>Ihre Daten</h3>
+    <p>Ihre Brücken, Ihre besten Ergebnisse und die Einstellungen für Ton und Sprache werden in diesem Browser gespeichert und nirgendwohin gesendet. Der Link zu einer Brücke enthält nur die Brücke.</p>
+    <p class="legal">Von <a href="https://umalik7956.github.io/de/">Umar Malik</a> · <a href="https://umalik7956.github.io/impressum.html">Impressum</a> · <a href="https://umalik7956.github.io/datenschutz.html">Datenschutz</a></p>
+  </div>
+</dialog>
+
+<section id="paper" hidden>
+  <div class="bar">
+    <button id="leave" class="btn" type="button" data-t="back"></button>
+    <button id="print" class="btn main" type="button" data-t="printSheet"></button>
+    <button id="copy" class="btn" type="button" data-t="copyLink"></button>
+    <span id="copied" role="status"></span>
+  </div>
+  <article id="paperText"></article>
+</section>
+
+<script src="js/mechanics.js"></script>
+<script src="js/text.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/examples.js"></script>
+<script src="js/rules.js"></script>
+<script src="js/collapse.js"></script>
+<script src="js/draw.js"></script>
+<script src="js/link.js"></script>
+<script src="js/sheet.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
