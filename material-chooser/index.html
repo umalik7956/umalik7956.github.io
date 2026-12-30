@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-bUmwWK6Q6l9hFu93wLSRuQqDa3k5GjrPY8qpQRQa9tM=' 'sha256-+8Hs7p1KaKsP93oxn0MqKZbkvwtZSTCi4qD0TA8TPz0='; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-bUmwWK6Q6l9hFu93wLSRuQqDa3k5GjrPY8qpQRQa9tM=' 'sha256-B7fgyovjooTMtmjjQ7qbjFqyL7vB+PLn0D/HeWvuGBk='; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Material Chooser | Umar Malik</title>
 <meta name="description" content="Size a rod, beam, tube or panel in 62 common materials at its working temperature, and see which ones survive on weight, cost and CO₂. By Umar Malik.">
@@ -339,7 +339,7 @@
     </div>
   </div>
 </header>
-<div class="examples" id="examples" role="group"></div>
+<div class="examples" id="examples" role="region"></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <main>
@@ -353,6 +353,11 @@
         <div class="seg" id="section" role="group" style="margin-bottom:6px"></div>
         <p class="hint" id="sectionHint" style="margin-bottom:12px"></p>
         <svg id="sketch" viewBox="0 0 300 92" aria-hidden="true"></svg>
+        <p class="field-name" id="loadName" data-t="loadLabel"></p>
+        <div class="seg" id="load" role="group" style="margin-bottom:12px"></div>
+        <p class="field-name" id="timeName" data-t="timeLabel"></p>
+        <div class="seg" id="time" role="group" style="margin-bottom:6px"></div>
+        <p class="hint" id="timeHint" style="margin-bottom:12px"></p>
         <div id="numbers"></div>
         <p class="field-name" data-t="goal" style="margin-top:14px"></p>
         <div class="seg" id="goal" role="group" style="margin-bottom:0"></div>
@@ -607,18 +612,27 @@ const CREEP = { steel: 370, light: 100, heavy: 120, ceramic: 1000, stone: 300, "
 // ===================================================================
 //  Sections and manufacturing
 // ===================================================================
-// Forms a beam can be bought or made in: [largest ratio of outer size to wall, thinnest wall mm, price per kg against solid stock]
+// Forms a beam can be bought or made in: [largest ratio of outer size to wall, thinnest wall mm, price per kg against solid stock, widest mm].
+// only: there is no solid piece
 const FORMS = {
   steel: { tube: [35, 1, 1.35], i: [28, 3, 1.1] }, light: { tube: [30, 1, 1.25], i: [25, 1.5, 1.15] }, heavy: { tube: [30, 1, 1.3] },
   plastic: { tube: [15, 1, 1.2], i: [15, 1.5, 1.2] }, fibre: { tube: [30, 1, 1.2], i: [20, 2, 1.2] }, ceramic: { tube: [10, 2, 1.6] },
   rubber: {}, foam: {}, stone: {}, wood: {},
   "100cr6": { tube: [12, 2, 1.5] }, gjl250: { tube: [12, 4, 1], i: [12, 4, 1] }, gjs400: { tube: [12, 4, 1], i: [12, 4, 1] },
   "5083": { tube: [30, 1.5, 1.4] }, alsi10mg: { tube: [15, 3, 1], i: [15, 3, 1] }, az31: { tube: [25, 1, 1.5] }, ti2: { tube: [30, 1, 2.2] }, ti64: { tube: [30, 1, 2.2] }, zamak5: { tube: [15, 1, 1], i: [15, 1, 1] },
-  pet: {}, ep: {}, ptfe: { tube: [15, 1, 1.2] }, pmma: { tube: [15, 1.5, 1.3] }, glass: {}, boro: { tube: [15, 1.5, 1.5] }, bamboo: { tube: [10, 5, 1] },
+  pet: {}, ep: {}, ptfe: { tube: [15, 1, 1.2] }, pmma: { tube: [15, 1.5, 1.3] }, glass: {}, boro: { tube: [15, 1.5, 1.5] }, bamboo: { only: true, tube: [10, 5, 1, 120] },
 };
 const SECTIONS = ["any", "solid", "tube", "i"];
-// Stiffness divided by shear stiffness: 2.6 for most materials, far more where only the fibres are stiff
-const SHEAR = { cfkud: 28, gfk: 5, wood: 16 };
+// Shear: [E/G solid, E/G thin wall, shear strength / strength solid, the same for a thin wall]. Layers and fibres slide easily over each other
+const SHEAR = { cfkud: [28, 28, .045, .045], cfkqi: [12, 2.6, .13, .5], gfk: [5, 2.6, .15, .5], wood: [16, 16, .1, .1] };
+const EVEN_SHEAR = [2.6, 2.6, .577, .577];
+// Longest piece that is usually made, mm
+const LONGEST = { ceramic: 1500, glass: 6000, gjl250: 3000, gjs400: 3000, alsi10mg: 2000, zamak5: 600, brick: 500, plywood: 3000, balsa: 2400, pla: 400, ep: 2000 };
+// Tensile strength against bending strength, where the table holds bending strength. Wood: EN 338 and EN 14080, the rest estimated
+const PULL = { wood: .6, glulam: .8, ceramic: .7, stone: .6 };
+// What a load that lasts for years leaves of strength and stiffness. Wood: Eurocode 5 (k_mod 0.6, k_def 0.6), the rest estimated
+const LASTING = { plastic: [.5, .4], pa66gf30: [.6, .6], peek: [.7, .8], ptfe: [.3, .3], gfk: [.5, .8], fibre: [.8, .95], rubber: [.4, .7], foam: [.4, .4],
+  wood: [.6, .625], plywood: [.6, .555], ceramic: [.7, 1], glass: [.3, 1], boro: [.3, 1], stone: [.7, .7], c30: [.7, .33], zamak5: [.5, .6] };
 
 // Rough cost of making one part. tool: € once, setup: hours once, fix: hours per part, plus surf hours × (litres)^⅔;
 // waste: extra material; thin: only for walls up to 8 mm; litre: € per litre
@@ -669,7 +683,7 @@ const own = (table, id, family, none) => table[id] ?? table[family] ?? none;   /
 const MATERIALS = ROWS.map(([id, family, short, name, rho, E, S, K, T, lam, cte, eur, co2, salt, flags, rough]) => ({
   id, family, short: both(short), name: both(name), salt,
   insulator: flags.includes("i"), clear: flags.includes("c"), rough: new Set(rough.split(" ").filter(Boolean)),
-  curve: CURVES[CURVE_OF[id]], creep: own(CREEP, id, family, null), forms: own(FORMS, id, family), shear: own(SHEAR, id, family, 2.6), routes: own(ROUTES, id, family), work: own(WORK, id, family, 1),
+  curve: CURVES[CURVE_OF[id]], creep: own(CREEP, id, family, null), forms: own(FORMS, id, family), shear: own(SHEAR, id, family, EVEN_SHEAR), longest: own(LONGEST, id, family, Infinity), pull: own(PULL, id, family, 1), lasting: own(LASTING, id, family, [1, 1]), routes: own(ROUTES, id, family), work: own(WORK, id, family, 1),
   p: { rho, E, S, K, T, lam, cte, eur, co2,
     // per litre, for comparing parts of the same size
     eurL: [eur[0] * rho[0] / 1000, eur[1] * rho[1] / 1000],
@@ -717,6 +731,7 @@ const LIMITS = {
 const FLAGS = ["salt", "insulator", "clear"];
 
 const SHAPES = ["tie", "beam", "panel"];
+const LOADS = ["mid", "even", "tip"], TIMES = ["short", "long"];
 // Inputs for the part: [smallest, largest allowed value], unit
 const NUMBERS = {
   L:   { range: [10, 20000], unit: "mm" },
@@ -738,12 +753,12 @@ const VIEWS = {
   trade:       ["cost", "foot"],
 };
 const EXAMPLES = {
-  arm:    { shape: "beam",  section: "any",   L: 500,  W: 200, F: 100,   d: 0.5, sf: 2,   max: 60,  T: 40,  n: 10,  goal: "mass", limits: { Kmin: 10 }, view: "stiffLight" },
-  shelf:  { shape: "panel", section: "any",   L: 800,  W: 250, F: 200,   d: 4,   sf: 3,   max: 40,  T: 20,  n: 50,  goal: "cost", limits: { Kmin: 2 }, view: "strongCheap" },
-  joist:  { shape: "beam",  section: "any",   L: 4000, W: 200, F: 5000,  d: 13,  sf: 2.5, max: 300, T: 20,  n: 20,  goal: "foot", limits: { Kmin: 2 }, view: "stiffCo2" },
-  sea:    { shape: "tie",   section: "any",   L: 1000, W: 200, F: 20000, d: 1.5, sf: 2,   max: 50,  T: 20,  n: 10,  goal: "cost", limits: { Kmin: 10 }, flags: ["salt"], view: "strongCheap" },
-  hot:    { shape: "beam",  section: "solid", L: 200,  W: 100, F: 500,   d: 0.3, sf: 2,   max: 40,  T: 300, n: 100, goal: "cost", limits: { Kmin: 30 }, view: "strongTough" },
-  window: { shape: "panel", section: "any",   L: 600,  W: 400, F: 200,   d: 3,   sf: 4,   max: 30,  T: 20,  n: 50,  goal: "cost", limits: {}, flags: ["clear"], view: "trade" },
+  arm:    { shape: "beam",  section: "any",   load: "tip",  time: "short", L: 500,  W: 200, F: 50,    d: 1,   sf: 2,   max: 60,  T: 40,  n: 10,  goal: "mass", limits: { Kmin: 10 }, view: "stiffLight" },
+  shelf:  { shape: "panel", section: "any",   load: "even", time: "long",  L: 800,  W: 250, F: 200,   d: 4,   sf: 3,   max: 40,  T: 20,  n: 50,  goal: "cost", limits: { Kmin: 2 }, view: "strongCheap" },
+  joist:  { shape: "beam",  section: "any",   load: "even", time: "long",  L: 4000, W: 200, F: 5000,  d: 13,  sf: 2.5, max: 300, T: 20,  n: 20,  goal: "foot", limits: { Kmin: 2 }, view: "stiffCo2" },
+  sea:    { shape: "tie",   section: "any",   load: "mid",  time: "long",  L: 1000, W: 200, F: 20000, d: 1.5, sf: 2,   max: 50,  T: 20,  n: 10,  goal: "cost", limits: { Kmin: 10 }, flags: ["salt"], view: "strongCheap" },
+  hot:    { shape: "beam",  section: "solid", load: "tip",  time: "short", L: 200,  W: 100, F: 200,   d: 1,   sf: 2,   max: 40,  T: 300, n: 100, goal: "cost", limits: { Kmin: 30 }, view: "strongTough" },
+  window: { shape: "panel", section: "any",   load: "even", time: "short", L: 600,  W: 400, F: 200,   d: 3,   sf: 4,   max: 30,  T: 20,  n: 50,  goal: "cost", limits: {}, flags: ["clear"], view: "trade" },
 };
 
 // ===================================================================
@@ -763,6 +778,7 @@ const TEXT = {
     goals: { mass: "Weight", cost: "Cost", foot: "CO₂" },
     sectionLabel: "Cross-section", section: { any: "Best", solid: "Solid", tube: "Tube", i: "I-section" }, sectionHint: { any: "Each material in the shape that suits it best.", solid: "A solid square bar.", tube: "A square tube. Materials not sold as tube drop out.", i: "Held against tipping only at its ends. Materials not sold as I-section drop out." }, tieHint: "In tension only the area counts. A tube would weigh the same.",
     num: { T: "Temperature", n: "Quantity", L: "Length", W: "Width", F: "Load", d: "Allowed bending", dTie: "Allowed stretch", sf: "Safety factor", max: "Max. side length", maxTie: "Max. diameter", maxPanel: "Max. thickness" },
+    load: { mid: "Middle", even: "Spread", tip: "Free end" }, loadLabel: "Where the load acts", time: { short: "Short", long: "Years" }, timeLabel: "How long it acts", timeHint: { short: "Values for a load that comes and goes.", long: "Plastics, wood and glass hold less under a lasting load, and that is included. Mostly estimated." }, kilos: "{F} N is the weight of about {kg} kg.", atLong: "{name}, lasting load", pullNote: "In tension this material holds less than in bending, which is included.",
     pieces: "pcs", numErr: "{name} must be between {lo} and {hi} {unit}.", numErrWhole: "{name} must be a whole number between {lo} and {hi}.", limitErr: "{name}: between {lo} and {hi} {unit}.",
     limit: { Kmin: "Fracture toughness", Smin: "Strength", Emin: "Stiffness", rhomax: "Density", eurmax: "Price", co2max: "CO₂ footprint", lammin: "Conducts heat", lammax: "Insulates heat" },
     any: "any", atLeast: "at least {v}", atMost: "at most {v}", typed: "{name} as a number, {unit}",
@@ -782,6 +798,7 @@ const TEXT = {
     shapeLine: { tube: "Tube, {w} mm wall", i: "I-section, {w} mm wall" }, versus: "{v} vs {ref}", times: "{v} times {ref}", isRef: "this is the reference", same: "same as {ref}",
     pass: "Passes", some: "Depends on the grade", out: "Ruled out",
     tally: { pass: "{n} pass", some: "{n} depend on the grade", out: "{n} ruled out" },
+    tallyOne: { pass: "1 passes", some: "1 depends on the grade", out: "1 ruled out" },
     chart: "Material chart", axisX: "Horizontal axis", axisY: "Vertical axis", zoom: "Zoom to survivors",
     groupProps: "Material", groupPart: "Your part",
     view: { stiffLight: "Stiff and light", strongLight: "Strong and light", strongCheap: "Strong and cheap", stiffCo2: "Stiff, low CO₂", strongTough: "Strong and tough", heat: "Heat", trade: "Cost against CO₂" },
@@ -793,11 +810,11 @@ const TEXT = {
     familyToggle: "Show or hide {name}",
     rankTitle: { mass: "Ranking by weight", cost: "Ranking by cost", foot: "Ranking by CO₂" }, rankHint: "Bars show the typical part, the thin line the range from best to worst grade.", rankMore: "Show all {n}", rankLess: "Show fewer", rankNone: "No material left to rank.",
     chosen: "Selected material", because: "{state}: {reasons}.", addCompare: "Add to comparison", removeCompare: "Remove from comparison", makeRef: "Use as reference", isRefBtn: "Reference",
-    atT: "{name} at {T} °C", ofCold: "{v}% of cold", creep: "At this temperature a lasting load slowly stretches it (creep). The tool does not calculate that.",
+    atT: "{name} at {T} °C", ofCold: "{v}% of the table value", creep: "At this temperature a lasting load slowly stretches it (creep). The tool does not calculate that.",
     checked: "Strength, stiffness and density compared with {src}.", partly: "Strength, stiffness and density partly compared with {src}.", unchecked: "Strength, stiffness and density not compared with a second source.", hotFrom: "Loss of strength when hot: {src}.", hotGuess: "Loss of strength when hot: estimate.", and: " and ",
     partOf: "As your part", rough: "Rough estimate", roughNote: "~ rough estimate without a published figure behind it",
-    reason: { size: "too bulky", heat: "too hot", form: "not sold in this shape", salt: "salt water", insulator: "conducts electricity", clear: "not clear", family: "family hidden" }, reasonSome: { size: "size", heat: "temperature", salt: "salt water only with limits" },
-    whyTitle: "What rules materials out", whyNone: "No limits set, and everything fits in the space you gave.", whyLine: "{n} out", whySolo: "{n} only by this", whyHint: "The blue part counts materials that fail this limit and no other: relax it and they come back.", whySize: "Space for the part", whyForm: "Sold in this shape",
+    reason: { size: "too bulky", heat: "too hot", form: "not sold in this shape", salt: "salt water", insulator: "conducts electricity", clear: "not clear", family: "family hidden", long: "not made this long", creep: "creeps under a lasting load when hot" }, reasonSome: { size: "size", heat: "temperature", salt: "salt water only with limits" },
+    whyTitle: "What rules materials out", whyNone: "No limits set, and everything fits in the space you gave.", whyLine: "{n} out", whySolo: "{n} only by this", whyHint: "The blue part counts materials that fail this limit and no other: relax it and they come back.", whySize: "Space for the part", whyForm: "Sold in this shape", whyLong: "Made this long",
     compare: "Side by side", compareAuto: "The three best materials and your reference. Pick a material anywhere on the page and add it to build your own comparison.", compareOwn: "Your selection. ▸ marks the best value in a row.", remove: "Remove", compareReset: "Back to the best three",
     dataTitle: "All material data", dataHint: "Typical ranges at room temperature. ~ marks a rough estimate without a published figure behind it.", dataShow: "Show the table", search: "Find a material", material: "Material", saltWord: ["No", "With limits", "Yes"], yes: "Yes", no: "No", status: "Result", noMatch: "No material with that name.",
     linkCopied: "Link copied. It opens with the same setup.", linkCopy: "Copy this link:", badLink: "Part of that link could not be read. Those values were left at their defaults.",
@@ -805,13 +822,13 @@ const TEXT = {
     groups: { metal: "Metals", poly: "Plastics, composites", nat: "Ceramics, wood" }, groupsHidden: "{n} hidden", methodTitle: "How it works", form: "Shape", formWord: { solid: "Solid", tube: "Tube", i: "I-section" }, mat: "Material", make: "Making",
     file: "material-chooser",
     note: {
-      steel: "Rusts without a coating. Easy to weld, buy and recycle.", light: "Aluminium has no true fatigue limit, so check parts that are loaded over and over.", heavy: "Conducts heat well and is easy to form, but heavy.", plastic: "Creeps under a constant load, at any temperature. The values are for short loads.",
+      steel: "Rusts without a coating. Easy to weld, buy and recycle.", light: "Aluminium has no true fatigue limit, so check parts that are loaded over and over.", heavy: "Conducts heat well and is easy to form, but heavy.", plastic: "Creeps under a constant load, at any temperature. For such a load choose “Years”.",
       fibre: "Strong only along its fibres. Hard to recycle, and joints need care.", rubber: "Stretches far instead of carrying load. The formulas for small deflections are only a rough guide here.", foam: "Mainly useful as the core of a sandwich panel or as insulation.", ceramic: "Breaks without warning, and the strength scatters from piece to piece. Design with a high safety factor.",
       stone: "Very weak in tension and bending, which is what counts here. In compression it carries far more.", wood: "Values are along the grain; across it, wood is far weaker. CO₂ excludes the carbon stored in the wood." },
     noteBy: { "304": "Resists rust indoors and outdoors, but pits in salt water.", "316l": "Handles splashes of salt water. Crevices under water still corrode.", "2205": "Twice as strong as 1.4404 and more resistant, but it turns brittle above about 300 °C.", "100cr6": "Very hard and brittle compared with other steels. Made for rolling bearings.", gjl250: "Damps vibration well, but it is brittle in tension.", gjs400: "Much tougher than grey iron.",
       "5083": "Keeps its corrosion resistance in the sea up to about 65 °C.", "7075": "Cannot be fusion welded, and prone to stress corrosion cracking. Loses most of its strength at 150 °C.", az31: "Corrodes quickly in salt water. Chips can burn during machining.", ti2: "Excellent in salt water. Its footprint depends heavily on the electricity used.", ti64: "Excellent strength for its weight. Expensive to machine.",
       cuzn37: "Loses its zinc in salt water, which leaves weak, porous copper.", cu: "The best conductor here. In sea water only at low flow speed.", cuni10: "The classic for sea water pipes and heat exchangers.", "625": "Keeps its strength when red hot and resists almost every medium.",
-      cfkud: "Only for loads along the fibres. Across them it is about as weak as the plain resin.", ptfe: "Almost nothing sticks to it, but it creeps strongly.", pmma: "Clear and hard, but it cracks easily.", pc: "Clear and very tough. Scratches easily.", pet: "Clear only when cooled quickly (amorphous).", pla: "Softens from about 55 °C. Bio-based.", pa6: "Takes up water, which makes it softer and tougher.", pa66gf30: "Stronger along the fibres than across them.", glass: "Breaks without warning. Tempered glass carries several times more.", c30: "Plain concrete without reinforcement. In practice steel carries the tension.", balsa: "Very light, often used as a sandwich core. Rots when damp.", bamboo: "Grows as a hollow tube, so a solid part has to be glued from strips." },
+      cfkud: "Only for loads along the fibres. Across them it is about as weak as the plain resin.", ptfe: "Almost nothing sticks to it, but it creeps strongly.", pmma: "Clear and hard, but it cracks easily.", pc: "Clear and very tough. Scratches easily.", pet: "Clear only when cooled quickly (amorphous).", pla: "Softens from about 55 °C. Bio-based.", pa6: "Takes up water, which makes it softer and tougher.", pa66gf30: "Stronger along the fibres than across them.", glass: "Breaks without warning. Tempered glass carries several times more.", c30: "Plain concrete without reinforcement. In practice steel carries the tension.", balsa: "Very light, often used as a sandwich core. Rots when damp.", bamboo: "Grows as a hollow tube up to about 120 mm wide, so it only counts as a tube here." },
   },
   de: {
     docTitle: "Werkstoffauswahl | Umar Malik", by: "Ein Tool von", title: "Werkstoffauswahl",
@@ -826,6 +843,7 @@ const TEXT = {
     goals: { mass: "Gewicht", cost: "Kosten", foot: "CO₂" },
     sectionLabel: "Querschnitt", section: { any: "Bester", solid: "Voll", tube: "Rohr", i: "I-Profil" }, sectionHint: { any: "Jeder Werkstoff in der Form, die ihm am besten liegt.", solid: "Ein voller Vierkantstab.", tube: "Ein Vierkantrohr. Werkstoffe, die es nicht als Rohr gibt, scheiden aus.", i: "Nur an den Enden gegen Kippen gehalten. Werkstoffe, die es nicht als I-Profil gibt, scheiden aus." }, tieHint: "Bei Zug zählt nur die Fläche. Ein Rohr wäre genauso schwer.",
     num: { T: "Temperatur", n: "Stückzahl", L: "Länge", W: "Breite", F: "Last", d: "Zul. Durchbiegung", dTie: "Zul. Verlängerung", sf: "Sicherheitsfaktor", max: "Max. Kantenlänge", maxTie: "Max. Durchmesser", maxPanel: "Max. Dicke" },
+    load: { mid: "Mitte", even: "Verteilt", tip: "Freies Ende" }, loadLabel: "Wo die Last wirkt", time: { short: "Kurz", long: "Jahre" }, timeLabel: "Wie lange sie wirkt", timeHint: { short: "Werte für eine Last, die kommt und geht.", long: "Kunststoffe, Holz und Glas tragen unter Dauerlast weniger. Das ist eingerechnet, meist als Schätzung." }, kilos: "{F} N entsprechen dem Gewicht von etwa {kg} kg.", atLong: "{name}, Dauerlast", pullNote: "Auf Zug trägt dieser Werkstoff weniger als auf Biegung. Das ist eingerechnet.",
     pieces: "Stk.", numErr: "{name} muss zwischen {lo} und {hi} {unit} liegen.", numErrWhole: "{name} muss eine ganze Zahl zwischen {lo} und {hi} sein.", limitErr: "{name}: zwischen {lo} und {hi} {unit}.",
     limit: { Kmin: "Bruchzähigkeit", Smin: "Festigkeit", Emin: "Steifigkeit", rhomax: "Dichte", eurmax: "Preis", co2max: "CO₂-Fußabdruck", lammin: "Leitet Wärme", lammax: "Dämmt Wärme" },
     any: "beliebig", atLeast: "mindestens {v}", atMost: "höchstens {v}", typed: "{name} als Zahl, {unit}",
@@ -845,6 +863,7 @@ const TEXT = {
     shapeLine: { tube: "Rohr, Wand {w} mm", i: "I-Profil, Wand {w} mm" }, versus: "{v} gegenüber {ref}", times: "{v}-mal so viel wie {ref}", isRef: "das ist die Referenz", same: "wie {ref}",
     pass: "Besteht", some: "Hängt von der Sorte ab", out: "Ausgeschieden",
     tally: { pass: "{n} bestehen", some: "{n} hängen von der Sorte ab", out: "{n} ausgeschieden" },
+    tallyOne: { pass: "1 besteht", some: "1 hängt von der Sorte ab", out: "1 ausgeschieden" },
     chart: "Werkstoffdiagramm", axisX: "Waagerechte Achse", axisY: "Senkrechte Achse", zoom: "Auf Übrige zoomen",
     groupProps: "Werkstoff", groupPart: "Bauteil",
     view: { stiffLight: "Steif und leicht", strongLight: "Fest und leicht", strongCheap: "Fest und günstig", stiffCo2: "Steif, wenig CO₂", strongTough: "Fest und zäh", heat: "Wärme", trade: "Kosten gegen CO₂" },
@@ -856,11 +875,11 @@ const TEXT = {
     familyToggle: "{name} ein- oder ausblenden",
     rankTitle: { mass: "Rangliste nach Gewicht", cost: "Rangliste nach Kosten", foot: "Rangliste nach CO₂" }, rankHint: "Die Balken zeigen das typische Bauteil, die dünne Linie die Spanne von der besten bis zur schlechtesten Sorte.", rankMore: "Alle {n} zeigen", rankLess: "Weniger zeigen", rankNone: "Kein Werkstoff für die Rangliste übrig.",
     chosen: "Gewählter Werkstoff", because: "{state}: {reasons}.", addCompare: "Zum Vergleich hinzufügen", removeCompare: "Aus dem Vergleich nehmen", makeRef: "Als Referenz nehmen", isRefBtn: "Referenz",
-    atT: "{name} bei {T} °C", ofCold: "{v} % von kalt", creep: "Bei dieser Temperatur verformt eine Dauerlast das Bauteil langsam weiter (Kriechen). Das Tool berechnet das nicht.",
+    atT: "{name} bei {T} °C", ofCold: "{v} % des Tabellenwerts", creep: "Bei dieser Temperatur verformt eine Dauerlast das Bauteil langsam weiter (Kriechen). Das Tool berechnet das nicht.",
     checked: "Festigkeit, Steifigkeit und Dichte verglichen mit {src}.", partly: "Festigkeit, Steifigkeit und Dichte teilweise verglichen mit {src}.", unchecked: "Festigkeit, Steifigkeit und Dichte ohne Vergleich mit einer zweiten Quelle.", hotFrom: "Festigkeitsverlust bei Wärme: {src}.", hotGuess: "Festigkeitsverlust bei Wärme: Schätzung.", and: " und ",
     partOf: "Als Bauteil", rough: "Grobe Schätzung", roughNote: "~ grobe Schätzung ohne veröffentlichten Wert",
-    reason: { size: "zu groß", heat: "zu heiß", form: "nicht in dieser Form erhältlich", salt: "Salzwasser", insulator: "leitet Strom", clear: "nicht durchsichtig", family: "Gruppe ausgeblendet" }, reasonSome: { size: "Abmessung", heat: "Temperatur", salt: "Salzwasser nur eingeschränkt" },
-    whyTitle: "Woran Werkstoffe scheitern", whyNone: "Keine Grenze gesetzt, und alles passt in den vorgegebenen Platz.", whyLine: "{n} raus", whySolo: "{n} nur daran", whyHint: "Der blaue Teil zählt Werkstoffe, die nur an dieser Grenze scheitern: Wird sie gelockert, kommen sie zurück.", whySize: "Platz für das Bauteil", whyForm: "In dieser Form erhältlich",
+    reason: { size: "zu groß", heat: "zu heiß", form: "nicht in dieser Form erhältlich", salt: "Salzwasser", insulator: "leitet Strom", clear: "nicht durchsichtig", family: "Gruppe ausgeblendet", long: "nicht in dieser Länge üblich", creep: "kriecht heiß unter Dauerlast" }, reasonSome: { size: "Abmessung", heat: "Temperatur", salt: "Salzwasser nur eingeschränkt" },
+    whyTitle: "Woran Werkstoffe scheitern", whyNone: "Keine Grenze gesetzt, und alles passt in den vorgegebenen Platz.", whyLine: "{n} raus", whySolo: "{n} nur daran", whyHint: "Der blaue Teil zählt Werkstoffe, die nur an dieser Grenze scheitern: Wird sie gelockert, kommen sie zurück.", whySize: "Platz für das Bauteil", whyForm: "In dieser Form erhältlich", whyLong: "In dieser Länge üblich",
     compare: "Direkter Vergleich", compareAuto: "Die drei besten Werkstoffe und die Referenz. Für einen eigenen Vergleich einen Werkstoff auf der Seite wählen und hinzufügen.", compareOwn: "Eigene Auswahl. ▸ markiert den besten Wert einer Zeile.", remove: "Entfernen", compareReset: "Zurück zu den besten drei",
     dataTitle: "Alle Werkstoffdaten", dataHint: "Typische Spannen bei Raumtemperatur. ~ markiert eine grobe Schätzung ohne veröffentlichten Wert.", dataShow: "Tabelle zeigen", search: "Werkstoff suchen", material: "Werkstoff", saltWord: ["Nein", "Eingeschränkt", "Ja"], yes: "Ja", no: "Nein", status: "Ergebnis", noMatch: "Kein Werkstoff mit diesem Namen.",
     linkCopied: "Link kopiert. Er öffnet dieselben Eingaben.", linkCopy: "Diesen Link kopieren:", badLink: "Ein Teil des Links war nicht lesbar. Diese Werte stehen auf dem Standard.",
@@ -868,13 +887,13 @@ const TEXT = {
     groups: { metal: "Metalle", poly: "Kunst- und Verbundstoffe", nat: "Keramik, Holz" }, groupsHidden: "{n} ausgeblendet", methodTitle: "So wird gerechnet", form: "Form", formWord: { solid: "Voll", tube: "Rohr", i: "I-Profil" }, mat: "Material", make: "Fertigung",
     file: "werkstoffauswahl",
     note: {
-      steel: "Rostet ohne Beschichtung. Gut schweißbar, überall erhältlich und gut recycelbar.", light: "Aluminium hat keine echte Dauerfestigkeit. Bei wechselnder Last daher die Ermüdung prüfen.", heavy: "Leitet Wärme gut und lässt sich gut umformen, ist aber schwer.", plastic: "Kriecht unter Dauerlast, bei jeder Temperatur. Die Werte gelten für kurze Belastung.",
+      steel: "Rostet ohne Beschichtung. Gut schweißbar, überall erhältlich und gut recycelbar.", light: "Aluminium hat keine echte Dauerfestigkeit. Bei wechselnder Last daher die Ermüdung prüfen.", heavy: "Leitet Wärme gut und lässt sich gut umformen, ist aber schwer.", plastic: "Kriecht unter Dauerlast, bei jeder Temperatur. Dafür „Jahre“ wählen.",
       fibre: "Nur entlang der Fasern fest. Schwer zu recyceln, und Verbindungen brauchen Sorgfalt.", rubber: "Dehnt sich stark, statt Last zu tragen. Die Formeln für kleine Verformungen sind hier nur ein grober Anhalt.", foam: "Vor allem als Kern einer Sandwichplatte oder als Dämmung sinnvoll.", ceramic: "Bricht ohne Vorwarnung, und die Festigkeit streut von Teil zu Teil. Mit hohem Sicherheitsfaktor auslegen.",
       stone: "Sehr schwach bei Zug und Biegung, und genau das zählt hier. Auf Druck trägt es weit mehr.", wood: "Werte längs zur Faser; quer dazu ist Holz viel schwächer. CO₂ ohne den im Holz gespeicherten Kohlenstoff." },
     noteBy: { "304": "Rostet drinnen und draußen nicht, bekommt in Salzwasser aber Lochfraß.", "316l": "Verträgt Salzwasserspritzer. Spalte unter Wasser korrodieren trotzdem.", "2205": "Doppelt so fest wie 1.4404 und beständiger, versprödet aber über etwa 300 °C.", "100cr6": "Sehr hart und im Vergleich zu anderen Stählen spröde. Für Wälzlager gemacht.", gjl250: "Dämpft Schwingungen gut, ist auf Zug aber spröde.", gjs400: "Deutlich zäher als Grauguss.",
       "5083": "Bleibt im Meer bis etwa 65 °C korrosionsbeständig.", "7075": "Nicht schmelzschweißbar und anfällig für Spannungsrisskorrosion. Verliert bei 150 °C den größten Teil der Festigkeit.", az31: "Korrodiert in Salzwasser schnell. Späne können beim Zerspanen brennen.", ti2: "Hervorragend in Salzwasser. Der Fußabdruck hängt stark vom Strommix ab.", ti64: "Hervorragende Festigkeit für das Gewicht. Teuer zu zerspanen.",
       cuzn37: "Entzinkt in Salzwasser, übrig bleibt poröses, schwaches Kupfer.", cu: "Der beste Leiter in dieser Liste. In Meerwasser nur bei langsamer Strömung.", cuni10: "Der Klassiker für Meerwasserleitungen und Wärmetauscher.", "625": "Bleibt auch rot glühend fest und widersteht fast jedem Medium.",
-      cfkud: "Nur für Lasten entlang der Fasern. Quer dazu etwa so schwach wie das reine Harz.", ptfe: "Fast nichts haftet daran, es kriecht aber stark.", pmma: "Klar und hart, reißt aber leicht.", pc: "Klar und sehr zäh. Verkratzt leicht.", pet: "Nur bei schneller Abkühlung klar (amorph).", pla: "Erweicht ab etwa 55 °C. Biobasiert.", pa6: "Nimmt Wasser auf und wird dadurch weicher und zäher.", pa66gf30: "Längs zu den Fasern fester als quer dazu.", glass: "Bricht ohne Vorwarnung. Vorgespanntes Glas trägt ein Mehrfaches.", c30: "Beton ohne Bewehrung. In der Praxis trägt Stahl den Zug.", balsa: "Sehr leicht, oft Kern von Sandwichplatten. Fault bei Feuchtigkeit.", bamboo: "Wächst als hohles Rohr, ein volles Bauteil muss aus Streifen verleimt werden." },
+      cfkud: "Nur für Lasten entlang der Fasern. Quer dazu etwa so schwach wie das reine Harz.", ptfe: "Fast nichts haftet daran, es kriecht aber stark.", pmma: "Klar und hart, reißt aber leicht.", pc: "Klar und sehr zäh. Verkratzt leicht.", pet: "Nur bei schneller Abkühlung klar (amorph).", pla: "Erweicht ab etwa 55 °C. Biobasiert.", pa6: "Nimmt Wasser auf und wird dadurch weicher und zäher.", pa66gf30: "Längs zu den Fasern fester als quer dazu.", glass: "Bricht ohne Vorwarnung. Vorgespanntes Glas trägt ein Mehrfaches.", c30: "Beton ohne Bewehrung. In der Praxis trägt Stahl den Zug.", balsa: "Sehr leicht, oft Kern von Sandwichplatten. Fault bei Feuchtigkeit.", bamboo: "Wächst als hohles Rohr bis etwa 120 mm Breite und zählt hier deshalb nur als Rohr." },
   },
 };
 
@@ -884,20 +903,23 @@ const METHOD = {
     <p>For every material the tool finds the smallest part that is stiff enough and strong enough at the working temperature.</p>
     <ul>
       <li>Rod in tension, round: stiffness <span class="eq">A = F·L / (E·δ)</span>, strength <span class="eq">A = F·s / σ</span></li>
-      <li>Beam on two supports, load in the middle: <span class="eq">δ = F·L³ / (48·E·I) + F·L / (4·G·Aₛ)</span>, <span class="eq">F·L·s / (4·W) ≤ σ</span></li>
-      <li>Panel on two supports, load along the middle line: the same with <span class="eq">I = w·t³ / 12</span></li>
+      <li>Beam on two supports, load in the middle (the other loads use their own textbook factors): <span class="eq">δ = F·L³ / (48·E·I) + F·L / (4·G·Aₛ)</span>, <span class="eq">F·L·s / (4·W) ≤ σ</span></li>
+      <li>Panel, load across its whole width: the same with <span class="eq">I = w·t³ / 12</span></li>
     </ul>
-    <p>F is the load, L the length, δ the allowed stretch or bending, s the safety factor, E and G the stiffness in tension and shear, σ the strength, and I, W and Aₛ describe the cross-section. The part's own weight is not included. The calculation takes the middle of the range for stiffness, density, price and CO₂, and the low end for strength.</p>
+    <p>F is the load, L the length, δ the allowed stretch or bending, s the safety factor, E and G the stiffness in tension and shear, σ the strength, and I, W and Aₛ describe the cross-section. Beams and panels also carry their own weight. Rods do not, because the tool does not know whether they hang. Shear strength counts as well, which matters for wood and fibre composites. The calculation takes the middle of the range for stiffness, density, price and CO₂, and the low end for strength.</p>
     <h3>Tubes and I-sections</h3>
     <p>Beams can be solid, a square tube or an I-section whose flanges are half as wide as it is high. The tool makes the wall as thin as it can. It stops when the wall would buckle, when an I-section would tip over sideways between its supports, when the wall reaches the thinnest one the material is usually sold in, or when the space runs out.</p>
+    <h3>Tension, long parts and lasting loads</h3>
+    <p>For wood, stone, glass and ceramics the table holds the bending strength. A rod in tension holds less, so the tool uses 60 to 80% of it. Some materials drop out when the part is longer than they are usually made, for example technical ceramics above 1.5 m.</p>
+    <p>A load that lasts for years counts more: wood keeps 60% of its strength and bends 1.6 times as far (Eurocode 5, dry indoors). For plastics, composites, glass and concrete the reduction is a rough estimate. Metals keep their values until they are hot enough to creep. From there on, a lasting load is marked but not calculated.</p>
     <h3>Temperature</h3>
-    <p>Strength and stiffness fall as a material heats up, long before its temperature limit. Every material has its own curve: S235 keeps about half its strength at 300 °C. For 11 materials the curve follows published values, for the other 51 it is an estimate. The selected material shows which applies. The values are for loads that do not last. Under a lasting load, hot metals and all plastics slowly give way (creep).</p>
+    <p>Strength and stiffness fall as a material heats up, long before its temperature limit. Every material has its own curve: S235 keeps about half its strength at 300 °C. For 11 materials the curve follows published values, for the other 51 it is an estimate. The selected material shows which applies. Below 20 °C the tool does not calculate. Many steels and plastics become brittle in the cold.</p>
     <h3>Cost</h3>
     <p>Cost is material plus making. Material includes offcuts and the extra price of tubes and profiles. Making adds tools and set-up, shared by the quantity, and working time at 70 € per hour, which grows with the size of the part and with how hard the material is to work. The cheapest usual process counts, for example sawing and drilling, injection moulding or laying up fibres by hand. All of this is a rough estimate that shows which materials are expensive to work with. It does not replace a quote: the range shown runs from 0.6 to 1.6 times the estimated making cost.</p>
     <h3>What the three results mean</h3>
     <p>Each property is a range, because grades, heat treatments and suppliers differ. A material <b>passes</b> when its whole range keeps the limit, <b>depends on the grade</b> when only part of the range does, and is <b>ruled out</b> when none of it does.</p>
     <h3>The dashed line</h3>
-    <p>This is the method of Michael Ashby's material charts. On logarithmic axes, all materials that give an equally heavy part lie on a straight line. Its slope depends on the shape: 1 for a rod, 2 for a beam and 3 for a panel when stiffness counts; 1, 1.5 and 2 when strength counts. It holds for material cost, without making, and is only drawn for solid sections.</p>
+    <p>This is the method of Michael Ashby's material charts. On logarithmic axes, all materials that give an equally heavy part lie on a straight line. Its slope depends on the shape: 1 for a rod, 2 for a beam and 3 for a panel when stiffness counts; 1, 1.5 and 2 when strength counts. It holds for material cost, without making, and is only drawn for solid sections. It ignores the own weight.</p>
     <h3>Where the numbers come from</h3>
     <p>Strength, stiffness and density are typical ranges. For 38 of the 62 materials they were compared with a datasheet or a second table and corrected where they did not fit, for 10 more only in part. The selected material shows which. Most second tables are secondary sources, not standards. Toughness, heat conduction and expansion are handbook ranges. Prices are a rough level for raw material or simple semi-finished products in large quantities at the end of 2026. CO₂ covers production up to the factory gate, for metals mostly from ore. Metal from scrap is far lower: steel comes to about 0.7 instead of 2.2 kg CO₂e/kg.</p>
     <p>Published figures used to set price and CO₂ ranges:</p>
@@ -912,26 +934,29 @@ const METHOD = {
     </ul>
     <p>Values marked ~ are rough estimates without a published figure behind them.</p>
     <h3>What it leaves out</h3>
-    <p>Fatigue, creep, wear, corrosion over time, joints, rods in compression, twisting, transport and recycling. Offcuts are part of the cost but not of the CO₂. Use it to narrow down the choice, then work with the datasheet of the exact grade.</p>`,
+    <p>Fatigue, creep of hot metals, cold, wear, corrosion over time, joints, rods in compression, twisting, transport and recycling. Offcuts are part of the cost but not of the CO₂. Use it to narrow down the choice, then work with the datasheet of the exact grade.</p>`,
   de: `
     <h3>Abmessung des Bauteils</h3>
     <p>Für jeden Werkstoff wird das kleinste Bauteil gesucht, das bei der Einsatztemperatur steif genug und fest genug ist.</p>
     <ul>
       <li>Zugstab, rund: Steifigkeit <span class="eq">A = F·L / (E·δ)</span>, Festigkeit <span class="eq">A = F·s / σ</span></li>
-      <li>Balken auf zwei Stützen, Last in der Mitte: <span class="eq">δ = F·L³ / (48·E·I) + F·L / (4·G·Aₛ)</span>, <span class="eq">F·L·s / (4·W) ≤ σ</span></li>
-      <li>Platte auf zwei Stützen, Linienlast in der Mitte: ebenso mit <span class="eq">I = w·t³ / 12</span></li>
+      <li>Balken auf zwei Stützen, Last in der Mitte (die anderen Lasten haben eigene Faktoren aus dem Lehrbuch): <span class="eq">δ = F·L³ / (48·E·I) + F·L / (4·G·Aₛ)</span>, <span class="eq">F·L·s / (4·W) ≤ σ</span></li>
+      <li>Platte, Last über die ganze Breite: ebenso mit <span class="eq">I = w·t³ / 12</span></li>
     </ul>
-    <p>F ist die Last, L die Länge, δ die zulässige Verlängerung oder Durchbiegung, s der Sicherheitsfaktor, E und G die Steifigkeit bei Zug und Schub, σ die Festigkeit; I, W und Aₛ beschreiben den Querschnitt. Das Eigengewicht ist nicht enthalten. Gerechnet wird mit der Mitte der Spanne für Steifigkeit, Dichte, Preis und CO₂ und mit dem unteren Ende für die Festigkeit.</p>
+    <p>F ist die Last, L die Länge, δ die zulässige Verlängerung oder Durchbiegung, s der Sicherheitsfaktor, E und G die Steifigkeit bei Zug und Schub, σ die Festigkeit; I, W und Aₛ beschreiben den Querschnitt. Balken und Platten tragen auch ihr Eigengewicht. Beim Zugstab fehlt es, weil offen ist, ob er hängt. Auch die Schubfestigkeit zählt, was bei Holz und Faserverbunden wichtig ist. Gerechnet wird mit der Mitte der Spanne für Steifigkeit, Dichte, Preis und CO₂ und mit dem unteren Ende für die Festigkeit.</p>
     <h3>Rohre und I-Profile</h3>
     <p>Balken können voll, ein Vierkantrohr oder ein I-Profil sein, dessen Flansche halb so breit sind wie das Profil hoch. Die Wand wird so dünn wie möglich. Schluss ist, wenn die Wand beulen würde, wenn ein I-Profil zwischen den Stützen seitlich kippen würde, wenn die dünnste übliche Wand erreicht ist oder wenn der Platz nicht reicht.</p>
+    <h3>Zug, lange Bauteile und Dauerlast</h3>
+    <p>Bei Holz, Stein, Glas und Keramik steht in der Tabelle die Biegefestigkeit. Ein Zugstab trägt weniger, deshalb rechnet das Tool mit 60 bis 80 % davon. Manche Werkstoffe scheiden aus, wenn das Bauteil länger ist als üblich, zum Beispiel technische Keramik über 1,5 m.</p>
+    <p>Eine Last über Jahre zählt stärker: Holz behält 60 % seiner Festigkeit und biegt sich 1,6-mal so weit durch (Eurocode 5, trockener Innenraum). Bei Kunststoffen, Verbunden, Glas und Beton ist der Abzug grob geschätzt. Metalle behalten ihre Werte, bis sie heiß genug zum Kriechen sind. Ab dort wird eine Dauerlast markiert, aber nicht berechnet.</p>
     <h3>Temperatur</h3>
-    <p>Festigkeit und Steifigkeit sinken beim Erwärmen, lange vor der Temperaturgrenze. Jeder Werkstoff hat eine eigene Kurve: S235 behält bei 300 °C etwa die Hälfte seiner Festigkeit. Bei 11 Werkstoffen folgt die Kurve veröffentlichten Werten, bei den übrigen 51 ist sie geschätzt. Beim gewählten Werkstoff steht, was zutrifft. Die Werte gelten für kurze Belastung. Unter Dauerlast geben heiße Metalle und alle Kunststoffe langsam nach (Kriechen).</p>
+    <p>Festigkeit und Steifigkeit sinken beim Erwärmen, lange vor der Temperaturgrenze. Jeder Werkstoff hat eine eigene Kurve: S235 behält bei 300 °C etwa die Hälfte seiner Festigkeit. Bei 11 Werkstoffen folgt die Kurve veröffentlichten Werten, bei den übrigen 51 ist sie geschätzt. Beim gewählten Werkstoff steht, was zutrifft. Unter 20 °C rechnet das Tool nicht. Viele Stähle und Kunststoffe werden in der Kälte spröde.</p>
     <h3>Kosten</h3>
     <p>Die Kosten bestehen aus Material und Fertigung. Zum Material gehören Verschnitt und der Aufpreis für Rohre und Profile. Zur Fertigung gehören Werkzeuge und Einrichten, verteilt auf die Stückzahl, und Arbeitszeit zu 70 € pro Stunde. Sie wächst mit der Größe des Bauteils und damit, wie schwer sich der Werkstoff bearbeiten lässt. Es zählt das günstigste übliche Verfahren, zum Beispiel Sägen und Bohren, Spritzgießen oder Laminieren von Hand. Das alles ist grob geschätzt und zeigt, welche Werkstoffe teuer zu verarbeiten sind. Ein Angebot ersetzt es nicht: Die gezeigte Spanne reicht vom 0,6- bis zum 1,6-Fachen der geschätzten Fertigungskosten.</p>
     <h3>Was die drei Ergebnisse bedeuten</h3>
     <p>Jede Eigenschaft ist eine Spanne, weil sich Sorten, Wärmebehandlungen und Lieferanten unterscheiden. Ein Werkstoff <b>besteht</b>, wenn die ganze Spanne die Grenze einhält. Er <b>hängt von der Sorte ab</b>, wenn nur ein Teil der Spanne sie einhält, und ist <b>ausgeschieden</b>, wenn kein Teil sie einhält.</p>
     <h3>Die gestrichelte Linie</h3>
-    <p>Das ist die Methode der Werkstoffdiagramme von Michael Ashby. Auf logarithmischen Achsen liegen alle Werkstoffe, die ein gleich schweres Bauteil ergeben, auf einer Geraden. Ihre Steigung hängt von der Form ab: 1 für den Zugstab, 2 für den Balken und 3 für die Platte, wenn die Steifigkeit zählt; 1, 1,5 und 2, wenn die Festigkeit zählt. Bei den Kosten gilt sie für das Material ohne Fertigung. Gezeichnet wird sie nur für volle Querschnitte.</p>
+    <p>Das ist die Methode der Werkstoffdiagramme von Michael Ashby. Auf logarithmischen Achsen liegen alle Werkstoffe, die ein gleich schweres Bauteil ergeben, auf einer Geraden. Ihre Steigung hängt von der Form ab: 1 für den Zugstab, 2 für den Balken und 3 für die Platte, wenn die Steifigkeit zählt; 1, 1,5 und 2, wenn die Festigkeit zählt. Bei den Kosten gilt sie für das Material ohne Fertigung. Gezeichnet wird sie nur für volle Querschnitte und ohne Eigengewicht.</p>
     <h3>Woher die Zahlen kommen</h3>
     <p>Festigkeit, Steifigkeit und Dichte sind typische Spannen. Bei 38 der 62 Werkstoffe wurden sie mit einem Datenblatt oder einer zweiten Tabelle verglichen und Abweichungen korrigiert, bei 10 weiteren nur teilweise. Beim gewählten Werkstoff steht, was zutrifft. Die meisten Vergleichstabellen sind Sekundärquellen, keine Normen. Zähigkeit, Wärmeleitung und Wärmeausdehnung sind Handbuchspannen. Preise geben das grobe Niveau für Rohmaterial oder einfache Halbzeuge in großen Mengen Ende 2026 an. CO₂ umfasst die Herstellung bis zum Werkstor, bei Metallen überwiegend aus Erz. Metall aus Schrott liegt weit darunter: Stahl bei etwa 0,7 statt 2,2 kg CO₂e/kg.</p>
     <p>Veröffentlichte Werte, an denen sich Preis- und CO₂-Spannen orientieren:</p>
@@ -946,7 +971,7 @@ const METHOD = {
     </ul>
     <p>Mit ~ markierte Werte sind grobe Schätzungen ohne veröffentlichten Wert.</p>
     <h3>Was nicht enthalten ist</h3>
-    <p>Ermüdung, Kriechen, Verschleiß, Korrosion über die Zeit, Verbindungen, Druckstäbe, Verdrehung, Transport und Recycling. Verschnitt zählt bei den Kosten, aber nicht beim CO₂. Das Tool grenzt die Auswahl ein, danach zählt das Datenblatt der genauen Sorte.</p>`,
+    <p>Ermüdung, Kriechen heißer Metalle, Kälte, Verschleiß, Korrosion über die Zeit, Verbindungen, Druckstäbe, Verdrehung, Transport und Recycling. Verschnitt zählt bei den Kosten, aber nicht beim CO₂. Das Tool grenzt die Auswahl ein, danach zählt das Datenblatt der genauen Sorte.</p>`,
 };
 
 // ===================================================================
@@ -960,7 +985,7 @@ const SMALL = matchMedia("(max-width: 560px)").matches;
 
 function fromExample(key) {
   const e = EXAMPLES[key];
-  return { ...pick(e, ["shape", "section", "goal", ...Object.keys(NUMBERS)]), limits: { ...e.limits }, flags: new Set(e.flags || []),
+  return { ...pick(e, ["shape", "section", "load", "time", "goal", ...Object.keys(NUMBERS)]), limits: { ...e.limits }, flags: new Set(e.flags || []),
     hidden: new Set(), x: VIEWS[e.view][0], y: VIEWS[e.view][1], zoom: e.view === "trade" || SMALL, ref: "s355", chosen: null, compare: [] };
 }
 let state = fromExample("arm");
@@ -979,12 +1004,23 @@ function remaining(curve, T, which) {
   }
   return v0;
 }
-// The properties at working temperature. Strength and stiffness fall, the others are kept as they are
-function atTemperature(m, T) {
-  if (T <= 20) return m.p;
-  const s = remaining(m.curve, T, 1), e = remaining(m.curve, T, 2);
-  return { ...m.p, S: m.p.S.map(v => v * s), E: m.p.E.map(v => v * e) };
+// The properties in use: strength and stiffness fall with heat and under a lasting load, and some materials hold less in tension
+// than in bending. The others are kept as they are
+function inUse(m, s) {
+  const long = s.time === "long" ? m.lasting : [1, 1];
+  const S = remaining(m.curve, s.T, 1) * long[0] * (s.shape === "tie" ? m.pull : 1), E = remaining(m.curve, s.T, 2) * long[1];
+  return S === 1 && E === 1 ? m.p : { ...m.p, S: m.p.S.map(v => v * S), E: m.p.E.map(v => v * E) };
 }
+
+// Bending moment F·L·M, deflection F·L³·B/(E·I) + F·L·C/(G·As), shear force F·V. tip: length that counts for tipping over
+const CASES = {
+  mid:  { M: 1 / 4, B: 1 / 48, C: 1 / 4, V: 1 / 2, tip: 1 },
+  even: { M: 1 / 8, B: 5 / 384, C: 1 / 8, V: 1 / 2, tip: 1 },
+  tip:  { M: 1, B: 1 / 3, C: 1, V: 1, tip: 1.4 },
+};
+// The part's own weight is spread evenly
+const OWN = { mid: CASES.even, even: CASES.even, tip: { M: 1 / 2, B: 1 / 8, C: 1 / 2, V: 1 } };
+const HUGE = 100;   // m, stands for "cannot even carry itself"
 
 // Shape numbers of a section with outer size 1 and wall q: area, second moment, shear area, local buckling factor.
 // Tube: square. I-section: flanges half as wide as it is high, the same wall everywhere, bent over the strong axis
@@ -997,27 +1033,36 @@ function shapeOf(form, q) {
     Iz, warp: (1 - q) ** 2 / 4, twist: (q ** 3 + inner * q ** 3) / 3 / Iz };
 }
 
-// Smallest outer size (m) of a beam with wall q that keeps deflection, stress and buckling
-function outerSize(form, q, { F, L, d, k }, E, S, shear) {
-  const c = shapeOf(form, q), M = F * L / 4, W = 2 * c.I;
-  // Deflection from bending and from shear: B/b⁴ + C/b² = d. Newton's method on logarithms
-  const B = F * L ** 3 / (48 * E * c.I), C = F * L * shear / (4 * E * c.As);
-  let stiff = (B / d) ** (1 / 4);
-  for (let i = 0; i < 5; i++) { const u = B / stiff ** 4, v = C / stiff ** 2; stiff *= ((u + v) / d) ** ((u + v) / (4 * u + 2 * v)); }
-  const strong = (k * M / (W * S)) ** (1 / 3);
-  let slim = (k * M / (W * c.plate * E)) ** (1 / 3);   // the thin wall buckles
+// Smallest b with (m0 + m1·b²) / b³ = a. Newton's method on logarithms
+function cubic(m0, m1, a) {
+  let b = Math.max((m0 / a) ** (1 / 3), m1 / a);
+  for (let i = 0; i < 6; i++) { const u = m0 / b ** 3, v = m1 / b; b *= ((u + v) / a) ** ((u + v) / (3 * u + v)); }
+  return b;
+}
+// Smallest outer size (m) of a beam with wall q that keeps deflection, stress and buckling. g: weight in N/m³
+function outerSize(form, q, { F, L, d, k, on, own, g }, E, S, shear) {
+  const c = shapeOf(form, q), W = 2 * c.I, thin = form === "solid" ? 0 : 1, ratio = shear[thin], line = g * c.A * L;   // own weight = line·b²
+  // Deflection from bending and from shear: B/b⁴ + C/b² + Z = d, solved for 1/b²
+  const B = F * L ** 3 * on.B / (E * c.I), C = F * L * ratio * on.C / (E * c.As) + line * L ** 3 * own.B / (E * c.I), Z = line * L * ratio * own.C / (E * c.As);
+  const stiff = d > Z ? ((C + Math.sqrt(C ** 2 + 4 * B * (d - Z))) / (2 * (d - Z))) ** .5 : HUGE;
+  const m0 = k * F * L * on.M, m1 = k * line * L * own.M;
+  let strong = cubic(m0, m1, W * S);
+  const slip = (thin ? c.As : 2 / 3) * S * shear[2 + thin] - k * line * own.V;
+  strong = Math.max(strong, slip > 0 ? Math.sqrt(k * F * on.V / slip) : HUGE);
+  let slim = cubic(m0, m1, W * c.plate * E);   // the thin wall buckles
   if (form === "i") {
     // The whole beam tips over sideways. Yield and tipping share the load: k·M·(1/My + 1/Mcr) = 1
+    const Lt = L * on.tip;
     let b = strong;
-    for (let i = 0; i < 7; i++) {
-      const flat = c.warp * b ** 2, twist = L ** 2 * c.twist / (Math.PI ** 2 * shear), Mcr = Math.PI ** 2 * E * c.Iz * b ** 4 / L ** 2 * Math.sqrt(flat + twist);
-      const y = k * M / (W * S * b ** 3), z = k * M / Mcr, slope = (3 * y + (4 + flat / (flat + twist)) * z) / (y + z);
+    for (let i = 0; i < 9; i++) {
+      const M = m0 + m1 * b ** 2, flat = c.warp * b ** 2, twist = Lt ** 2 * c.twist / (Math.PI ** 2 * ratio), Mcr = Math.PI ** 2 * E * c.Iz * b ** 4 / Lt ** 2 * Math.sqrt(flat + twist);
+      const y = M / (W * S * b ** 3), z = M / Mcr, slope = (3 * y + (4 + flat / (flat + twist)) * z) / (y + z) - 2 * m1 * b ** 2 / M;
       b *= (y + z) ** (1 / slope);
     }
     if (b > strong * 1.02) slim = Math.max(slim, b);
-    return { stiff, strong: Math.max(strong, b), slim, area: c.A };
+    strong = Math.max(strong, b);
   }
-  return { stiff, strong, slim, area: c.A };
+  return { stiff: Math.min(stiff, HUGE), strong: Math.min(strong, HUGE), slim: Math.min(slim, HUGE), area: c.A };
 }
 
 // The lightest beam of a form: the wall is made as thin as buckling, the smallest wall and the space allow
@@ -1026,12 +1071,18 @@ function thinBeam(form, s, E, S, shear, [most, wall], cap) {
   const size = q => { const o = outerSize(form, q, s, E, S, shear); return { ...o, b: Math.max(o.stiff, o.strong, o.slim) }; };
   const fits = q => { const { b } = size(q); return b <= cap && b * q >= tmin; };
   let lo = thinnest, hi = thickest;
+  // A thick wall also has to carry itself, so a thinner one can end up smaller: take the smallest
+  if (!fits(hi)) {
+    let least = Infinity;
+    for (let i = 0; i <= 24; i++) { const q = thickest * (thinnest / thickest) ** (i / 24), { b } = size(q); if (b < least && b * q >= tmin) { least = b; hi = q; } }
+  }
+  const top = hi;
   if (!fits(lo)) {
     if (fits(hi)) { for (let i = 0; i < 22; i++) { const m = Math.sqrt(lo * hi); if (fits(m)) hi = m; else lo = m; } lo = hi; }
-    else lo = thickest;
+    else lo = top;
   }
   // Area against wall has one lowest point: search it between the thinnest wall that fits and the thickest
-  let a = Math.log(lo), b = Math.log(thickest);
+  let a = Math.log(lo), b = Math.log(top);
   const area = x => { const o = size(Math.exp(x)); return o.area * o.b ** 2; }, g = (Math.sqrt(5) - 1) / 2;
   let x1 = b - g * (b - a), x2 = a + g * (b - a), f1 = area(x1), f2 = area(x2);
   for (let i = 0; i < 18; i++) {
@@ -1044,9 +1095,9 @@ function thinBeam(form, s, E, S, shear, [most, wall], cap) {
   return { size: b0, wall: b0 * q, area: o.area * b0 ** 2, by };
 }
 
-// Smallest section that keeps deflection and stress. E and S in Pa, lengths in m
-function section(s, form, E, S, shear, limits) {
-  const L = s.L / 1000, W = s.W / 1000, d = s.d / 1000, F = s.F, k = s.sf, load = { F, L, d, k };
+// Smallest section that keeps deflection and stress. E and S in Pa, lengths in mm, rho in kg/m³
+function section(s, form, E, S, rho, shear, limits) {
+  const L = s.L / 1000, W = s.W / 1000, d = s.d / 1000, F = s.F, k = s.sf, g = rho * 9.81, on = CASES[s.load], own = OWN[s.load];
   let stiff, strong;
   if (s.shape === "tie") {
     stiff = F * L / (E * d); strong = F * k / S;
@@ -1054,23 +1105,31 @@ function section(s, form, E, S, shear, limits) {
     return { size: Math.sqrt(4 * area / Math.PI) * 1000, volume: area * L, by: stiff >= strong ? "stiff" : "strong", wall: null };
   }
   if (s.shape === "panel") {
-    const B = F * L ** 3 / (4 * E * W), C = .3 * F * L * shear / (E * W);
-    stiff = (B / d) ** (1 / 3);
-    for (let i = 0; i < 8; i++) { const u = B / stiff ** 3, v = C / stiff; stiff *= ((u + v) / d) ** ((u + v) / (3 * u + v)); }
-    strong = Math.sqrt(1.5 * F * L * k / (W * S));
-    const size = Math.max(stiff, strong);
+    // Deflection B/t³ + C/t² + D/t + Z = d
+    const B = 12 * F * L ** 3 * on.B / (E * W), C = 12 * g * L ** 4 * own.B / E, D = 1.2 * F * L * shear[0] * on.C / (E * W), room = d - 1.2 * g * L ** 2 * shear[0] * own.C / E;
+    stiff = HUGE;
+    if (room > 0) {
+      stiff = (B / room) ** (1 / 3);
+      for (let i = 0; i < 9; i++) { const u = B / stiff ** 3, v = C / stiff ** 2, w = D / stiff; stiff *= ((u + v + w) / room) ** ((u + v + w) / (3 * u + 2 * v + w)); }
+    }
+    const a = S / (6 * k), m0 = F * L * on.M / W, m1 = g * L ** 2 * own.M, slip = S * shear[2] / (1.5 * k) - g * L * own.V;
+    strong = Math.max((m1 + Math.sqrt(m1 ** 2 + 4 * a * m0)) / (2 * a), slip > 0 ? F * on.V / (W * slip) : HUGE);
+    const size = Math.min(HUGE, Math.max(stiff, strong));
     return { size: size * 1000, volume: W * size * L, by: stiff >= strong ? "stiff" : "strong", wall: null };
   }
+  const load = { F, L, d, k, on, own, g };
   if (form === "solid") {
     const o = outerSize("solid", 0, load, E, S, shear), size = Math.max(o.stiff, o.strong);
     return { size: size * 1000, volume: size ** 2 * L, by: o.stiff >= o.strong ? "stiff" : "strong", wall: null };
   }
-  const o = thinBeam(form, load, E, S, shear, limits, bulkLimit(s, form) / 1000);
+  const o = thinBeam(form, load, E, S, shear, limits, roomFor(s, form, limits) / 1000);
   return { size: o.size * 1000, volume: o.area * L, by: o.by, wall: o.wall * 1000 };
 }
 
 // Deeper than this a beam or panel no longer bends the way the formulas assume
 const bulkLimit = (s, form = "solid") => s.shape === "tie" ? s.max : Math.min(s.max, s.L / (form === "solid" ? 5 : 10));
+
+const roomFor = (s, form, limits) => Math.min(bulkLimit(s, form), limits?.[3] ?? Infinity);   // some materials do not grow wider
 
 // Cheapest way to make the part, without its material: volume in m³, wall in mm
 function making(m, volume, wall, n, perKg, mass) {
@@ -1090,22 +1149,23 @@ function making(m, volume, wall, n, perKg, mass) {
 // The part in one material and form: typical value, and the range from its best to its worst grade
 function partIn(m, p, s, form) {
   const GPa = 1e9, MPa = 1e6, limits = m.forms[form] || [15, 1, 1.2];
-  const typ = section(s, form, mid(p.E) * GPa, p.S[0] * MPa, m.shear, limits);
-  const best = section(s, form, p.E[1] * GPa, p.S[1] * MPa, m.shear, limits), worst = section(s, form, p.E[0] * GPa, p.S[0] * MPa, m.shear, limits);
+  const typ = section(s, form, mid(p.E) * GPa, p.S[0] * MPa, mid(p.rho), m.shear, limits);
+  const best = section(s, form, p.E[1] * GPa, p.S[1] * MPa, p.rho[0], m.shear, limits), worst = section(s, form, p.E[0] * GPa, p.S[0] * MPa, p.rho[1], m.shear, limits);
   const mass = typ.volume * mid(p.rho), lo = best.volume * p.rho[0], hi = worst.volume * p.rho[1];
   const stock = form === "solid" ? 1 : limits[2], perKg = mid(p.eur) * stock;
   const made = making(m, typ.volume, typ.wall ?? typ.size, s.n, perKg, mass), keep = 1 + made.share;
   const material = mass * perKg * keep;
-  return { by: typ.by, form, wall: typ.wall, how: made.key, material, make: made.make, fits: atMost([best.size, worst.size], bulkLimit(s, form)),
+  return { by: typ.by, form, wall: typ.wall, how: made.key, material, make: made.make, fits: atMost([best.size, worst.size], roomFor(s, form, m.forms[form])),
     typ: { size: typ.size, mass, cost: material + made.make, foot: mass * mid(p.co2) },
     // Making a part costs between 0.6 and 1.6 times the estimate
     range: { size: [best.size, worst.size].sort((a, b) => a - b), mass: [lo, hi], cost: [lo * p.eur[0] * stock * keep + made.make * .6, hi * p.eur[1] * stock * keep + made.make * 1.6], foot: [lo * p.co2[0], hi * p.co2[1]] } };
 }
+const sold = (m, form) => form === "solid" ? !m.forms.only : !!m.forms[form];
 // "any" takes the form that suits the goal best among those the material comes in
 function makePart(m, p, s) {
   if (s.shape !== "beam") return partIn(m, p, s, "solid");
   if (s.section !== "any") return partIn(m, p, s, s.section);
-  return ["solid", ...Object.keys(m.forms)].map(f => partIn(m, p, s, f)).reduce((a, b) => b.fits > a.fits || (b.fits === a.fits && b.typ[s.goal] < a.typ[s.goal]) ? b : a);
+  return SECTIONS.slice(1).filter(f => sold(m, f)).map(f => partIn(m, p, s, f)).reduce((a, b) => b.fits > a.fits || (b.fits === a.fits && b.typ[s.goal] < a.typ[s.goal]) ? b : a);
 }
 
 // 2 = the whole range keeps the limit, 1 = part of it, 0 = none
@@ -1120,7 +1180,9 @@ function judge(m, p, part, s) {
   }
   if (s.T > 20) marks.heat = atLeast(p.T, s.T);
   marks.size = part.fits;
-  if (s.shape === "beam" && s.section !== "any" && s.section !== "solid") marks.form = m.forms[s.section] ? 2 : 0;
+  if (!(s.shape === "beam" && s.section === "any") && !sold(m, s.shape === "beam" ? s.section : "solid")) marks.form = 0;
+  if (s.L > m.longest) marks.long = 0;
+  if (s.time === "long" && m.creep !== null && s.T >= m.creep) marks.creep = 1;   // creep of hot metal is not calculated
   if (s.flags.has("salt")) marks.salt = m.salt;
   if (s.flags.has("insulator")) marks.insulator = m.insulator ? 2 : 0;
   if (s.flags.has("clear")) marks.clear = m.clear ? 2 : 0;
@@ -1131,8 +1193,8 @@ function judge(m, p, part, s) {
 // Sizing is the slow step and does not depend on the limits, so moving a slider reuses it
 const sized = { key: "", parts: null };
 function sizeAll(s) {
-  const key = JSON.stringify([s.shape, s.section, s.goal, ...Object.keys(NUMBERS).map(k => s[k])]);
-  if (sized.key !== key) { sized.key = key; sized.parts = MATERIALS.map(m => { const p = atTemperature(m, s.T); return { p, part: makePart(m, p, s) }; }); }
+  const key = JSON.stringify([s.shape, s.section, s.load, s.time, s.goal, ...Object.keys(NUMBERS).map(k => s[k])]);
+  if (sized.key !== key) { sized.key = key; sized.parts = MATERIALS.map(m => { const p = inUse(m, s); return { p, part: makePart(m, p, s) }; }); }
   return sized.parts;
 }
 
@@ -1176,7 +1238,7 @@ const limitRange = key => { const [lo, hi] = EXTENT[LIMITS[key].prop]; return [l
 const known = (value, list) => list.includes(value) ? value : null;
 function encodeState() {
   const q = new URLSearchParams();
-  for (const k of ["shape", "section", ...Object.keys(NUMBERS), "goal"]) q.set(k, state[k]);
+  for (const k of ["shape", "section", "load", "time", ...Object.keys(NUMBERS), "goal"]) q.set(k, state[k]);
   for (const [k, v] of Object.entries(state.limits)) q.set(k, v);
   if (state.flags.size) q.set("need", [...state.flags].join("."));
   if (state.hidden.size) q.set("hide", [...state.hidden].join("."));
@@ -1191,7 +1253,8 @@ function decodeState(text) {
   const q = new URLSearchParams(text), next = fromExample("arm");
   let clean = true;
   // Not one of our links at all: start with the first example
-  if (![...q.keys()].some(k => k in NUMBERS || k in LIMITS || ["shape", "section", "goal", "need", "hide", "x", "y", "ref", "cmp"].includes(k))) { state = next; return false; }
+  if (![...q.keys()].some(k => k in NUMBERS || k in LIMITS || ["shape", "section", "load", "time", "goal", "need", "hide", "x", "y", "ref", "cmp"].includes(k))) { state = next; return false; }
+  next.load = "mid"; next.time = "short";   // what links from before these inputs meant
   const take = (key, read, use) => {
     if (!q.has(key)) return;
     const v = read(q.get(key));
@@ -1201,6 +1264,8 @@ function decodeState(text) {
   const many = list => t => { const all = t.split("."), good = [...new Set(all)].filter(v => list.includes(v)); if (good.length !== all.length) clean = false; return good; };
   take("shape", t => known(t, SHAPES), v => next.shape = v);
   take("section", t => known(t, SECTIONS), v => next.section = v);
+  take("load", t => known(t, LOADS), v => next.load = v);
+  take("time", t => known(t, TIMES), v => next.time = v);
   take("goal", t => known(t, GOALS), v => next.goal = v);
   for (const [k, n] of Object.entries(NUMBERS)) take(k, number(n.range, n.whole), v => next[k] = v);
   next.limits = {};
@@ -1285,7 +1350,11 @@ function reasons(row) {
 }
 const hot = () => state.T > 20;
 // Strength and stiffness carry the working temperature in their name when it is not room temperature
-const propAt = k => hot() && (k === "S" || k === "E") ? t("atT", { name: propName(k), T: fmt(state.T) }) : propName(k);
+const propAt = k => {
+  if (k !== "S" && k !== "E") return propName(k);
+  const name = hot() ? t("atT", { name: propName(k), T: fmt(state.T) }) : propName(k);
+  return state.time === "long" ? t("atLong", { name }) : name;
+};
 const unitOf = k => k === "n" ? t("pieces") : NUMBERS[k].unit;
 
 // ===================================================================
@@ -1306,6 +1375,9 @@ function buildInputs() {
   const beam = state.shape === "beam";
   seg("shape", SHAPES, t("shapeLabel"), "shape");
   seg("section", SECTIONS, t("sectionLabel"), "section");
+  seg("load", LOADS, t("loadLabel"), "load"); seg("time", TIMES, t("timeLabel"), "time");
+  $("load").hidden = $("loadName").hidden = state.shape === "tie";
+  $("timeHint").textContent = t("timeHint." + state.time);
   seg("goal", GOALS, t("goal"), "goals");
   $("section").hidden = $("sectionName").hidden = !beam;
   $("sectionHint").textContent = beam ? t("sectionHint." + state.section) : state.shape === "tie" ? t("tieHint") : "";
@@ -1320,7 +1392,7 @@ function buildInputs() {
       update();
     });
     return h("label", { class: "num" }, numLabel(k), input, h("span", {}, unitOf(k)));
-  }), h("p", { class: "hint", id: "bulk" }));
+  }), h("p", { class: "hint", id: "kilos" }), h("p", { class: "hint", id: "bulk" }));
   invalid.clear();
 
   $("limitList").replaceChildren(...Object.entries(LIMITS).map(([k, l]) => {
@@ -1399,10 +1471,13 @@ function drawSketch() {
   if (state.shape === "tie") parts = [
     svg("path", { ...ink, d: "M50 18V54M50 22l-8 6M50 32l-8 6M50 42l-8 6" }), svg("rect", { ...body, x: 50, y: 28, width: 200, height: 16 }), arrow(252, 36, 284, 36), word(270, 26, "F")];
   else {
-    const supports = svg("path", { ...ink, d: "M56 50l-8 12h16zM244 50l-8 12h16z" });
-    parts = state.shape === "beam"
-      ? [svg("rect", { ...body, x: 50, y: 36, width: 200, height: 14 }), supports, arrow(150, 6, 150, 33), word(162, 17, "F")]
-      : [svg("path", { ...body, d: "M50 42L78 26H278L250 42V50H50zM50 42H250M250 42L278 26V34L250 50" }), supports, svg("path", { ...soft, "stroke-dasharray": "3 3", d: "M150 42L178 26" }), arrow(164, 4, 164, 31), word(176, 15, "F")];
+    const beam = state.shape === "beam", tip = state.load === "tip", wide = beam ? 0 : 14, top = beam ? 33 : 31;
+    // Two supports, or a wall at the left end
+    const held = svg("path", { ...ink, d: tip ? "M50 18V66M50 22l-8 6M50 34l-8 6M50 46l-8 6M50 58l-8 6" : "M56 50l-8 12h16zM244 50l-8 12h16z" });
+    const at = (tip ? [242] : state.load === "even" ? [66, 108, 150, 192, 234] : [150]).map(x => x + wide);
+    parts = [beam ? svg("rect", { ...body, x: 50, y: 36, width: 200, height: 14 }) : svg("path", { ...body, d: "M50 42L78 26H278L250 42V50H50zM50 42H250M250 42L278 26V34L250 50" }), held,
+      ...at.map(x => arrow(x, top - 25, x, top)), word(at.at(-1) + (tip ? -12 : 12), 15, "F")];
+    if (!beam && state.load !== "even") parts.splice(2, 0, svg("path", { ...soft, "stroke-dasharray": "3 3", d: `M${at[0] - 14} 42l28 -16` }));
   }
   // The cross-section of the best beam, beside it
   if (state.shape === "beam") {
@@ -1648,11 +1723,15 @@ function showTip(hit) {
 const chosenId = () => state.chosen || result.winner?.m.id || state.ref;
 // Euros never show more than cents
 const money = (v, digits = 3) => fmt(v, v < 1 ? Math.max(1, Math.min(digits, 3 + Math.floor(Math.log10(v)))) : digits);
-const amount = (goal, v) => goal === "cost" ? money(v) : fmt(v);
+// Small parts read better in grams. One unit for the whole page, so that the numbers can be compared
+const inGrams = goal => (goal === "mass" || goal === "foot") && (result.winner || result.byId.get(state.ref)).part.typ[goal] < .5;
+const amount = (goal, v) => goal === "cost" ? money(v) : fmt(inGrams(goal) ? v * 1000 : v);
+const unitNow = goal => inGrams(goal) ? PROPS[goal].unit.replace("kg", "g") : PROPS[goal].unit;
 const shapeKey = part => part.form === "solid" ? state.shape : part.form;
-const partText = (goal, part) => goal === "size" ? t("sizeText." + shapeKey(part), { v: fmt(part.typ.size), w: fmt(part.wall, 2) }) : `${amount(goal, part.typ[goal])}\u00a0${PROPS[goal].unit}`;
+const partText = (goal, part) => goal === "size" ? t("sizeText." + shapeKey(part), { v: fmt(part.typ.size), w: fmt(part.wall, 2) }) : `${amount(goal, part.typ[goal])}\u00a0${unitNow(goal)}`;
 const costLine = part => t("costLine", { a: money(part.material), b: money(part.make, 2), how: PROCESSES[part.how][lang], n: fmt(state.n) });
 
+const count = (k, n) => n === 1 ? t("tallyOne." + k) : t("tally." + k, { n });
 function renderAnswer() {
   const w = result.winner, ref = result.byId.get(state.ref), box = $("answer"), out = [];
   if (!w) {
@@ -1662,25 +1741,25 @@ function renderAnswer() {
     const next = result.left.filter(r => r !== w && r.level === w.level).slice(0, 2);
     const by = t("decides." + w.part.by + (state.shape === "tie" ? "Tie" : ""));
     out.push(h("p", { class: "answer-kicker" }, t(`best.${state.goal}.${state.shape}`)), h("p", { class: "answer-name" }, w.m.name[lang].replace("/", "/\u200b")),
-      h("p", { class: "answer-why" }, (w.level === 1 ? t("bestPart") + " " : "") + by + (next.length ? " " + t("runner", { list: next.map(r => `${shortName(r.m)} (${partText(state.goal, r.part)})`).join(", ") }) : "")));
+      h("p", { class: "answer-why" }, (w.level === 1 ? t("bestPart") + " " : "") + by + (next.length ? " " + t("runner", { list: next.map(r => `${shortName(r.m).replaceAll(" ", "\u00a0")} (${partText(state.goal, r.part)})`).join(", ") }) : "")));
     out.push(h("div", { class: "tiles" }, ...["mass", "cost", "foot", "size"].map(k => {
       const v = w.part.typ[k], change = v / ref.part.typ[k] - 1;
       const pct = `${change > 0 ? "+" : "−"}${fmt(Math.abs(change) * 100, 2)} %`.replace(" %", lang === "de" ? " %" : "%");
       const name = shortName(ref.m);
       const thin = k === "size" && w.part.form !== "solid";
       const sub = thin ? t("shapeLine." + w.part.form, { w: fmt(w.part.wall, 2) }) : w === ref ? t("isRef") : Math.abs(change) < .005 ? t("same", { ref: name }) : change >= 2 && k !== "size" ? t("times", { v: fmt(change + 1, 2), ref: name }) : t("versus", { v: pct, ref: name });
-      return h("div", { class: "tile" }, h("div", { class: "label" }, t("tile." + k)), h("div", { class: "value" }, amount(k, v), h("small", {}, " " + (k === "size" ? t("sizeUnit." + shapeKey(w.part)) : PROPS[k].unit))), h("div", { class: "sub" }, sub));
+      return h("div", { class: "tile" }, h("div", { class: "label" }, t("tile." + k)), h("div", { class: "value" }, amount(k, v), h("small", {}, " " + (k === "size" ? t("sizeUnit." + shapeKey(w.part)) : unitNow(k)))), h("div", { class: "sub" }, sub));
     })), h("p", { class: "cost-line" }, costLine(w.part)));
     if (hot() && w.m.creep !== null && state.T >= w.m.creep) out.push(h("p", { class: "cost-line" }, t("creep")));
   }
   const gone = MATERIALS.length - result.left.length;
-  out.push(h("div", { class: "tally" }, ...[["pass", result.pass], ["some", result.some], ["out", gone]].map(([k, n]) => h("span", {}, h("span", { class: "glyph", "aria-hidden": "true" }, GLYPH[k]), t("tally." + k, { n })))));
+  out.push(h("div", { class: "tally" }, ...[["pass", result.pass], ["some", result.some], ["out", gone]].map(([k, n]) => h("span", {}, h("span", { class: "glyph", "aria-hidden": "true" }, GLYPH[k]), count(k, n)))));
   box.replaceChildren(...out);
   $("peekName").textContent = w ? `${shortName(w.m)}: ${partText(state.goal, w.part)}` : t("nothing");
-  $("peekSub").textContent = t("tally.pass", { n: result.pass }) + (result.some ? ", " + t("tally.some", { n: result.some }) : "");
+  $("peekSub").textContent = count("pass", result.pass) + (result.some ? ", " + count("some", result.some) : "");
 }
 
-const limitName = k => LIMITS[k] ? t("limit." + k) : k === "size" ? t("whySize") : k === "heat" ? t("num.T") : k === "form" ? t("whyForm") : t("flag." + k);
+const limitName = k => LIMITS[k] ? t("limit." + k) : k === "size" ? t("whySize") : k === "heat" ? t("num.T") : k === "form" ? t("whyForm") : k === "long" ? t("whyLong") : k === "creep" ? t("reason.creep") : t("flag." + k);
 
 let rankAll = false;
 function renderRank() {
@@ -1723,13 +1802,13 @@ function renderDetail() {
     h("p", { class: "state" }, h("span", { class: "glyph", "aria-hidden": "true" }, GLYPH[key]), h("b", {}, t(key)), why.length ? ": " + why.join(", ") : "", ` · ${FAMILIES[m.family][lang]}`),
     part,
     ...TABLE_PROPS.map(k => {
-      const p = row.p[k], kept = hot() && (k === "S" || k === "E") ? ` · ${t("ofCold", { v: fmt(p[0] / m.p[k][0] * 100, 2) })}` : "";
+      const p = row.p[k], kept = p && p !== m.p[k] && p[0] !== m.p[k][0] ? ` · ${t("ofCold", { v: fmt(p[0] / m.p[k][0] * 100, 2) })}` : "";
       return h("div", { class: "prop" }, h("span", {}, propAt(k)), h("span", {}, about(m, k) + range(p) + " ", p ? h("small", {}, PROPS[k].unit + kept) : null), rangeBar(k, p, colour(m)));
     }),
     h("div", { class: "prop" }, h("span", {}, t("flag.salt")), h("span", {}, t("saltWord")[m.salt])),
     h("p", { class: "mat-note" }, [t("note." + m.family), TEXT[lang].noteBy[m.id]].filter(Boolean).reverse().join(" ")),
     hot() && m.creep !== null && state.T >= m.creep ? h("p", { class: "mat-note" }, t("creep")) : "",
-    origin(m), m.rough.size ? h("p", { class: "hint" }, t("roughNote")) : "",
+    state.shape === "tie" && m.pull < 1 ? h("p", { class: "hint" }, t("pullNote")) : "", origin(m), m.rough.size ? h("p", { class: "hint" }, t("roughNote")) : "",
     h("div", { class: "btn-row" },
       h("button", { type: "button", class: "pill", onclick: () => { state.compare = inList ? state.compare.filter(id => id !== m.id) : [...state.compare, m.id].slice(-5); update(); } }, t(inList ? "removeCompare" : "addCompare")),
       h("button", { type: "button", class: "pill", "aria-pressed": String(state.ref === m.id), onclick: () => { state.ref = m.id; update(); } }, t(state.ref === m.id ? "isRefBtn" : "makeRef"))));
@@ -1754,7 +1833,7 @@ function renderCompare() {
     const { better, part, unit } = PROPS[k], values = rows.map(r => centreOf(r, k));
     const good = values.filter(Number.isFinite), best = !better || good.length < 2 ? null : better > 0 ? Math.max(...good) : Math.min(...good);
     const name = part ? t("tile." + k) : propAt(k);
-    return h("tr", {}, h("th", { scope: "row" }, `${name}, ${unit}`), ...rows.map((r, i) => h("td", { class: best !== null && values[i] === best ? "better" : null }, part ? amount(k, values[i]) : about(r.m, k) + range(r.p[k]))));
+    return h("tr", {}, h("th", { scope: "row" }, `${name}, ${part ? unitNow(k) : unit}`), ...rows.map((r, i) => h("td", { class: best !== null && values[i] === best ? "better" : null }, part ? amount(k, values[i]) : about(r.m, k) + range(r.p[k]))));
   };
   $("compareTable").replaceChildren(h("thead", {}, head), h("tbody", {},
     h("tr", {}, h("th", { scope: "row" }, t("status")), ...rows.map(r => h("td", { style: "white-space:normal" }, `${GLYPH[levelKey(r.level)]} ${t(levelKey(r.level))}`))),
@@ -1810,6 +1889,7 @@ function update() {
   const cut = bulkLimit(state), thin = bulkLimit(state, "tube"), beam = state.shape === "beam";
   $("bulk").textContent = beam && state.section === "any" ? (thin < state.max ? t("tooBoth", { v: fmt(cut), w: fmt(thin) }) : "")
     : beam && state.section !== "solid" ? (thin < state.max ? t("tooDeep", { v: fmt(thin) }) : "") : cut < state.max ? t("tooThick", { v: fmt(cut) }) : "";
+  $("kilos").textContent = t("kilos", { F: fmt(state.F), kg: fmt(state.F / 9.81, 2) });
   drawSketch(); syncLimits(); renderAnswer(); renderChartFrame(); renderRank(); renderDetail(); renderWhy(); renderCompare(); renderData();
   layoutChart(true);
   for (const b of $("examples").querySelectorAll("button")) b.setAttribute("aria-pressed", String(sameAsExample(b.dataset.k)));
@@ -1818,7 +1898,7 @@ function update() {
 function sameAsExample(key) {
   const e = fromExample(key), num = Object.keys(NUMBERS).filter(k => !NUMBERS[k].only || NUMBERS[k].only === e.shape);
   const same = (a, b) => a.size === b.size && [...a].every(v => b.has(v));
-  return ["shape", "goal", ...(e.shape === "beam" ? ["section"] : []), ...num].every(k => e[k] === state[k]) && JSON.stringify(Object.entries(e.limits).sort()) === JSON.stringify(Object.entries(state.limits).sort()) && same(e.flags, state.flags) && !state.hidden.size;
+  return ["shape", "goal", "time", ...(e.shape === "beam" ? ["section"] : []), ...(e.shape === "tie" ? [] : ["load"]), ...num].every(k => e[k] === state[k]) && JSON.stringify(Object.entries(e.limits).sort()) === JSON.stringify(Object.entries(state.limits).sort()) && same(e.flags, state.flags) && !state.hidden.size;
 }
 // After a change that also changes which inputs exist
 function refresh() { buildInputs(); update(); }
